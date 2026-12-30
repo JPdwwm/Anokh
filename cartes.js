@@ -3,10 +3,13 @@
 // (entière), images/carte/ (portrait) et images/vignette/ (carré, unités et chefs). Chefs : chef-<armée>.jpg
 // po : portée, nombre de lignes ennemies occupées que l'unité peut frapper (1 à 3)
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
+// releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
+// cible : "ennemi", "allie" ou "case" (une de vos cases vides)
 // type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
 const CHEFS = {
   pacte: { armee: "Pacte d'Airain", nom: "Odrane Voss", pouvoir: "Une unité alliée récupère 2 PV", img: 1 },
   clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", img: 1 },
+  brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides" },
 };
 const COUT_POUVOIR = 2, PV_CHEF = 20;
 const CARTES = {
@@ -47,4 +50,24 @@ const CARTES = {
   offrande: { f: "clans", nom: "Offrande de sang", type: "mag", c: 0, txt: "Votre chef perd 2 PV et vous gagnez 2 ravitaillements pour ce tour", img: 1 },
   esprit: { f: "clans", nom: "Esprit du loup", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et +2 PV", img: 1 },
   pluie: { f: "clans", nom: "Pluie de cendres", type: "mag", c: 3, txt: "1 dégât à chaque unité ennemie, et l'adversaire a 1 ravitaillement de moins à son prochain tour", img: 1 },
+
+  squelettes: { f: "brumes", nom: "Squelettes", type: "inf", c: 1, a: 1, pv: 1, po: 1, arme: "epee", releve: 1, txt: "Relève" },
+  goules: { f: "brumes", nom: "Goules affamées", type: "inf", c: 2, a: 2, pv: 3, po: 1, arme: "griffe", vol: 1, txt: "Vol de vie" },
+  archers: { f: "brumes", nom: "Archers d'outre-tombe", type: "inf", c: 2, a: 2, pv: 3, po: 2, arme: "fleche" },
+  gardiens: { f: "brumes", nom: "Gardiens du tombeau", type: "inf", c: 3, a: 2, pv: 4, po: 1, arme: "lance", releve: 1, txt: "Relève" },
+  necromants: { f: "brumes", nom: "Nécromants", type: "inf", c: 4, a: 3, pv: 3, po: 2, arme: "ame", txt: "Arrivée : reprenez votre dernière unité détruite en main" },
+  spectres: { f: "brumes", nom: "Cavaliers spectraux", type: "cav", c: 3, a: 3, pv: 3, po: 2, arme: "lance", vol: 1, txt: "Vol de vie" },
+  sanstete: { f: "brumes", nom: "Chevaliers sans tête", type: "cav", c: 5, a: 4, pv: 4, po: 2, arme: "hache", releve: 1, txt: "Relève" },
+  lanterne: { f: "brumes", nom: "Lanterne des naufrageurs", type: "art", c: 3, a: 3, pv: 4, po: 3, arme: "ame" },
+  epaves: { f: "brumes", nom: "Canons engloutis", type: "art", c: 5, a: 5, pv: 5, po: 3, arme: "obus" },
+  charrette: { f: "brumes", nom: "Charrette des morts", type: "veh", c: 4, a: 3, pv: 6, po: 1, arme: "griffe", txt: "+1 attaque pour 2 unités dans votre cimetière" },
+  vaisseau: { f: "brumes", nom: "Vaisseau fantôme", type: "veh", c: 8, a: 6, pv: 8, po: 2, arme: "obus", txt: "Arrivée : vos 2 dernières unités détruites reviennent avec 1 PV" },
+  moisson: { f: "brumes", nom: "Moisson", type: "ord", c: 1, cible: "allie", txt: "Détruisez une de vos unités, puis piochez 2 cartes" },
+  brouillard: { f: "brumes", nom: "Brume épaisse", type: "ord", c: 2, txt: "Unités ennemies : −1 attaque et portée 1 jusqu'à votre prochain tour" },
+  maree: { f: "brumes", nom: "Marée des noyés", type: "ord", c: 2, txt: "2 Revenants (1 attaque, 1 PV) se lèvent, au front d'abord" },
+  levee: { f: "brumes", nom: "Levée des morts", type: "mag", c: 3, cible: "case", txt: "Votre dernière unité détruite revient avec la moitié de ses PV" },
+  drain: { f: "brumes", nom: "Drain de vie", type: "mag", c: 3, cible: "ennemi", txt: "3 dégâts à une unité ennemie, et votre chef récupère 3 PV" },
+  malediction: { f: "brumes", nom: "Malédiction", type: "mag", c: 2, cible: "ennemi", txt: "Une unité ennemie perd 1 PV et 2 attaque pour de bon" },
+  serment: { f: "brumes", nom: "Serment d'outre-tombe", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Relève" },
+  revenant: { f: "brumes", nom: "Revenant", type: "inf", c: 0, a: 1, pv: 1, po: 1, arme: "griffe", jeton: 1 },
 };

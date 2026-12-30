@@ -3,7 +3,7 @@ const Visee = (() => {
   const NS = "http://www.w3.org/2000/svg", calque = document.createElementNS(NS, "svg"), calme = Mouvement;
   calque.id = "visee"; calque.setAttribute("aria-hidden", "true");
   calque.innerHTML = '<path class="ombre"/><path class="trait"/><circle class="mire" r="24"/><use width="84" height="34" x="-60" y="-17"/>';
-  const [ombre, trait, mire, arme] = calque.children, COURBE = { obus: .2, feu: .16, fleche: .1 };
+  const [ombre, trait, mire, arme] = calque.children, COURBE = { obus: .2, feu: .16, fleche: .1, ame: .22 };
   const centre = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
   const milieu = (a, b, nom) => { const c = COURBE[nom] || 0; return [(a[0] + b[0]) / 2 + Math.abs(b[1] - a[1]) * c, (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * c * .4]; };
   function placer(p, d) { arme.setAttribute("transform", `translate(${p[0]},${p[1]}) rotate(${Math.atan2(d[1], d[0]) * 180 / Math.PI})`); }

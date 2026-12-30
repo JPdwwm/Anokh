@@ -76,6 +76,7 @@ const Sons = (() => {
     wyvernes: (A, t) => { ailes(A, t, 4, .7); gorge(A, t + .25, .7, { courbe: [[0, 700], [.2, 1500], [1, 620]], formants: [1400, 2700, 4100], g: .3, a: .03, souffle: .5, rauque: .12 }); },
     catapulte: (A, t) => { for (let i = 0; i < 6; i++) ton(A, t + .05 + i * .06, .07, { type: "sawtooth", f: 150 + i * 22, g: .14, coupe: 900 }); peau(A, t + .5, 100, .6, .25); for (let i = 0; i < 4; i++) bruit(A, t + .55 + i * .06, .04, { f: 1700 + i * 200, q: 6, g: .5, a: .001 }); },
     mammouth: (A, t) => { boum(A, t + .02, .7, .7); gorge(A, t + .2, 1.1, { courbe: [[0, 210], [.2, 430], [.6, 470], [1, 260]], formants: [620, 1250, 2300], g: .45, a: .06, souffle: .2, rauque: .06 }); boum(A, t + .75, .5, .6); },
+    ...Object.fromEntries(["squelettes", "goules", "archers", "gardiens", "necromants", "spectres", "sanstete", "lanterne", "epaves", "charrette", "vaisseau"].map((id, i) => [id, (A, t) => { ton(A, t, 1.3, { f: 294 - i * 14, f2: 196 - i * 8, g: .2, a: .25, vib: .02, vf: 5 }); bruit(A, t, 1.1, { f: 900 - i * 40, f2: 300, q: 2, g: .3, a: .3 }); peau(A, t + .1, 70, .5, .3); }])),
     dragon: (A, t) => { boum(A, t, .7, 1); rugir(A, t + .1, 1.7, .7, 55); ailes(A, t + .1, 3, .5); flamme(A, t + .9, 1, .5); },
   };
   // --- Tir, puis choc, selon l'arme ---
@@ -88,6 +89,7 @@ const Sons = (() => {
     balle: (A, t) => { bruit(A, t, .3, { type: "lowpass", f: 7000, f2: 260, g: .9, a: .001 }); ton(A, t, .12, { f: 220, f2: 60, g: .7, a: .001 }); },
     obus: (A, t) => { boum(A, t, .8, .8); ton(A, t + .1, .32, { f: 1500, f2: 700, g: .07, a: .05 }); },
     feu: (A, t) => flamme(A, t, .5, .7),
+    ame: (A, t) => ton(A, t, .5, { f: 420, f2: 900, g: .3, a: .08, vib: .04, vf: 9 }),
   };
   const CHOC = {
     epee: (A, t) => { metal(A, t, 1150, .5, .2); bruit(A, t, .06, { f: 2600, g: .6, a: .001 }); },
@@ -97,11 +99,13 @@ const Sons = (() => {
     fleche: (A, t) => { peau(A, t, 150, .5, .1); bruit(A, t, .07, { f: 1700, q: 2, g: .6, a: .001 }); },
     balle: (A, t) => { bruit(A, t, .09, { f: 2300, f2: 900, q: 1.5, g: .9, a: .001 }); metal(A, t, 2100, .2, .06); },
     obus: (A, t) => { boum(A, t, 1, 1.2); for (let i = 0; i < 7; i++) bruit(A, t + h(.1, .6), .05, { f: h(700, 2400), q: 3, g: h(.1, .3), a: .001 }); },
+    ame: (A, t) => { ton(A, t, .7, { f: 700, f2: 180, g: .4, a: .005, vib: .05, vf: 11 }); peau(A, t, 80, .5, .2); },
     feu: (A, t) => { boum(A, t, .5, .6); flamme(A, t + .02, .6, .6); },
   };
   const DEPLACEMENT = {
     pacte: { inf: (A, t) => { for (let i = 0; i < 4; i++) pas(A, t + i * .14, .5); }, cav: (A, t) => { galop(A, t, 2, .5); vapeur(A, t + .5, .3, .13); }, art: (A, t) => roues(A, t, .6, .7), veh: (A, t) => moteur(A, t, .65, .4) },
     clans: { inf: (A, t) => { for (let i = 0; i < 6; i++) pas(A, t + i * .09, .4, 200); }, cav: (A, t) => galop(A, t, 2, .55), art: (A, t) => roues(A, t, .6, .6), veh: (A, t) => { for (let i = 0; i < 2; i++) boum(A, t + i * .32, .55, .5); } },
+    brumes: { inf: (A, t) => { for (let i = 0; i < 4; i++) pas(A, t + i * .19, .4, 260); }, cav: (A, t) => galop(A, t, 2, .4), art: (A, t) => roues(A, t, .7, .6), veh: (A, t) => roues(A, t, .8, .7) },
   };
   const DIVERS = {
     chute: (A, t) => { bruit(A, t, .4, { f: 2400, f2: 420, q: 2, g: .35, a: .12 }); ton(A, t, .38, { f: 900, f2: 240, g: .05, a: .1 }); },
@@ -112,6 +116,7 @@ const Sons = (() => {
     log: (A, t) => { roues(A, t, .35, .5); peau(A, t + .38, 110, .5, .15); peau(A, t + .52, 90, .6, .15); },
     mag: (A, t) => { [587, 698, 880, 1175, 1397].forEach((f, i) => ton(A, t + i * .07, .9, { f, g: .13, a: .02, vib: .006 })); flamme(A, t, .7, .25); },
     ruine: (A, t) => { for (let i = 0; i < 12; i++) bruit(A, t + i * .045 + h(0, .03), .08, { f: h(300, 1500), q: 2, g: .5 * (1 - i / 14), a: .002 }); ton(A, t, .6, { f: 110, f2: 38, g: .6, a: .004 }); },
+    releve: (A, t) => { [196, 233, 294].forEach((f, i) => ton(A, t + i * .1, 1, { f: f * .97, f2: f * 1.06, g: .16, a: .2, vib: .015 })); bruit(A, t, .9, { f: 300, f2: 1200, q: 2, g: .3, a: .3 }); },
     victoire: (A, t) => fanfare(A, t),
     defaite: (A, t) => [[0, 293.7], [.45, 277.2], [.9, 220], [1.35, 146.8]].forEach(([d, f], i) => ton(A, t + d, i === 3 ? 1.8 : .6, { type: "sawtooth", f, g: .3, a: .06, coupe: 900 })),
   };
@@ -142,6 +147,23 @@ const Sons = (() => {
     "arrivee.catapulte": [["grince2", 0, .8, .9], ["grince1", .4, .7], ["bois1", .85, 1, .8], ["chaine2", .9, .4]],
     "arrivee.mammouth": [["choc1", 0, 1, .6], ["barrit", .15, .3, .92], ["choc1", .7, 1, .55], ["choc2", 1.3, .9, .55]],
     "arrivee.dragon": [["choc1", 0, 1, .5], ["rugir2", .1, 1, .72, 2.1], ["aile", .2, .7, .6], ["aile", .75, .7, .6], ["flamme", 1.25, .7, .9, 1.4]],
+    "arrivee.squelettes": [["bois3", 0, .7, 1.5], ["bois2", .1, .7, 1.5], ["bois3", .19, .8, 1.3], ["bois2", .33, .7, 1.7], ["bois3", .41, .7, 1.2], ["lame1", .5, .5], ["souffle1", 0, .35, .6, 1]],
+    "arrivee.goules": [["grogne2", 0, .9, .8], ["grogne1", .4, .8, .7], ...course(5, .11, .6, .1)],
+    "arrivee.archers": [...pasDe(4, .2, .7, .85), ["bois3", .25, .5, 1.5], ["bois2", .5, .5, 1.6], ["fleche2", .75, .8, .9]],
+    "arrivee.gardiens": [["cloche3", 0, .6, .6], ...pasDe(3, .3, 1, .65, .1), ["chaine1", .3, .4, .7], ["lame2", .95, .7, .8]],
+    "arrivee.necromants": [["magie", 0, .8, .6], ["souffle1", 0, .6, .55, 1.6], ["cloche3", .5, .5, .5]],
+    "arrivee.spectres": [["cheval", .1, .6, .7], ...sabots(3, .6), ["souffle1", 0, .5, .6, 1.5]],
+    "arrivee.sanstete": [["cheval", 0, .9, .62], ...sabots(4, .9, .2), ["cloche3", .1, .5, .55], ["lame2", 1.3, .6, .7]],
+    "arrivee.lanterne": [["grince1", 0, .8, .7], ["chaine2", .35, .6, .8], ["feu1", .6, .7, .8, 1.1], ["cloche1", .7, .4, .7]],
+    "arrivee.epaves": [["grince2", 0, .9, .55], ["chaine2", .3, .6, .6], ["choc2", .85, 1, .6], ["cloche3", .9, .4, .45]],
+    "arrivee.charrette": [["grince2", 0, .8, .8], ["grince1", .35, .8, .7], ["bois1", .7, .8, .7], ["bois3", .85, .7], ["cloche3", .2, .5, .7]],
+    "arrivee.vaisseau": [["choc1", 0, .9, .45], ["grince2", .1, 1, .45], ["cloche3", .2, .8, .45], ["cloche3", 1.1, .7, .45], ["souffle1", 0, .6, .45, 2], ["chaine2", .8, .5, .6]],
+    "tir.ame": [["souffle1", 0, .9, .9, .6], ["magie", 0, .5, 1.3, .5]], "choc.ame": [["magie", 0, .7, .7, 1.1], ["sourd0", 0, .9], ["souffle1", .05, .6, .7, .7]],
+    "pas-brumes.inf": pasDe(4, .19, 1, .75), "pas-brumes.cav": [...sabots(2, .9), ["souffle1", 0, .4, .7, .8]], "pas-brumes.art": [["grince2", 0, 1, .7], ["chaine2", .3, .4, .8]], "pas-brumes.veh": [["grince1", 0, 1, .65], ["bois1", .35, .7, .7]],
+    "divers.releve": [["souffle1", 0, .8, .5, 1.6], ["cloche3", .05, .6, .6], ["bois3", .25, .5, 1.4], ["bois2", .37, .5, 1.5]],
+    "carte.brouillard": [["souffle1", 0, 1, .45, 2.2], ["cloche3", .2, .4, .5]], "carte.moisson": [["tranche1", 0, 1, .7], ["mou0", .08, .8], ["cloche3", .2, .5, .6]],
+    "carte.drain": [["souffle1", 0, .9, .7, 1.3], ["magie", 0, .8, .6]], "carte.malediction": [["cloche3", 0, .8, .45], ["magie", .1, .7, .5], ["grogne2", .1, .5, .6]],
+    "carte.serment": [["lame2", 0, .7, .8], ["magie", .1, .8, .7], ["cloche3", .15, .5, .6]], "carte.levee": [["magie", 0, .8, .55], ["pierre0", .1, .7, .7]], "carte.maree": [["souffle4", 0, .9, .4], ["mou0", .2, .8, .7], ["mou0", .45, .8, .6]],
     "tir.epee": [["tranche1", 0, 1]], "tir.lance": [["souffle4", 0, .9, .85, .45]], "tir.hache": [["tranche2", 0, .9, .75]],
     "tir.griffe": [["grogne1", 0, 1, 1.3]], "tir.fleche": [["fleche", 0, 1]], "tir.balle": [["fusil1", 0, 1], ["fusil2", 0, .5]],
     "tir.obus": [["canon", 0, 1, .85], ["sourd1", 0, .8]], "tir.feu": [["souffle1", 0, .5, .7, .8], ["flamme", 0, .7, 1.1, .7]],
@@ -172,9 +194,9 @@ const Sons = (() => {
   const enregistre = nom => RECETTES[nom]?.every(([k]) => EXTRAITS[k]);
   // Volumes relatifs, mesurés pour que tous les sons paraissent aussi forts (voir sons-mesure.js)
   const NIVEAUX = { "arrivee.conscrits": 2.64, "arrivee.arquebusiers": 2.47, "arrivee.garde": 1.69, "arrivee.sapeurs": 1.31, "arrivee.lanciers": 1.84, "arrivee.mortier": 1.41, "arrivee.canon": 1.77, "arrivee.bombarde": 0.97, "arrivee.chariot": 2.63, "arrivee.marcheur": 1.51, "arrivee.colosse": 0.72, "arrivee.pillards": 1.3, "arrivee.guerriers": 0.78, "arrivee.braises": 1.31, "arrivee.berserkers": 1.04, "arrivee.loups": 0.52, "arrivee.cavaliers": 1.52, "arrivee.meute": 0.52, "arrivee.wyvernes": 0.72, "arrivee.catapulte": 1.4, "arrivee.mammouth": 0.79, "arrivee.dragon": 0.8, "tir.epee": 3.25, "tir.lance": 3.89, "tir.hache": 3.68, "tir.griffe": 1.07, "tir.fleche": 1.77, "tir.balle": 0.93, "tir.obus": 0.85, "tir.feu": 2.41, "choc.epee": 1.59, "choc.lance": 3.25, "choc.hache": 1, "choc.griffe": 1.65, "choc.fleche": 1.99, "choc.balle": 2.29, "choc.obus": 0.58, "choc.feu": 1.39, "pas-pacte.inf": 1.8, "pas-pacte.cav": 1.5, "pas-pacte.art": 10, "pas-pacte.veh": 1.91, "pas-clans.inf": 1.7, "pas-clans.cav": 1.38, "pas-clans.art": 15, "pas-clans.veh": 0.99, "divers.chute": 1.61, "divers.sol1": 1.37, "divers.sol2": 0.73, "divers.prise": 3.57, "divers.ord": 1.25, "divers.log": 1.37, "divers.mag": 1.37, "divers.ruine": 1.22, "divers.victoire": 0.6, "divers.defaite": 1.54 };
-  const NIVEAUX_ENR = { "arrivee.conscrits": 1.54, "arrivee.arquebusiers": 1.67, "arrivee.garde": 1.32, "arrivee.sapeurs": 1.63, "arrivee.lanciers": 1.09, "arrivee.mortier": 1.4, "arrivee.canon": 1.36, "arrivee.bombarde": 0.96, "arrivee.chariot": 1.16, "arrivee.marcheur": 1.01, "arrivee.colosse": 1.03, "arrivee.pillards": 1.02, "arrivee.guerriers": 0.87, "arrivee.braises": 1.79, "arrivee.berserkers": 1.43, "arrivee.loups": 1.02, "arrivee.cavaliers": 0.97, "arrivee.meute": 1.08, "arrivee.wyvernes": 1.18, "arrivee.catapulte": 1.3, "arrivee.mammouth": 0.63, "arrivee.dragon": 0.95, "tir.epee": 1.17, "tir.lance": 0.91, "tir.hache": 1.31, "tir.griffe": 1.31, "tir.fleche": 1.96, "tir.balle": 1.74, "tir.obus": 1.97, "tir.feu": 1.36, "choc.epee": 1.93, "choc.lance": 1.79, "choc.hache": 1.61, "choc.griffe": 1.51, "choc.fleche": 1.69, "choc.balle": 1.65, "choc.obus": 2.3, "choc.feu": 1.31, "pas-pacte.inf": 1.51, "pas-pacte.cav": 0.83, "pas-pacte.art": 0.85, "pas-pacte.veh": 0.66, "pas-clans.inf": 1.5, "pas-clans.cav": 0.85, "pas-clans.art": 0.65, "pas-clans.veh": 0.66, "divers.chute": 0.29, "divers.sol1": 1.74, "divers.sol2": 0.94, "divers.prise": 0.85, "divers.ord": 1.52, "divers.log": 1.1, "divers.mag": 0.92, "divers.ruine": 1.51, "divers.defaite": 1.94, "carte.cri": 0.76 };
+  const NIVEAUX_ENR = { "arrivee.conscrits": 1.54, "arrivee.arquebusiers": 1.67, "arrivee.garde": 1.32, "arrivee.sapeurs": 1.63, "arrivee.lanciers": 1.09, "arrivee.mortier": 1.4, "arrivee.canon": 1.36, "arrivee.bombarde": 0.96, "arrivee.chariot": 1.16, "arrivee.marcheur": 1.01, "arrivee.colosse": 1.03, "arrivee.pillards": 1.02, "arrivee.guerriers": 0.87, "arrivee.braises": 1.79, "arrivee.berserkers": 1.43, "arrivee.loups": 1.02, "arrivee.cavaliers": 0.97, "arrivee.meute": 1.08, "arrivee.wyvernes": 1.18, "arrivee.catapulte": 1.3, "arrivee.mammouth": 0.63, "arrivee.dragon": 0.95, "tir.epee": 1.17, "tir.lance": 0.91, "tir.hache": 1.31, "tir.griffe": 1.31, "tir.fleche": 1.96, "tir.balle": 1.74, "tir.obus": 1.97, "tir.feu": 1.36, "choc.epee": 1.93, "choc.lance": 1.79, "choc.hache": 1.61, "choc.griffe": 1.51, "choc.fleche": 1.69, "choc.balle": 1.65, "choc.obus": 2.3, "choc.feu": 1.31, "pas-pacte.inf": 1.51, "pas-pacte.cav": 0.83, "pas-pacte.art": 0.85, "pas-pacte.veh": 0.66, "pas-clans.inf": 1.5, "pas-clans.cav": 0.85, "pas-clans.art": 0.65, "pas-clans.veh": 0.66, "divers.chute": 0.29, "divers.sol1": 1.74, "divers.sol2": 0.94, "divers.prise": 0.85, "divers.ord": 1.52, "divers.log": 1.1, "divers.mag": 0.92, "divers.ruine": 1.51, "divers.defaite": 1.94, "carte.cri": 0.76, "arrivee.squelettes": 1.27, "arrivee.goules": 1.37, "arrivee.archers": 2.12, "arrivee.gardiens": 1.45, "arrivee.necromants": 0.89, "arrivee.spectres": 1.04, "arrivee.sanstete": 0.83, "arrivee.lanterne": 1.12, "arrivee.epaves": 0.98, "arrivee.charrette": 0.99, "arrivee.vaisseau": 0.73, "tir.ame": 0.82, "choc.ame": 0.98, "pas-brumes.inf": 1.51, "pas-brumes.cav": 0.76, "pas-brumes.art": 0.78, "pas-brumes.veh": 0.68, "divers.releve": 0.9, "carte.brouillard": 0.77, "carte.moisson": 0.97, "carte.drain": 0.76, "carte.malediction": 1.31, "carte.serment": 1.09, "carte.levee": 1.12, "carte.maree": 0.86 };
   const TOUS = {};
-  for (const [p, o] of Object.entries({ arrivee: ARRIVEE, tir: TIR, choc: CHOC, "pas-pacte": DEPLACEMENT.pacte, "pas-clans": DEPLACEMENT.clans, divers: DIVERS })) for (const k in o) TOUS[p + "." + k] = o[k];
+  for (const [p, o] of Object.entries({ arrivee: ARRIVEE, tir: TIR, choc: CHOC, "pas-pacte": DEPLACEMENT.pacte, "pas-clans": DEPLACEMENT.clans, "pas-brumes": DEPLACEMENT.brumes, divers: DIVERS })) for (const k in o) TOUS[p + "." + k] = o[k];
 
   // --- Musique de secours : marche lente en ré mineur, 24 mesures, calculée une fois puis jouée en boucle ---
   const TEMPO = 80, NOIRE = 60 / TEMPO, MESURES = 24, DUREE = MESURES * 4 * NOIRE;

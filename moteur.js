@@ -6,9 +6,9 @@ const estUnite = id => "a" in CARTES[id];
 
 function nouvellePartie(f0, f1, n, premier) {
   const joueur = f => {
-    const deck = Object.keys(CARTES).filter(k => CARTES[k].f === f).flatMap(k => [k, k]);
+    const deck = Object.keys(CARTES).filter(k => CARTES[k].f === f && !CARTES[k].jeton).flatMap(k => [k, k]);
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    return { f, pv: PV_CHEF, deck, main: [], plateau: Array(3 * n).fill(null), rav: 0, tours: 0, log: null, pouvoir: 0, fatigue: 0, malus: 0, ligne: 0 };
+    return { f, pv: PV_CHEF, deck, main: [], plateau: Array(3 * n).fill(null), rav: 0, tours: 0, log: null, pouvoir: 0, fatigue: 0, malus: 0, ligne: 0, tombes: [], brume: 0 };
   };
   const s = { n, cur: premier, premier, j: [joueur(f0), joueur(f1)], tues: 0, gagnant: null, uid: 1, ev: [] };
   for (let i = 0; i < 4; i++) piocher(s, premier);
@@ -25,7 +25,7 @@ function piocher(s, k) {
 }
 function debutTour(s) {
   const p = s.j[s.cur];
-  p.tours++; p.pouvoir = p.ligne = 0; s.tues = 0;
+  p.tours++; p.pouvoir = p.ligne = 0; s.tues = 0; s.j[1 - s.cur].brume = 0;
   p.rav = Math.max(0, Math.min(8, p.tours) + (p.log === "train" ? 1 : 0) - p.malus); p.malus = 0;
   for (const u of p.plateau) if (u) { u.frais = 0; u.charge = 0; u.att = 0; u.bouge = 0; }
   if (p.log === "atelier") {
@@ -52,7 +52,8 @@ function attaque(s, k, pos, contre, active) {
   if (u.id === "meute") a += p.plateau.filter(v => v && v !== u && typeDe(v) === "cav").length;
   if (t === "inf" && contre && typeDe(contre) === "inf" && relie(s, k, pos, "cav")) a += 2;
   if (t === "cav" && active && relie(s, k, pos, "art")) a++;
-  return a;
+  if (u.id === "charrette") a += Math.floor((p.tombes?.length || 0) / 2);
+  return Math.max(0, a - (p.brume ? 1 : 0));
 }
 function reduction(s, k, pos) {
   const u = s.j[k].plateau[pos], t = typeDe(u);
@@ -68,13 +69,23 @@ function soigner(s, k, pos, d) {
   const u = s.j[k].plateau[pos], v = Math.min(d, u.max - u.pv);
   if (v > 0) { u.pv += v; s.ev.push({ k, pos, d: v }); }
 }
+function soignerChef(s, k, d) { const v = Math.min(d, PV_CHEF - s.j[k].pv); if (v > 0) { s.j[k].pv += v; s.ev.push({ k, pos: "chef", d: v }); } }
+// Unité qui arrive sans être jouée depuis la main. Sans case donnée : d'abord là où son type attaque, puis ailleurs
+const nouvelle = (s, id, pv) => ({ id, uid: s.uid++, pv, max: CARTES[id].pv, plus: 0, tmp: 0, frais: 1, charge: 0, att: 0, bouge: 0 });
+const caseLibre = (s, k, type) => { const v = s.j[k].plateau.map((u, i) => u ? -1 : i).filter(i => i >= 0); return v.find(i => PORTEE[type].includes(Math.floor(i / s.n))) ?? v[0]; };
+function invoquer(s, k, id, pv, pos = caseLibre(s, k, CARTES[id].type)) {
+  if (pos === undefined || s.j[k].plateau[pos]) return false;
+  s.j[k].plateau[pos] = nouvelle(s, id, pv); s.ev.push({ k, pos, inv: id }); return true;
+}
 // coups : [joueur, position, dégâts déjà réduits], appliqués en même temps
 function infliger(s, coups) {
   for (const [k, pos, d] of coups) { const u = s.j[k].plateau[pos]; if (u && d > 0) { u.pv -= d; s.ev.push({ k, pos, d: -d }); } }
   const suite = [];
   for (const k of [0, 1]) s.j[k].plateau.forEach((u, i) => {
     if (!u || u.pv > 0) return;
+    if ((CARTES[u.id].releve || u.serment) && !u.revenu) { u.pv = 1; u.revenu = u.frais = 1; s.ev.push({ k, pos: i, releve: u.id }); return; }
     s.j[k].plateau[i] = null; s.ev.push({ k, pos: i, mort: u.id });
+    if (!CARTES[u.id].jeton) (s.j[k].tombes ||= []).push(u.id);
     if (k !== s.cur) s.tues++;
     if (u.id === "braises") suite.push([1 - k, i % s.n]);
   });
@@ -102,7 +113,7 @@ const colonne = (s, k, col) => [0, 1, 2].map(l => l * s.n + col).filter(i => s.j
 const colonneVide = (s, k, col) => !colonne(s, k, col).length;
 function ciblesDe(s, pos) {
   const c = colonne(s, 1 - s.cur, pos % s.n), u = s.j[s.cur].plateau[pos];
-  return c.length ? c.slice(0, CARTES[u.id].po) : u.charge ? [] : ["chef"];
+  return c.length ? c.slice(0, s.j[s.cur].brume ? 1 : CARTES[u.id].po) : u.charge ? [] : ["chef"];
 }
 
 function actions(s) {
@@ -114,17 +125,21 @@ function actions(s) {
     if (estUnite(id)) {
       for (let pos = 0; pos < 3 * s.n; pos++)
         if (c.cible && eux.length) eux.forEach(cible => r.push({ t: "carte", i, pos, cible })); else r.push({ t: "carte", i, pos });
+    } else if (c.cible === "case") {
+      if (p.tombes?.length) p.plateau.forEach((u, cible) => { if (!u) r.push({ t: "carte", i, cible }); });
     } else if (c.cible) {
       (c.cible === "ennemi" ? eux : mes).forEach(cible => {
         const u = p.plateau[cible];
         if (id === "assaut" && !u.att) return;
+        if (id === "serment" && (CARTES[u.id].releve || u.serment) && !u.revenu) return;
         if (id === "reparations" && u.pv >= u.max) return;
         r.push({ t: "carte", i, cible });
       });
-    } else if ((id === "butin" && !s.tues) || (id === "offrande" && p.pv <= 2) || p.log === id) return;
+    } else if ((id === "butin" && !s.tues) || (id === "offrande" && p.pv <= 2) || p.log === id || (id === "maree" && mes.length === 3 * s.n)) return;
     else r.push({ t: "carte", i });
   });
-  if (!p.pouvoir && p.rav >= COUT_POUVOIR) mes.forEach(cible => { const u = p.plateau[cible]; if (p.f === "clans" || u.pv < u.max) r.push({ t: "pouvoir", cible }); });
+  if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "brumes") p.plateau.forEach((u, cible) => { if (!u) r.push({ t: "pouvoir", cible }); });
+  else if (!p.pouvoir && p.rav >= COUT_POUVOIR) mes.forEach(cible => { const u = p.plateau[cible]; if (p.f === "clans" || u.pv < u.max) r.push({ t: "pouvoir", cible }); });
   // Se déplacer d'une case, ou échanger deux unités voisines si les deux sont disponibles
   mes.forEach(a => { if (disponible(p.plateau[a])) voisins(s.n, a).forEach(b => { const v = p.plateau[b]; if (!v || (a < b && disponible(v))) r.push({ t: "man", a, b }); }); });
   mes.forEach(pos => { if (peutAttaquer(s, pos)) ciblesDe(s, pos).forEach(cible => r.push({ t: "att", pos, cible })); });
@@ -142,14 +157,15 @@ function jouer(s, x) {
     for (const i of [x.a, x.b]) if (p.plateau[i]) p.plateau[i].bouge = 1;
   } else if (x.t === "pouvoir") {
     p.rav -= COUT_POUVOIR; p.pouvoir = 1;
-    if (p.f === "pacte") soigner(s, k, x.cible, 2); else p.plateau[x.cible].tmp += 1;
+    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else p.plateau[x.cible].tmp += 1;
   } else if (x.t === "att") {
     const u = p.plateau[x.pos], t = typeDe(u); u.att = 1;
-    if (x.cible === "chef") blesserChef(s, e, attaque(s, k, x.pos, null, true));
+    if (x.cible === "chef") { const d = attaque(s, k, x.pos, null, true); blesserChef(s, e, d); if (CARTES[u.id].vol) soigner(s, k, x.pos, d); }
     else {
-      const v = s.j[e].plateau[x.cible], d = subis(s, e, x.cible, attaque(s, k, x.pos, v, true)), exces = d - v.pv, coups = [[e, x.cible, d]];
+      const v = s.j[e].plateau[x.cible], d = subis(s, e, x.cible, attaque(s, k, x.pos, v, true)), exces = d - v.pv, pris = Math.min(d, v.pv), coups = [[e, x.cible, d]];
       if (t !== "art" && typeDe(v) !== "art") coups.push([k, x.pos, subis(s, k, x.pos, attaque(s, e, x.cible, u, false))]);
       infliger(s, coups);
+      if (CARTES[u.id].vol && p.plateau[x.pos] === u && !u.frais) soigner(s, k, x.pos, pris);
       if (t === "veh" && exces > 0) blesserChef(s, e, exces);
     }
   } else {
@@ -169,6 +185,15 @@ function jouer(s, x) {
       case "assaut": cible.att = 0; break;
       case "offrande": blesserChef(s, k, 2); p.rav += 2; break;
       case "esprit": cible.plus++; cible.pv += 2; cible.max += 2; break;
+      case "necromants": if (p.tombes?.length && p.main.length < 8) { const m = p.tombes.pop(); p.main.push(m); s.ev.push({ k, pos: "main", repris: m }); } break;
+      case "vaisseau": for (let i = 0; i < 2 && p.tombes?.length; i++) if (invoquer(s, k, p.tombes[p.tombes.length - 1], 1)) p.tombes.pop(); break;
+      case "moisson": cible.pv = 0; infliger(s, []); piocher(s, k); piocher(s, k); break;
+      case "brouillard": s.j[e].brume = 1; break;
+      case "maree": invoquer(s, k, "revenant", 1); invoquer(s, k, "revenant", 1); break;
+      case "levee": { const m = p.tombes.pop(); invoquer(s, k, m, Math.ceil(CARTES[m].pv / 2), x.cible); break; }
+      case "drain": infliger(s, [[e, x.cible, subis(s, e, x.cible, 3)]]); soignerChef(s, k, 3); break;
+      case "malediction": s.j[e].plateau[x.cible].plus -= 2; infliger(s, [[e, x.cible, 1]]); break;
+      case "serment": cible.plus++; cible.serment = 1; cible.revenu = 0; break;
       case "pluie": tous(1); s.j[e].malus = 1; break;
     }
   }
@@ -177,16 +202,18 @@ function jouer(s, x) {
 
 // --- Adversaire : essaie chaque action, imagine les attaques qui suivent, garde la meilleure ---
 const POIDS = [0.2, 0.4, 0.4], MENACE = 0.5, COUVERT = 5; // valeur d'une ligne de défense complète devant le chef
-const copie = s => ({ ...s, ev: [], j: s.j.map(p => ({ ...p, deck: p.deck.slice(), main: p.main.slice(), plateau: p.plateau.map(u => u && { ...u }) })) });
+const copie = s => ({ ...s, ev: [], j: s.j.map(p => ({ ...p, deck: p.deck.slice(), main: p.main.slice(), tombes: (p.tombes || []).slice(), plateau: p.plateau.map(u => u && { ...u }) })) });
 function note(s, k) {
   if (s.gagnant !== null) return s.gagnant === k ? 1e4 : -1e4;
   const camp = q => {
-    const p = s.j[q]; let v = p.pv * 0.9 + Math.min(0, p.pv - 8) + p.main.length * 1.6 + (p.log ? 2.5 : 0) - p.malus * 1.5 + p.ligne * 1.2;
+    const p = s.j[q]; let v = p.pv * 0.9 + Math.min(0, p.pv - 8) + p.main.length * 1.6 + (p.log ? 2.5 : 0) - p.malus * 1.5 + p.ligne * 1.2 + Math.min(4, p.tombes?.length || 0) * (p.f === "brumes" ? 0.35 : 0);
     p.plateau.forEach((u, i) => {
       if (!u) return;
       const l = Math.floor(i / s.n), c = CARTES[u.id];
       v += (c.a + u.plus) * (PORTEE[c.type].includes(l) ? 1 : 0.45) + Math.min(u.pv, 10) * 0.8;
       if (c.type === "art" && l === 1) v -= 0.4;
+      if ((c.releve || u.serment) && !u.revenu) v += 0.8 + (c.a + u.plus) * 0.35;
+      if (c.vol) v += 0.5;
       if (PORTEE[c.type].includes(l) && colonneVide(s, 1 - q, i % s.n)) v += (c.a + u.plus) * MENACE; // champ libre vers le chef
       v += 0.8 * reduction(s, q, i) + (c.type === "inf" && relie(s, q, i, "cav") ? 0.8 : 0) + (c.type === "cav" && relie(s, q, i, "art") ? 0.6 : 0);
     });
@@ -204,7 +231,7 @@ function assauts(c) { for (let i = 0; i < 9; i++) { const x = meilleureAttaque(c
 // Tour suivant imaginé avec les seules unités déjà en jeu : personne ne pioche ni ne joue de carte
 function passer(c) {
   for (const u of c.j[c.cur].plateau) if (u) u.tmp = 0;
-  c.cur = 1 - c.cur; const p = c.j[c.cur]; p.tours++; p.ligne = 0; c.tues = 0;
+  c.cur = 1 - c.cur; const p = c.j[c.cur]; p.tours++; p.ligne = 0; c.tues = 0; c.j[1 - c.cur].brume = 0;
   for (const u of p.plateau) if (u) u.frais = u.charge = u.att = u.bouge = 0;
 }
 // Mes attaques, la réponse adverse, puis mes attaques suivantes : c'est ce qui donne sa valeur à un déplacement

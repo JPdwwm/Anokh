@@ -1,4 +1,4 @@
-:root{color-scheme:light;--sol:#7d9160;--sol2:#6c8052;--nuit:#263126;--carte:#f3f4ec;--encre:#1c241c;--pacte:#17626b;--clans:#b5362a;--jaune:#ffd93b;--cible:#ff4f3a;--titre:"Saira Condensed","Arial Narrow",sans-serif}
+:root{color-scheme:light;--sol:#7d9160;--sol2:#6c8052;--nuit:#263126;--carte:#f3f4ec;--encre:#1c241c;--pacte:#17626b;--clans:#b5362a;--brumes:#54468c;--jaune:#ffd93b;--cible:#ff4f3a;--titre:"Saira Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--nuit);color:#f3f4ec;font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip}
@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:au
 .u{display:grid;grid-template-columns:62px minmax(0,1fr);height:100%;border-radius:7px;overflow:hidden}
 .art{display:grid;place-items:center;color:#fff;background:var(--f)}
 .art svg{width:88%;height:auto}
-.pacte{--f:var(--pacte)}.clans{--f:var(--clans)}
+.pacte{--f:var(--pacte)}.clans{--f:var(--clans)}.brumes{--f:var(--brumes)}
 .u .t{padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between}
 .u .nom{font:600 16px/1 var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{display:flex;gap:6px;align-items:center;font:700 18px/1 var(--titre)}
@@ -196,9 +196,18 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 .scene.part canvas{pointer-events:none}.scene.part p,.scene.part::before{opacity:0}
 .vise-sort{box-shadow:0 0 0 4px var(--jaune),0 0 22px 6px #ffd93b99!important;z-index:3}
 /* Journal */
-#journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.sep{padding-left:0;border-left:0}
+#journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.brumes{border-left-color:#a48df0}#journal>.sep{padding-left:0;border-left:0}
 #journal ul{list-style:none;padding:2px 0 0 10px;color:#cfd6c8}#journal ul li{padding:1px 0;border:0}
-.lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
+.lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte.brumes{color:#c9b8ff}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
 #texte-image{margin-top:12px;font-size:17px}
 #b-pouvoir{margin-top:8px;padding-block:5px}
 @media(max-width:899px){#b-pouvoir{margin-top:3px;min-height:38px;padding:2px 8px;font-size:14px;line-height:1.1}}
+
+/* Légion des Brumes */
+.po-brumes{border:1px solid #15112a;border-radius:9px 9px 3px 3px;background:linear-gradient(#e3e6ea,#a3a2bd);color:#241a4a}
+.brumes .art:not(:has(img)),.blason,.sans-image.brumes{background:radial-gradient(70% 60% at 50% 100%,#a6f2cd99,#0000),radial-gradient(60% 50% at 15% 80%,#c9b8ff66,#0000),linear-gradient(#2b2350,#54468c)}
+.blason{display:block;width:64px;height:64px;border-radius:5px;flex:none}.blason svg{width:100%;height:100%}
+.sans-image{display:grid;place-items:center;height:min(300px,40dvh);border-radius:7px;color:#fff;background:var(--f)}.sans-image svg{width:auto;height:70%}
+.rang.contre{grid-template-columns:repeat(4,1fr)}.rang.contre b{font-size:17px}.rang.contre span{padding:10px 4px;text-align:center}
+@media (max-width:480px){.rang.contre{grid-template-columns:repeat(2,1fr)}}
+.carte.sans .art{place-items:start center;padding-top:6px}.carte.sans .art svg{width:40%;opacity:.8}
