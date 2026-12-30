@@ -117,8 +117,6 @@ const Sons = (() => {
     mag: (A, t) => { [587, 698, 880, 1175, 1397].forEach((f, i) => ton(A, t + i * .07, .9, { f, g: .13, a: .02, vib: .006 })); flamme(A, t, .7, .25); },
     ruine: (A, t) => { for (let i = 0; i < 12; i++) bruit(A, t + i * .045 + h(0, .03), .08, { f: h(300, 1500), q: 2, g: .5 * (1 - i / 14), a: .002 }); ton(A, t, .6, { f: 110, f2: 38, g: .6, a: .004 }); },
     releve: (A, t) => { [196, 233, 294].forEach((f, i) => ton(A, t + i * .1, 1, { f: f * .97, f2: f * 1.06, g: .16, a: .2, vib: .015 })); bruit(A, t, .9, { f: 300, f2: 1200, q: 2, g: .3, a: .3 }); },
-    victoire: (A, t) => fanfare(A, t),
-    defaite: (A, t) => [[0, 293.7], [.45, 277.2], [.9, 220], [1.35, 146.8]].forEach(([d, f], i) => ton(A, t + d, i === 3 ? 1.8 : .6, { type: "sawtooth", f, g: .3, a: .06, coupe: 900 })),
   };
   // --- Enregistrements : chaque bruitage superpose des extraits [nom, instant, volume, vitesse (1), durée (entière)] ---
   const pasDe = (n, ecart, g, v = 1, t0 = 0) => Array.from({ length: n }, (_, i) => ["pas" + (i % 2 ? 2 : 1), t0 + i * ecart, g, v]);
@@ -164,6 +162,7 @@ const Sons = (() => {
     "carte.brouillard": [["souffle1", 0, 1, .45, 2.2], ["cloche3", .2, .4, .5]], "carte.moisson": [["tranche1", 0, 1, .7], ["mou0", .08, .8], ["cloche3", .2, .5, .6]],
     "carte.drain": [["souffle1", 0, .9, .7, 1.3], ["magie", 0, .8, .6]], "carte.malediction": [["cloche3", 0, .8, .45], ["magie", .1, .7, .5], ["grogne2", .1, .5, .6]],
     "carte.serment": [["lame2", 0, .7, .8], ["magie", .1, .8, .7], ["cloche3", .15, .5, .6]], "carte.levee": [["magie", 0, .8, .55], ["pierre0", .1, .7, .7]], "carte.maree": [["souffle4", 0, .9, .4], ["mou0", .2, .8, .7], ["mou0", .45, .8, .6]],
+    "divers.pioche": [["carte", 0, 1, 1.1], ["carte", .22, .6, .9]], "divers.piece": [["tinte", 0, .6, 1.7], ["souffle4", .1, .5, 1.3], ["tinte", 1.5, .9, 1.4], ["tinte", 1.64, .5, 1.6]],
     "tir.epee": [["tranche1", 0, 1]], "tir.lance": [["souffle4", 0, .9, .85, .45]], "tir.hache": [["tranche2", 0, .9, .75]],
     "tir.griffe": [["grogne1", 0, 1, 1.3]], "tir.fleche": [["fleche", 0, 1]], "tir.balle": [["fusil1", 0, 1], ["fusil2", 0, .5]],
     "tir.obus": [["canon", 0, 1, .85], ["sourd1", 0, .8]], "tir.feu": [["souffle1", 0, .5, .7, .8], ["flamme", 0, .7, 1.1, .7]],
@@ -175,7 +174,7 @@ const Sons = (() => {
     "divers.chute": [["souffle4", 0, 1, .7, .45]], "divers.sol1": [["mou0", 0, 1], ["planche", 0, .6, .8]], "divers.sol2": [["choc1", 0, 1, .75], ["sourd1", 0, .9]], "divers.prise": [["carte", 0, 1]],
     "divers.ord": [["roulement", 0, 1, 1.1, 1.3]], "divers.log": [["grince1", 0, .6], ["bois2", .3, 1, .8], ["chaine2", .4, .6]], "divers.mag": [["magie", 0, 1]],
     "carte.cri": [["tambour5", 0, .9], ["criguerre", .05, .9], ["criguerre", .2, .6, .86], ["tambour5", .55, .9]],
-    "divers.ruine": [["boum0", 0, .9], ["pierre0", .1, .8], ["pierre1", .3, .8, .8]], "divers.defaite": [["fin", 0, 1]],
+    "divers.ruine": [["boum0", 0, .9], ["pierre0", .1, .8], ["pierre1", .3, .8, .8]],
   };
   const EXTRAITS = {};
   const octets = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
@@ -194,7 +193,7 @@ const Sons = (() => {
   const enregistre = nom => RECETTES[nom]?.every(([k]) => EXTRAITS[k]);
   // Volumes relatifs, mesurés pour que tous les sons paraissent aussi forts (voir sons-mesure.js)
   const NIVEAUX = { "arrivee.conscrits": 2.64, "arrivee.arquebusiers": 2.47, "arrivee.garde": 1.69, "arrivee.sapeurs": 1.31, "arrivee.lanciers": 1.84, "arrivee.mortier": 1.41, "arrivee.canon": 1.77, "arrivee.bombarde": 0.97, "arrivee.chariot": 2.63, "arrivee.marcheur": 1.51, "arrivee.colosse": 0.72, "arrivee.pillards": 1.3, "arrivee.guerriers": 0.78, "arrivee.braises": 1.31, "arrivee.berserkers": 1.04, "arrivee.loups": 0.52, "arrivee.cavaliers": 1.52, "arrivee.meute": 0.52, "arrivee.wyvernes": 0.72, "arrivee.catapulte": 1.4, "arrivee.mammouth": 0.79, "arrivee.dragon": 0.8, "tir.epee": 3.25, "tir.lance": 3.89, "tir.hache": 3.68, "tir.griffe": 1.07, "tir.fleche": 1.77, "tir.balle": 0.93, "tir.obus": 0.85, "tir.feu": 2.41, "choc.epee": 1.59, "choc.lance": 3.25, "choc.hache": 1, "choc.griffe": 1.65, "choc.fleche": 1.99, "choc.balle": 2.29, "choc.obus": 0.58, "choc.feu": 1.39, "pas-pacte.inf": 1.8, "pas-pacte.cav": 1.5, "pas-pacte.art": 10, "pas-pacte.veh": 1.91, "pas-clans.inf": 1.7, "pas-clans.cav": 1.38, "pas-clans.art": 15, "pas-clans.veh": 0.99, "divers.chute": 1.61, "divers.sol1": 1.37, "divers.sol2": 0.73, "divers.prise": 3.57, "divers.ord": 1.25, "divers.log": 1.37, "divers.mag": 1.37, "divers.ruine": 1.22, "divers.victoire": 0.6, "divers.defaite": 1.54 };
-  const NIVEAUX_ENR = { "arrivee.conscrits": 1.54, "arrivee.arquebusiers": 1.67, "arrivee.garde": 1.32, "arrivee.sapeurs": 1.63, "arrivee.lanciers": 1.09, "arrivee.mortier": 1.4, "arrivee.canon": 1.36, "arrivee.bombarde": 0.96, "arrivee.chariot": 1.16, "arrivee.marcheur": 1.01, "arrivee.colosse": 1.03, "arrivee.pillards": 1.02, "arrivee.guerriers": 0.87, "arrivee.braises": 1.79, "arrivee.berserkers": 1.43, "arrivee.loups": 1.02, "arrivee.cavaliers": 0.97, "arrivee.meute": 1.08, "arrivee.wyvernes": 1.18, "arrivee.catapulte": 1.3, "arrivee.mammouth": 0.63, "arrivee.dragon": 0.95, "tir.epee": 1.17, "tir.lance": 0.91, "tir.hache": 1.31, "tir.griffe": 1.31, "tir.fleche": 1.96, "tir.balle": 1.74, "tir.obus": 1.97, "tir.feu": 1.36, "choc.epee": 1.93, "choc.lance": 1.79, "choc.hache": 1.61, "choc.griffe": 1.51, "choc.fleche": 1.69, "choc.balle": 1.65, "choc.obus": 2.3, "choc.feu": 1.31, "pas-pacte.inf": 1.51, "pas-pacte.cav": 0.83, "pas-pacte.art": 0.85, "pas-pacte.veh": 0.66, "pas-clans.inf": 1.5, "pas-clans.cav": 0.85, "pas-clans.art": 0.65, "pas-clans.veh": 0.66, "divers.chute": 0.29, "divers.sol1": 1.74, "divers.sol2": 0.94, "divers.prise": 0.85, "divers.ord": 1.52, "divers.log": 1.1, "divers.mag": 0.92, "divers.ruine": 1.51, "divers.defaite": 1.94, "carte.cri": 0.76, "arrivee.squelettes": 1.27, "arrivee.goules": 1.37, "arrivee.archers": 2.12, "arrivee.gardiens": 1.45, "arrivee.necromants": 0.89, "arrivee.spectres": 1.04, "arrivee.sanstete": 0.83, "arrivee.lanterne": 1.12, "arrivee.epaves": 0.98, "arrivee.charrette": 0.99, "arrivee.vaisseau": 0.73, "tir.ame": 0.82, "choc.ame": 0.98, "pas-brumes.inf": 1.51, "pas-brumes.cav": 0.76, "pas-brumes.art": 0.78, "pas-brumes.veh": 0.68, "divers.releve": 0.9, "carte.brouillard": 0.77, "carte.moisson": 0.97, "carte.drain": 0.76, "carte.malediction": 1.31, "carte.serment": 1.09, "carte.levee": 1.12, "carte.maree": 0.86 };
+  const NIVEAUX_ENR = { "divers.pioche": .8, "divers.piece": 1.3, "arrivee.conscrits": 1.54, "arrivee.arquebusiers": 1.67, "arrivee.garde": 1.32, "arrivee.sapeurs": 1.63, "arrivee.lanciers": 1.09, "arrivee.mortier": 1.4, "arrivee.canon": 1.36, "arrivee.bombarde": 0.96, "arrivee.chariot": 1.16, "arrivee.marcheur": 1.01, "arrivee.colosse": 1.03, "arrivee.pillards": 1.02, "arrivee.guerriers": 0.87, "arrivee.braises": 1.79, "arrivee.berserkers": 1.43, "arrivee.loups": 1.02, "arrivee.cavaliers": 0.97, "arrivee.meute": 1.08, "arrivee.wyvernes": 1.18, "arrivee.catapulte": 1.3, "arrivee.mammouth": 0.63, "arrivee.dragon": 0.95, "tir.epee": 1.17, "tir.lance": 0.91, "tir.hache": 1.31, "tir.griffe": 1.31, "tir.fleche": 1.96, "tir.balle": 1.74, "tir.obus": 1.97, "tir.feu": 1.36, "choc.epee": 1.93, "choc.lance": 1.79, "choc.hache": 1.61, "choc.griffe": 1.51, "choc.fleche": 1.69, "choc.balle": 1.65, "choc.obus": 2.3, "choc.feu": 1.31, "pas-pacte.inf": 1.51, "pas-pacte.cav": 0.83, "pas-pacte.art": 0.85, "pas-pacte.veh": 0.66, "pas-clans.inf": 1.5, "pas-clans.cav": 0.85, "pas-clans.art": 0.65, "pas-clans.veh": 0.66, "divers.chute": 0.29, "divers.sol1": 1.74, "divers.sol2": 0.94, "divers.prise": 0.85, "divers.ord": 1.52, "divers.log": 1.1, "divers.mag": 0.92, "divers.ruine": 1.51, "divers.defaite": 1.94, "carte.cri": 0.76, "arrivee.squelettes": 1.27, "arrivee.goules": 1.37, "arrivee.archers": 2.12, "arrivee.gardiens": 1.45, "arrivee.necromants": 0.89, "arrivee.spectres": 1.04, "arrivee.sanstete": 0.83, "arrivee.lanterne": 1.12, "arrivee.epaves": 0.98, "arrivee.charrette": 0.99, "arrivee.vaisseau": 0.73, "tir.ame": 0.82, "choc.ame": 0.98, "pas-brumes.inf": 1.51, "pas-brumes.cav": 0.76, "pas-brumes.art": 0.78, "pas-brumes.veh": 0.68, "divers.releve": 0.9, "carte.brouillard": 0.77, "carte.moisson": 0.97, "carte.drain": 0.76, "carte.malediction": 1.31, "carte.serment": 1.09, "carte.levee": 1.12, "carte.maree": 0.86 };
   const TOUS = {};
   for (const [p, o] of Object.entries({ arrivee: ARRIVEE, tir: TIR, choc: CHOC, "pas-pacte": DEPLACEMENT.pacte, "pas-clans": DEPLACEMENT.clans, "pas-brumes": DEPLACEMENT.brumes, divers: DIVERS })) for (const k in o) TOUS[p + "." + k] = o[k];
 
@@ -229,36 +228,6 @@ const Sons = (() => {
     const chanter = (l, b, g, o) => { let x = (b - de) * 4; for (const [m, d] of l) { if (x >= 0 && x < (a - de) * 4) cor(A, x * NOIRE, d * NOIRE * .94, m + o, g); x += d; } };
     chanter(CHANT, 8, .15, 0); chanter(CHANT, 8, .07, -12); chanter(REPONSE, 16, .07, 0);
   }
-  // --- Victoire : fanfare originale en ré majeur, puis boucle joyeuse de 8 mesures ---
-  const VIF = 60 / 132, ATTENTE = 10 * VIF; // la boucle entre au dixième temps
-  const APPEL = [[62, .5], [66, .5], [69, 1], [67, .5], [71, .5], [74, 1.5], [73, .25], [74, .25], [76, 1], [78, 3.6]];
-  function fanfare(A, t) {
-    const voix = (l, dec, g) => { let x = 0; for (const [m, d] of l) { cor(A, t + x * VIF, d * VIF * .92, m + dec(m), g); x += d; } };
-    voix(APPEL, () => 0, .2); voix(APPEL, () => -12, .1);
-    voix([[57, .5], [62, .5], [66, 1], [62, .5], [67, .5], [71, 1.5], [69, .25], [71, .25], [73, 1], [74, 3.6]], () => 0, .13);
-    [[0, 38, 2], [2, 43, 2.5], [4.5, 45, 1.5], [6, 38, 3.6]].forEach(([x, m, d]) => { cor(A, t + x * VIF, d * VIF * .95, m, .16); cor(A, t + x * VIF, d * VIF * .95, m + 12, .09); });
-    for (const [x, g] of [[0, .5], [2, .5], [4.5, .5], [5, .4], [5.5, .5], [6, .8]]) peau(A, t + x * VIF, 73, g, .5);
-    for (let i = 0; i < 12; i++) bruit(A, t + (4.5 + i / 8) * VIF, .06, { f: 2200, q: .8, g: .05 + i * .012, a: .002 }); // roulement qui monte
-    bruit(A, t + 6 * VIF, 1.6, { type: "highpass", f: 5200, g: .16, a: .002 }); // cymbale
-  }
-  const FETE = [[69, 1], [66, .5], [69, .5], [74, 1], [73, 1], [71, 1.5], [69, .5], [66, 2], [67, 1], [71, .5], [74, .5], [71, 1], [69, 1], [69, 1.5], [67, .5], [64, 2], [66, 1], [69, .5], [74, .5], [78, 1], [76, 1], [74, 1.5], [71, .5], [67, 1], [71, 1], [73, 1], [69, .5], [71, .5], [73, 1], [76, 1], [74, 3], [0, 1]];
-  const FETE_ACCORDS = [[38, 62, 66, 69], [35, 59, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [42, 62, 66, 69], [43, 59, 62, 67], [45, 57, 61, 64], [38, 62, 66, 69]];
-  async function composerFete(taux = 32000) {
-    const L = Math.round(32 * VIF * taux), c = new OfflineAudioContext(2, L + 2 * taux, taux), sec = c.createGain(), rev = salle(c, 1.2), g = c.createGain(), A = atelier(c, sec); g.gain.value = .35;
-    sec.connect(c.destination); sec.connect(rev).connect(g).connect(c.destination);
-    let x = 0; for (const [m, d] of FETE) { if (m) { cor(A, x * VIF, d * VIF * .85, m, .13); ton(A, x * VIF, d * VIF * .9, { type: "triangle", f: hz(m + 12), g: .1, a: .015 }); } x += d; }
-    FETE_ACCORDS.forEach(([b, ...n], i) => {
-      const T = k => (i * 4 + k) * VIF;
-      [[0, b], [1.5, b], [2, b + 7], [3, b]].forEach(([k, m]) => ton(A, T(k), VIF * .8, { type: "sawtooth", f: hz(m), g: .22, a: .008, coupe: 520 }));
-      for (let k = 0; k < 8; k++) ton(A, T(k / 2), VIF * .45, { type: "triangle", f: hz(n[[0, 1, 2, 1][k % 4]] + 12), g: .06, a: .003 }); // cordes pincées
-      peau(A, T(0), 70, .45, .3); peau(A, T(2), 70, .35, .3);
-      for (const k of [1, 3, 3.5]) bruit(A, T(k), .1, { f: 2100, q: .8, g: .13, a: .002 });
-    });
-    const r = await c.startRendering(), b = new AudioBuffer({ numberOfChannels: 2, length: L, sampleRate: taux });
-    let max = 0; for (let k = 0; k < 2; k++) { const a = r.getChannelData(k), d = b.getChannelData(k); for (let i = 0; i < L; i++) { d[i] = a[i] + (a[L + i] || 0); max = Math.max(max, Math.abs(d[i])); } }
-    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < L; i++) d[i] *= .75 / max; }
-    return b;
-  }
   async function composer(taux = 32000) { // par groupes de 4 mesures : bien plus rapide que d'un seul bloc
     const queue = 3, G = 4, L = Math.round(DUREE * taux), b = new AudioBuffer({ numberOfChannels: 2, length: L, sampleRate: taux }), S = [b.getChannelData(0), b.getChannelData(1)];
     for (let m = 0; m < MESURES; m += G) {
@@ -275,24 +244,34 @@ const Sons = (() => {
   // --- Lecture ---
   const courbe = v => Math.pow(v / 100, 1.6);
   function regler() { if (!ctx) return; bus.mus.gain.setTargetAtTime(courbe(vol.musique) * .8, ctx.currentTime, .08); bus.fx.gain.setTargetAtTime(courbe(vol.effets), ctx.currentTime, .03); if (vol.musique) lancerMusique(); }
-  let musique = null;
-  async function enregistree() { // « Battle Theme A » : la fin résonne par-dessus le début, comme une vraie boucle
-    const m = await ctx.decodeAudioData(octets(MUSIQUE_DATA)), Q = Math.round(2.3 * m.sampleRate), L = m.length - Q, b = new AudioBuffer({ numberOfChannels: m.numberOfChannels, length: L, sampleRate: m.sampleRate });
-    for (let k = 0; k < m.numberOfChannels; k++) { const a = m.getChannelData(k), d = b.getChannelData(k); for (let i = 0; i < L; i++) d[i] = (a[i] + (i < Q ? a[L + i] : 0)) * .6; }
-    return b;
+  // Morceaux de fond, joués au hasard et fondus l'un dans l'autre. Chacun est dans musique-<nom>.js, chargé au moment de le jouer
+  const MORCEAUX = ["theme", "chant", "choeur"], FONDU = 4;
+  let musique = null, tour = 0, enCours = null;
+  const fichierMusique = n => window.MUSIQUES?.[n] ? Promise.resolve() : new Promise((ok, non) => { const e = document.createElement("script"); e.src = document.querySelector(`link[href^="musique-${n}.js"]`)?.href || `musique-${n}.js`; e.onload = ok; e.onerror = non; document.head.append(e); });
+  const lire = async n => { await fichierMusique(n); return ctx.decodeAudioData(octets(window.MUSIQUES[n])); };
+  function repere(quand, faire) { const s = ctx.createConstantSource(), g = ctx.createGain(); g.gain.value = 0; s.connect(g).connect(bus.mus); s.onended = faire; s.start(); s.stop(Math.max(quand, ctx.currentTime + .01)); } // suit l'horloge du son, arrêtée quand la page est cachée
+  function poser(b, debut, entree) {
+    const s = ctx.createBufferSource(), v = ctx.createGain(), fin = debut + b.duration; s.buffer = b; s.connect(v).connect(bus.fond);
+    v.gain.setValueAtTime(0, debut); v.gain.linearRampToValueAtTime(1, debut + entree); v.gain.setValueAtTime(1, fin - FONDU); v.gain.linearRampToValueAtTime(0, fin);
+    s.onended = () => v.disconnect(); s.start(debut); return fin;
   }
-  function lancerMusique() {
-    if (musique || !ctx) return;
-    musique = (typeof MUSIQUE_DATA === "undefined" ? composer() : enregistree().catch(() => composer())).then(b => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(bus.fond); s.start(); return s; }).catch(() => { musique = null; });
+  async function enchainer(nom, debut, entree, q) {
+    let b = null; try { b = await lire(nom); } catch { try { b = await composer(); nom = "secours"; } catch {} }
+    if (q !== tour || !b) return;
+    const fin = poser(b, Math.max(debut, ctx.currentTime + .05), entree), autres = MORCEAUX.filter(m => m !== nom); enCours = nom;
+    repere(fin - FONDU - 8, () => enchainer(autres[Math.random() * autres.length | 0], fin - FONDU, FONDU, q));
   }
-  let fete = null; // victoire en cours : { s: boucle en lecture }
-  function victoire(dans = .5) {
+  function lancerMusique() { if (musique || !ctx) return; musique = true; enchainer(MORCEAUX[Math.random() * MORCEAUX.length | 0], 0, 1.5, ++tour); }
+  let fete = null; // fin de partie : { s: fanfare en lecture }
+  function finale(gagne, dans = .5) { // la musique de fond se tait le temps du morceau de fin, puis revient
     finVictoire(); if (!ctx || ctx.state !== "running") return;
-    const f = fete = {}, debut = ctx.currentTime + dans; bus.fond.gain.cancelScheduledValues(0); bus.fond.gain.setTargetAtTime(0, ctx.currentTime, .15);
-    jouer("divers.victoire", dans);
-    composerFete().then(b => { if (fete !== f) return; const s = f.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(bus.mus); s.start(Math.max(debut + ATTENTE, ctx.currentTime)); }).catch(() => {});
+    const f = fete = {}, debut = ctx.currentTime + dans;
+    lire(gagne ? "victoire" : "defaite").then(b => {
+      if (fete !== f) return; bus.fond.gain.cancelScheduledValues(0); bus.fond.gain.setTargetAtTime(0, ctx.currentTime, .15);
+      const s = f.s = ctx.createBufferSource(), v = f.v = ctx.createGain(); s.buffer = b; s.connect(v).connect(vol.musique ? bus.mus : bus.fx); s.start(Math.max(debut, ctx.currentTime)); s.onended = () => { v.disconnect(); if (fete === f) finVictoire(); };
+    }).catch(() => { if (fete === f) fete = null; });
   }
-  function finVictoire() { if (!fete) return; try { fete.s?.stop(); } catch {} fete = null; bus.fond.gain.setTargetAtTime(1, ctx.currentTime, .6); }
+  function finVictoire() { if (!fete) return; const { s, v } = fete; fete = null; if (s) { v.gain.setTargetAtTime(0, ctx.currentTime, .12); try { s.stop(ctx.currentTime + .7); } catch {} } bus.fond.gain.setTargetAtTime(1, ctx.currentTime, 1.2); }
   function reveiller() {
     if (document.hidden) return;
     if (!ctx) {
@@ -312,5 +291,5 @@ const Sons = (() => {
     v.gain.value = (vrai ? NIVEAUX_ENR[nom] : NIVEAUX[nom]) ?? .5; v.connect(bus.fx); if (vrai) superposer(A, t, RECETTES[nom]); else TOUS[nom](A, t); setTimeout(() => v.disconnect(), 5000 + dans * 1000); return true;
   }
   function volume(quoi, v) { vol[quoi] = v; try { localStorage.setItem(CLE, JSON.stringify(vol)); } catch {} regler(); }
-  return { jouer, victoire, finVictoire, volume, vol, reveiller, outils: { composerFete, fete: () => fete, TOUS, NIVEAUX, RECETTES, EXTRAITS, charger, superposer, enregistre, atelier, composer, etat: () => ({ ctx: ctx?.state, musique: !!musique, extraits: Object.keys(EXTRAITS).length }) } };
+  return { jouer, finale, finVictoire, volume, vol, reveiller, outils: { lire, MORCEAUX, enCours: () => enCours, fete: () => fete, TOUS, NIVEAUX, RECETTES, EXTRAITS, charger, superposer, enregistre, atelier, composer, etat: () => ({ ctx: ctx?.state, musique: !!musique, extraits: Object.keys(EXTRAITS).length }) } };
 })();

@@ -4,11 +4,12 @@ Illustrations créées avec l'IA (Bing Image Creator).
 
 ## Sources des sons
 
-La musique de combat et les bruitages des deux paquets ci-dessous sont sous licence CC0 1.0 (domaine public, aucun crédit obligatoire). La fanfare de victoire et sa boucle sont originales, fabriquées par `sons.js`.
+La musique de combat et les bruitages des deux paquets ci-dessous sont sous licence CC0 1.0 (domaine public, aucun crédit obligatoire). Une musique de secours, calculée par `sons.js`, ne joue que si les fichiers manquent.
 
 - **Musique :** « Battle Theme A », cynicmusic, https://opengameart.org/content/battle-theme-a. Récupérée dans le paquet npm `@netforge/asset-library-files`, dont la notice indique que la page d'origine a été vérifiée comme CC0 le 2026-10-16.
 - **Bruitages :** paquet npm `game-sound-effects` (https://www.npmjs.com/package/game-sound-effects), qui déclare tous ses sons CC0 : Kenney (https://kenney.nl), auteurs d'OpenGameArt et auteurs Freesound du jeu de données FSD50K. La liste des auteurs par fichier est annoncée dans `more-sounds.json`, dans le dépôt du paquet ; elle n'est pas dans le paquet npm.
 - **Fichiers fournis par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : cri de guerre `universfield-epic-war-combat-scream-352707`, barrissement `dragon-studio-elephant-trumpeting-494313`. Source : Pixabay, confirmée le 2026-12-30. Licence de contenu Pixabay (https://pixabay.com/service/license-summary/) : usage gratuit sans crédit obligatoire, mais les fichiers ne doivent pas être redistribués seuls.
+- **Musiques fournies par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : `freesound_community-chant-49054`, `freesound_community-female-choir-ambience-54296`, `universfield-brass-fanfare-144755` (victoire), `olenchic-fiasco-154915` (défaite). Source supposée d'après la forme des noms : Pixabay, à confirmer. Assemblage : `musiques.sh`.
 
 Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'origine.
 
@@ -52,7 +53,6 @@ Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'o
 | souffle1 | opengameart/whoosh-1.mp3 | auteur sur OpenGameArt |
 | souffle4 | opengameart/whoosh-4.mp3 | auteur sur OpenGameArt |
 | magie | opengameart/magic-4.mp3 | auteur sur OpenGameArt |
-| fin | opengameart/sting-1.mp3 | auteur sur OpenGameArt |
 | canon | freesound/firework-4.mp3 | auteur Freesound, via le jeu de données FSD50K |
 | moteur | freesound/generator-2.mp3 | auteur Freesound, via le jeu de données FSD50K |
 | boum0 | sci-fi-sounds/explosionCrunch_000.mp3 | Kenney |

@@ -6,7 +6,13 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=c7c42225">
+<link rel="stylesheet" href="style.css?v=ddd753e6">
+<!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
+<link rel="x-musique" href="musique-theme.js?v=edee75ff">
+<link rel="x-musique" href="musique-chant.js?v=08596b39">
+<link rel="x-musique" href="musique-choeur.js?v=0b692cac">
+<link rel="x-musique" href="musique-victoire.js?v=6aa468f0">
+<link rel="x-musique" href="musique-defaite.js?v=d714dcda">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -15,19 +21,13 @@
     <linearGradient id="acier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35505f"/><stop offset="1" stop-color="#14232c"/></linearGradient>
     <linearGradient id="email" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8b98"/><stop offset="1" stop-color="#0b3f49"/></linearGradient>
     <linearGradient id="os" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6df"/><stop offset=".6" stop-color="#d3bf97"/><stop offset="1" stop-color="#7d6845"/></linearGradient>
-    <radialGradient id="braise" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#ff8a2b"/><stop offset=".45" stop-color="#a62c12"/><stop offset="1" stop-color="#2a0f0a"/></radialGradient>
-    <radialGradient id="sang" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#e2452f"/><stop offset="1" stop-color="#5e0f0c"/></radialGradient>
-    <radialGradient id="spectre" cx=".5" cy=".8" r=".9"><stop offset="0" stop-color="#3fae86"/><stop offset=".5" stop-color="#3d3273"/><stop offset="1" stop-color="#171030"/></radialGradient>
-    <linearGradient id="tombe" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset=".5" stop-color="#9a9bb0"/><stop offset="1" stop-color="#4d4a66"/></linearGradient>
-    <linearGradient id="nuitbrume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a48a0"/><stop offset="1" stop-color="#1f3d3c"/></linearGradient>
   </defs>
-  <symbol id="att-pacte" viewBox="0 0 40 40"><g fill="#dfe7ea" stroke="#1a2228" stroke-width="1"><path d="M2 2l6 2 29 29-4 4L4 8z"/><path d="M38 2l-6 2L3 33l4 4L36 8z"/></g><circle cx="20" cy="20" r="15" fill="url(#laiton)" stroke="#3b2509"/><circle cx="20" cy="20" r="11.3" fill="url(#acier)" stroke="#5a3a10"/><g fill="#fff0bd" stroke="#5a3a10" stroke-width=".5"><circle cx="20" cy="6.9" r="1.3"/><circle cx="20" cy="33.1" r="1.3"/><circle cx="6.9" cy="20" r="1.3"/><circle cx="33.1" cy="20" r="1.3"/></g></symbol>
-  <symbol id="pv-pacte" viewBox="0 0 40 40"><path d="M20 1l4 4h12v15q0 12-16 19Q4 32 4 20V5h12z" fill="url(#laiton)" stroke="#3b2509"/><path d="M20 7l2.5 2H32v11q0 9-12 14.500Q8 29 8 20V9h9.500z" fill="url(#email)" stroke="#5a3a10"/><g fill="#fff0bd" stroke="#5a3a10" stroke-width=".5"><circle cx="6.2" cy="7.2" r="1.2"/><circle cx="33.8" cy="7.2" r="1.2"/><circle cx="20" cy="36.3" r="1.2"/></g></symbol>
-  <symbol id="att-clans" viewBox="0 0 40 40"><g fill="url(#os)" stroke="#2c2012"><path d="M9 16Q1 11 3 1q3 8 13 9z"/><path d="M31 16q8-5 6-15-3 8-13 9z"/><path d="M8 24q-7 5-5 14 4-7 12-8z"/><path d="M32 24q7 5 5 14-4-7-12-8z"/></g><path d="M20 4l4 3 5-1 2 5 5 3-1 5 1 6-5 3-2 5-6-1-3 4-4-4-5 1-3-5-5-3 1-6-1-5 5-3 3-5 5 1z" fill="#241816" stroke="#120b09"/><circle cx="20" cy="20" r="11.5" fill="url(#braise)" stroke="#ff7a2a" stroke-width="1.2"/></symbol>
-  <symbol id="pv-clans" viewBox="0 0 40 40"><path d="M20 38Q2 27 2 14 2 3 12 3q5 0 8 5 3-5 8-5 10 0 10 11 0 13-18 24z" fill="url(#os)" stroke="#2c2012"/><path d="M20 33.500Q6 24 6 14.5 6 7 12 7q5 0 8 6 3-6 8-6 6 0 6 7.5 0 9.5-14 19z" fill="url(#sang)" stroke="#3a1a10"/><path d="M5 9l3 2M35 9l-3 2M8 26l3-1M32 26l-3-1" stroke="#7d6845" fill="none"/></symbol>
-  <symbol id="att-brumes" viewBox="0 0 40 40"><g fill="#cfd8d2" stroke="#1c1730"><path d="M4 38L31 7l3 2.500L7 40z" fill="#5b4a3a"/><path d="M36 38L9 7 6 9.500 33 40z" fill="#5b4a3a"/><path d="M34 11Q24-3 5 4q14-1 24 9z"/><path d="M6 11Q16-3 35 4 21 3 11 13z"/></g><path d="M20 5.500l4 3.200 5-.5 1.600 4.800 4.400 2.500-1.500 4.900 1.500 5-4.400 2.500-1.600 4.800-5-.5-4 3.300-4-3.300-5 .5-1.600-4.800L5 24.900l1.500-5L5 15l4.400-2 1.600-4.800 5 .5z" fill="#17122a" stroke="#0b0817"/><circle cx="20" cy="20" r="11.500" fill="url(#spectre)" stroke="#8ff0c4" stroke-width="1.200"/></symbol>
-  <symbol id="pv-brumes" viewBox="0 0 40 40"><path d="M4 38V17Q4 2 20 2t16 15v21z" fill="url(#tombe)" stroke="#15112a"/><path d="M9 34V18Q9 7 20 7t11 11v16z" fill="url(#nuitbrume)" stroke="#8ff0c4" stroke-width=".8"/><path d="M1 35h38v4H1z" fill="url(#tombe)" stroke="#15112a"/><path d="M5 12l4 3-2 4M35 24l-4 2 1 4" stroke="#4a4560" fill="none"/></symbol>
+  <symbol id="ins-att" viewBox="0 0 40 40"><g fill="#dfe7ea" stroke="#1a2228" stroke-width="1"><path d="M2 2l6 2 29 29-4 4L4 8z"/><path d="M38 2l-6 2L3 33l4 4L36 8z"/></g><circle cx="20" cy="20" r="15" fill="url(#laiton)" stroke="#3b2509"/><circle cx="20" cy="20" r="11.3" fill="url(#acier)" stroke="#5a3a10"/><g fill="#fff0bd" stroke="#5a3a10" stroke-width=".5"><circle cx="20" cy="6.9" r="1.3"/><circle cx="20" cy="33.1" r="1.3"/><circle cx="6.9" cy="20" r="1.3"/><circle cx="33.1" cy="20" r="1.3"/></g></symbol>
+  <symbol id="ins-pv" viewBox="0 0 40 40"><path d="M20 1l4 4h12v15q0 12-16 19Q4 32 4 20V5h12z" fill="url(#laiton)" stroke="#3b2509"/><path d="M20 7l2.5 2H32v11q0 9-12 14.500Q8 29 8 20V9h9.500z" fill="url(#email)" stroke="#5a3a10"/><g fill="#fff0bd" stroke="#5a3a10" stroke-width=".5"><circle cx="6.2" cy="7.2" r="1.2"/><circle cx="33.8" cy="7.2" r="1.2"/><circle cx="20" cy="36.3" r="1.2"/></g></symbol>
   <symbol id="arme-ame" viewBox="0 0 84 34"><path d="M2 20q14-12 28-5 10-12 30-12Q80 4 82 17 80 30 60 31q-16 0-24-7-12 6-20 1 8 0 11-3-9-4-21-2z" fill="#a6f2cd" stroke="#1d3a33" stroke-width="1.500"/><path d="M34 17q12-9 26-8" stroke="#fff" stroke-width="2" fill="none"/><g fill="#231a45"><ellipse cx="62" cy="14" rx="4" ry="5"/><ellipse cx="74" cy="15" rx="3.500" ry="4.500"/><path d="M64 24q5-4 10 0-5 4-10 0z"/></g></symbol>
+  <symbol id="emb-pacte" viewBox="0 0 40 40"><path d="M17 2h6l1 5 4 1.700 4.300-2.900 4.200 4.200L33.600 14.300l1.700 4 4.700.9v5.900l-4.900 1-1.700 4 2.900 4.300-4.200 4.200-4.300-2.900-4 1.700-1 4.600h-5.900l-1-4.600-4-1.700-4.300 2.900-4.200-4.200 2.900-4.300-1.700-4L.500 25.100v-5.900l5-1 1.700-4L4.300 10l4.200-4.200L12.800 8.700l3.300-1.700z" fill="currentColor"/><path d="M22.500 11l-9 11h5.500l-2 8 9.500-12H21z" fill="#0e3d45"/></symbol>
+  <symbol id="emb-clans" viewBox="0 0 40 40"><path d="M21 1q2 8 8 12.500Q36 19 34 27q-3 11-14 12Q8 38 6 27q-1-7 5-12 1 5 4.500 6Q14 10 21 1z" fill="currentColor"/><path d="M20.500 20q1 4 4 6.500t1 6q-2 4-5.500 4-5 0-6-5 0-4 3-5.500.5 2.500 2 2.500-.5-5 1.500-8.500z" fill="#7a1c10"/></symbol>
+  <symbol id="emb-brumes" viewBox="0 0 40 40"><path d="M20 2Q34 2 34 16q0 7-4 10v6q-2 2-4 0-1.500 5-4 6h-4q-2.500-1-4-6-2 2-4 0v-6q-4-3-4-10Q6 2 20 2z" fill="currentColor"/><g fill="#20184a"><ellipse cx="14" cy="17" rx="4" ry="4.800"/><ellipse cx="26" cy="17" rx="4" ry="4.800"/><path d="M20 22l2 5h-4z"/><path d="M16 30v6M20 30v7M24 30v6" stroke="#20184a" stroke-width="1.300"/></g></symbol>
   <symbol id="arme-epee" viewBox="0 0 84 34"><path d="M24 12h44l14 5-14 5H24z" fill="#e8eef0" stroke="#1a2228" stroke-width="1.5"/><path d="M26 17h48" stroke="#8ea0a8" stroke-width="2"/><path d="M19 5h6v24h-6z" fill="url(#laiton)" stroke="#3b2509"/><path d="M5 14h14v6H5z" fill="#4a2c1a" stroke="#20120a"/><circle cx="4.5" cy="17" r="4" fill="url(#laiton)" stroke="#3b2509"/></symbol>
   <symbol id="arme-lance" viewBox="0 0 84 34"><path d="M1 15h56v4H1z" fill="#6b4526" stroke="#20120a"/><path d="M54 17q6-9 13-8l16 8-16 8q-7 1-13-8z" fill="#eef2f0" stroke="#1a2228" stroke-width="1.5"/><path d="M58 17h20" stroke="#8ea0a8" stroke-width="1.5"/><path d="M50 13l-11-8 2 8-9-3 7 7-8 5 10-1-3 7 12-8z" fill="#b5362a" stroke="#3a0f0a"/></symbol>
   <symbol id="arme-fleche" viewBox="0 0 84 34"><path d="M8 15.500h58v3H8z" fill="#8a6238" stroke="#20120a"/><path d="M62 9l21 8-21 8 5-8z" fill="#fff6df" stroke="#1a1208" stroke-width="1.5"/><path d="M2 6h12l9 9H11zM2 28h12l9-9H11z" fill="#ff7a2a" stroke="#4a1406"/></symbol>
@@ -46,7 +46,7 @@
     <div id="camp1" class="camp haut"></div>
     <div id="no-mans-land"><span id="tour"></span></div>
     <div id="camp0" class="camp bas"></div>
-    <div id="chef0" class="chef"></div>
+    <div class="barre-chef"><div id="chef0" class="chef"></div><button id="b-pouvoir" type="button"></button></div>
   </section>
   <aside>
     <header>
@@ -58,8 +58,8 @@
   </aside>
   <section id="commande" aria-label="Votre main">
     <div id="avis-effets" role="status" hidden><p>Votre appareil demande de réduire les animations, donc les effets visuels sont coupés.</p><button id="b-anim-oui" type="button" class="fort">Activer les effets</button><button id="b-anim-non" type="button">Laisser coupés</button></div>
-    <div id="barre"><p id="info" aria-live="polite"></p><button id="b-fin" type="button" class="fort">Fin du tour</button></div>
-    <div id="main"></div>
+    <div id="barre"><p id="info" aria-live="polite"></p><button id="b-fin" type="button" class="fort">Fin du tour <kbd>Espace</kbd></button></div>
+    <div id="rangee"><button id="deck" type="button" class="dos"></button><div id="main"></div></div>
   </section>
 </main>
 
@@ -69,7 +69,7 @@
     <fieldset><legend>Votre armée</legend>
       <label><input type="radio" name="armee" id="a-pacte" value="pacte" checked><span class="choix"><img src="images/vignette/chef-pacte.jpg" alt=""><span><b>Pacte d'Airain</b>Tient le front, bombarde, écrase avec ses machines. Logistique.</span></span></label>
       <label><input type="radio" name="armee" id="a-clans" value="clans"><span class="choix"><img src="images/vignette/chef-clans.jpg" alt=""><span><b>Clans de Cendre</b>Frappent vite et contournent le front. Magie.</span></span></label>
-      <label><input type="radio" name="armee" id="a-brumes" value="brumes"><span class="choix"><i class="blason brumes" aria-hidden="true"></i><span><b>Légion des Brumes</b>Ses morts se relèvent et volent la vie. Magie.</span></span></label>
+      <label><input type="radio" name="armee" id="a-brumes" value="brumes"><span class="choix"><img src="images/vignette/chef-brumes.jpg" alt=""><span><b>Légion des Brumes</b>Ses morts se relèvent et volent la vie. Magie.</span></span></label>
     </fieldset>
     <fieldset class="rang contre"><legend>Armée adverse</legend>
       <label><input type="radio" name="contre" id="c-hasard" value="hasard" checked><span><b>Au hasard</b></span></label>
@@ -93,12 +93,14 @@
     <h3>À votre tour</h3>
     <ol>
       <li>Glissez vos cartes sur le terrain, ou touchez-les puis touchez une case. Elles coûtent du ravitaillement. Une unité peut aller sur n'importe quelle ligne.</li>
-      <li>Chaque unité fait une seule chose par tour : arriver, attaquer ou se déplacer d'une case, sur le côté, en avant ou en arrière.</li>
+      <li>Chaque unité fait une seule chose par tour : arriver, attaquer ou se déplacer d'une case, dans toutes les directions, diagonale comprise.</li>
       <li>Deux unités voisines peuvent échanger leur place, si aucune n'a encore agi.</li>
       <li>Pour attaquer, choisissez une unité : son arme apparaît. Dirigez-la vers une cible en rouge, puis cliquez, ou glissez directement de l'unité à la cible. Au doigt, touchez la cible.</li>
       <li>Cartes, attaques et déplacements se font dans l'ordre que vous voulez, tant qu'il vous reste du ravitaillement ou des unités prêtes. Le tour s'arrête quand vous cliquez sur Fin du tour.</li>
+      <li>Au début du tour, touchez votre deck pour piocher. Au clavier, Espace pioche, puis finit le tour.</li>
+      <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main.</li>
     </ol>
-    <p>Avec Charge, une unité peut agir dès le tour où elle arrive, mais ce tour-là elle ne peut attaquer que des unités, pas le chef. Blindage retire 1 dégât à chaque coup reçu.</p>
+    <p>Avec Charge, une unité peut agir dès le tour où elle arrive, même contre le chef si la colonne en face est vide. Blindage retire 1 dégât à chaque coup reçu.</p>
     <p>Relève : l'unité détruite revient une fois sur sa case, avec 1 PV. Vol de vie : l'unité récupère autant de PV qu'elle inflige de dégâts. Le cimetière de la Légion contient ses unités détruites, sauf les Revenants.</p>
     <h3>La colonne et la portée</h3>
     <p>Une unité n'attaque que dans sa propre colonne. Déplacez-la sur le côté pour changer de cible. Les ordres et la magie touchent partout.</p>
@@ -110,6 +112,7 @@
       <li><b>Infanterie</b> et <b>véhicule</b> attaquent depuis le front. Les dégâts en trop d'un véhicule touchent le chef.</li>
       <li><b>Cavalerie</b> attaque depuis le front ou le soutien.</li>
       <li><b>Artillerie</b> attaque depuis le soutien ou l'arrière, sans subir de riposte. Elle ne riposte pas non plus.</li>
+      <li><b>Avantage :</b> +1 attaque pour la cavalerie contre l'infanterie, l'infanterie contre l'artillerie et l'artillerie contre la cavalerie. Les véhicules sont neutres.</li>
     </ul>
     <h3>Les connexions</h3>
     <p>Une unité est connectée à ses voisines : à côté, devant et derrière.</p>
@@ -129,8 +132,19 @@
     <label class="reglage" for="v-musique">Musique<input type="range" id="v-musique" min="0" max="100" step="5"><output for="v-musique"></output></label>
     <label class="reglage" for="v-effets">Bruitages<input type="range" id="v-effets" min="0" max="100" step="5"><output for="v-effets"></output></label>
     <label class="reglage" for="v-anim">Effets visuels<input type="checkbox" id="v-anim"><output for="v-anim"></output></label>
-    <p class="credit">Musique : « Battle Theme A », de cynicmusic. Bruitages : Kenney, et des auteurs d'OpenGameArt et de Freesound. Tous ceux-là sont libres de droits (CC0). Cri de guerre : universfield (Pixabay). Barrissement : dragon-studio (Pixabay). Fanfare de victoire composée pour le jeu.</p>
+    <label class="reglage" for="v-alerte">Alerte de fin de tour<input type="checkbox" id="v-alerte"><output for="v-alerte"></output></label>
+    <p class="credit">Musique : « Battle Theme A », de cynicmusic. Bruitages : Kenney, et des auteurs d'OpenGameArt et de Freesound. Tous ceux-là sont libres de droits (CC0). Cri de guerre : universfield (Pixabay). Barrissement : dragon-studio (Pixabay). Chants : freesound_community (Pixabay). Victoire : universfield (Pixabay). Défaite : olenchic (Pixabay).</p>
     <menu><button id="b-son-ok" class="fort">Retour au jeu</button></menu>
+  </form>
+</dialog>
+
+<div id="fin-partie" role="status" hidden><p id="mot-fin"></p><p id="texte-fin"></p><button type="button">Nouvelle partie</button></div>
+<dialog id="d-fin">
+  <form method="dialog">
+    <h2>Finir votre tour ?</h2>
+    <ul id="oublis"></ul>
+    <label class="taire"><input type="checkbox" id="v-taire">Ne plus me prévenir</label>
+    <menu><button value="non">Continuer à jouer</button><button id="b-finir" value="oui" class="fort">Finir le tour</button></menu>
   </form>
 </dialog>
 
@@ -145,16 +159,16 @@
 </dialog>
 
 <script src="mouvement.js?v=63417bba"></script>
-<script src="cartes.js?v=17676a4c"></script>
-<script src="moteur.js?v=e58f8590"></script>
+<script src="cartes.js?v=83d61617"></script>
+<script src="moteur.js?v=e634426f"></script>
 <script src="effets2d.js?v=41a5a6ec"></script>
 <script src="effets.js?v=9326059b"></script>
 <script src="visee.js?v=efd94e8b"></script>
 <script src="sons-data.js?v=bc04ba5d"></script>
-<script src="musique-data.js?v=d5a6e192"></script>
-<script src="sons.js?v=e0dad756"></script>
+<script src="sons.js?v=24d20805"></script>
 <script src="scene.js?v=e4f02588"></script>
 <script src="largage.js?v=790674b5"></script>
-<script src="jeu.js?v=c6fed2a2"></script>
+<script src="pioche.js?v=327ea99a"></script>
+<script src="jeu.js?v=276ea13a"></script>
 </body>
 </html>
