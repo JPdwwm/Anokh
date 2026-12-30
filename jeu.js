@@ -42,8 +42,17 @@ let s, sel = null, occupe = false, journal = [], jeton = 0, depart = null;
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify({ s, journal })); } catch {} };
 window.claude?.hot?.snapshot?.(() => ({ s, journal }));
-const noter = (t, sep) => { journal.push([t, sep ? 1 : 0]); if (journal.length > 120) journal.shift(); };
-const nomU = (k, pos) => pos === "chef" ? (k === MOI ? "votre chef" : "le chef adverse") : CARTES[s.j[k].plateau[pos].id].nom;
+// Journal : [texte, genre, joueur]. Genre : 0 action, 1 titre, 2 conséquence de l'action. [[id]] ou [[id|nom]] ouvre la carte
+const noter = (t, genre = 0, k) => { journal.push([t, genre, k]); if (journal.length > 120) journal.shift(); };
+const nomU = (k, pos) => pos === "chef" ? `[[chef-${s.j[k].f}|${k === MOI ? "votre chef" : "le chef adverse"}]]` : `[[${s.j[k].plateau[pos].id}]]`;
+const fiche = id => CARTES[id] || (id.startsWith("chef-") ? CHEFS[id.slice(5)] : null);
+const LIEN = /\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, sansLien = t => t.replace(LIEN, (_, id, nom) => nom || fiche(id)?.nom || "");
+const avecLiens = t => t.replace(LIEN, (_, id, nom) => fiche(id) ? `<button type="button" class="lien-carte ${fiche(id).f || id.slice(5)}" data-id="${id}">${nom || fiche(id).nom}</button>` : nom || "");
+function ecrireJournal() {
+  const blocs = []; for (const [t, genre, k] of journal) if (genre === 2 && blocs.length) blocs[blocs.length - 1].suite.push(t); else blocs.push({ t, genre, k, suite: [] });
+  const html = blocs.reverse().map(b => `<li class="${b.genre === 1 ? "sep" : b.k === undefined ? "" : s.j[b.k].f}">${avecLiens(b.t)}${b.suite.length ? `<ul>${b.suite.map(t => `<li>${avecLiens(t)}</li>`).join("")}</ul>` : ""}</li>`).join("");
+  if ($("journal").dataset.vu !== html.length + html.slice(0, 400)) { $("journal").innerHTML = html; $("journal").dataset.vu = html.length + html.slice(0, 400); }
+}
 
 // Actions possibles pour la sélection en cours
 function options() {
@@ -104,7 +113,7 @@ function dessiner() {
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
   viser();
-  $("journal").innerHTML = journal.slice().reverse().map(([t, sep]) => `<li class="${sep ? "sep" : ""}">${t}</li>`).join("");
+  ecrireJournal();
 }
 // Pourquoi une de mes unités ne peut pas attaquer ce tour-ci ; vide si elle le peut
 function empechement(pos) {
@@ -130,7 +139,7 @@ function refus(de, pos) {
 function informer(opts, libres) {
   let t;
   if (s.gagnant !== null) t = s.gagnant === MOI ? "<b>Victoire !</b> Le chef adverse est tombé." : "<b>Défaite.</b> Votre chef est tombé.";
-  else if (s.cur !== MOI) { const d = journal[journal.length - 1]; t = d && !d[1] ? d[0] + "." : "L'adversaire réfléchit."; }
+  else if (s.cur !== MOI) { const d = journal[journal.length - 1]; t = d && d[1] !== 1 ? sansLien(journal.findLast(j => !j[1])?.[0] || d[0]) + "." : "L'adversaire réfléchit."; }
   else if (!sel) t = "Glissez une carte sur le terrain, ou touchez une de vos unités.";
   else if (sel.t === "voir") t = decrire(sel.k, sel.pos);
   else if (sel.t === "pouvoir") t = "<b>Pouvoir du chef :</b> choisissez une de vos unités.";
@@ -155,8 +164,8 @@ function decrire(k, pos) {
 function raconter(x) {
   const k = s.cur, qui = k === MOI ? "Vous" : "L'adversaire", e = 1 - k, p = s.j[k];
   if (x.t === "carte") {
-    const id = p.main[x.i], c = CARTES[id], cible = x.cible === undefined ? "" : ` sur ${nomU(c.cible === "allie" ? k : e, x.cible)}`;
-    return `${qui} ${k === MOI ? "jouez" : "joue"} ${c.nom}${estUnite(id) ? `, ${LIGNES[Math.floor(x.pos / s.n)].toLowerCase()}` : cible}`;
+    const id = p.main[x.i], c = CARTES[id], cible = x.cible === undefined ? "" : ` sur ${nomU(c.cible === "allie" ? k : e, x.cible)}`, ou = estUnite(id) ? `, ${LIGNES[Math.floor(x.pos / s.n)].toLowerCase()}` : "";
+    return `${qui} ${k === MOI ? "jouez" : "joue"} [[${id}]]${ou}${cible}`;
   }
   if (x.t === "pouvoir") return `${qui} ${k === MOI ? "utilisez" : "utilise"} le pouvoir du chef sur ${nomU(k, x.cible)}`;
   if (x.t === "man") { const [a, b] = p.plateau[x.a] ? [x.a, x.b] : [x.b, x.a], v = p.plateau[b]; return `${qui} ${k === MOI ? "déplacez" : "déplace"} ${nomU(k, a)}${v ? " en échange avec " + nomU(k, b) : ""}`; }
@@ -164,12 +173,16 @@ function raconter(x) {
 }
 function faire(x) {
   const k = s.cur, fin = x.t === "fin", pose = x.t === "carte" ? x.pos : undefined;
-  if (!fin) noter(raconter(x));
+  if (!fin) noter(raconter(x), 0, k);
+  const quiEst = {}; for (const q of [0, 1]) { quiEst[q + "|chef"] = nomU(q, "chef"); s.j[q].plateau.forEach((u, i) => { if (u) quiEst[q + "|" + i] = nomU(q, i); }); }
   const idJoue = x.t === "carte" ? s.j[k].main[x.i] : null, joue = idJoue && CARTES[idJoue], bouge = x.t === "man" ? CARTES[(s.j[k].plateau[x.a] || s.j[k].plateau[x.b]).id] : null;
   const occ = q => s.j[q].plateau.map((u, i) => u ? i : -1).filter(i => i >= 0), eux = occ(1 - k), miens = occ(k);
   jouer(s, x);
   if (fin && s.gagnant === null) noter(s.cur === MOI ? `Votre tour ${s.j[MOI].tours}` : "Tour adverse", 1);
-  for (const ev of s.ev) if (ev.mort) noter(`${CARTES[ev.mort].nom} : unité détruite`);
+  // Ce que l'action a changé, unité par unité
+  const bilan = {}; for (const ev of s.ev) { const b = bilan[ev.k + "|" + ev.pos] ||= { d: 0 }; b.d += ev.d || 0; b.mort ||= ev.mort; }
+  if (fin && s.ev.length && s.gagnant !== null) noter("Fin du tour", 0, k);
+  for (const c in bilan) { const { d, mort } = bilan[c], nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${nom[0] === "[" ? nom.replace(/\|(.)/, (_, l) => "|" + l.toUpperCase()) : nom} : ${[d ? `${d > 0 ? "+" : "−"}${Math.abs(d)} PV` : "", mort ? "unité détruite" : ""].filter(Boolean).join(", ")}`, 2); }
   if (s.gagnant !== null) noter(s.gagnant === MOI ? "Victoire !" : "Défaite", 1);
   sel = null; sauver(); dessiner();
   // Une unité posée tombe d'abord : son bruit, ses effets et les dégâts de son arrivée attendent le choc
@@ -211,7 +224,7 @@ async function tourAdverse() {
   const moi = ++jeton; occupe = true; dessiner();
   while (s.cur === LUI && s.gagnant === null) {
     await attendre(850); if (moi !== jeton) return;
-    const x = choisirAction(s), vol = lancerArme(x);
+    const x = choisirAction(s), vol = lancerArme(x) || presenter(x);
     if (vol) { await vol; if (moi !== jeton) return; }
     faire(x);
   }
@@ -226,8 +239,19 @@ function lancerArme(x) {
   Sons.jouer("tir." + c.arme); if (!vol) choc();
   return vol && vol.then(() => { if (b.isConnected) Effets.impact(b, c.f, c.arme); choc(); });
 }
+// Un ordre, un sort ou une carte de logistique se montre au centre avant d'agir
+function presenter(x) {
+  const k = s.cur, id = x.t === "carte" ? s.j[k].main[x.i] : null, c = id && CARTES[id];
+  if (!c || estUnite(id) || (k === MOI && Mouvement.matches)) return null;
+  const source = k === MOI ? document.querySelector(`#main [data-i="${x.i}"]`) : $("chef" + k), b = source.getBoundingClientRect(), sur = x.cible === undefined ? null : [c.cible === "allie" ? k : 1 - k, x.cible];
+  let de = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; if (depart) { de = depart; depart.carte?.remove(); depart = null; }
+  if (k === MOI) { sel = null; occupe = true; dessiner(); document.querySelector(`#main [data-i="${x.i}"]`).style.visibility = "hidden"; }
+  if (sur) document.querySelector(`#table [data-k="${sur[0]}"][data-pos="${sur[1]}"]`)?.classList.add("vise-sort");
+  Sons.jouer("divers.prise");
+  return Scene.montrer({ armee: c.f, nom: c.nom, type: NOMS[c.type], cout: c.c, txt: c.txt, src: `images/carte/${id}.jpg`, de, pause: k === MOI ? 600 : 1300, legende: `${k === MOI ? "Vous jouez" : "L'adversaire joue"} ${c.nom}` + (sur ? " sur " + CARTES[s.j[sur[0]].plateau[sur[1]].id].nom : "") });
+}
 function agir(x) {
-  const vol = lancerArme(x), q = jeton; if (!vol) return conclure(x);
+  const vol = lancerArme(x) || presenter(x), q = jeton; if (!vol) return conclure(x);
   occupe = true; $("b-fin").disabled = true;
   vol.then(() => { if (q !== jeton) return; occupe = false; conclure(x); });
 }
@@ -235,10 +259,15 @@ function conclure(x) { faire(x); if (s.cur === LUI && s.gagnant === null) tourAd
 
 // Un ordre ou un sort lâché sur le terrain se dissipe
 function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightness(2)" }], { duration: 260, fill: "both" }); setTimeout(() => el.remove(), 260); }
-function agrandir(f, nom) { $("grande").innerHTML = image(f, nom); $("titre-image").textContent = nom; $("d-image").showModal(); }
+function agrandir(id) {
+  const c = fiche(id); if (!c) return;
+  const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
+  $("grande").innerHTML = c.img ? image(id, c.nom) : ""; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal();
+}
+$("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
 function toucher(el) {
-  if (el.dataset.pos === "chef" && !sel) { const f = s.j[+el.dataset.k].f; if (CHEFS[f].img) agrandir("chef-" + f, CHEFS[f].nom); return; }
+  if (el.dataset.pos === "chef" && !sel) { const f = s.j[+el.dataset.k].f; if (CHEFS[f].img) agrandir("chef-" + f); return; }
   if (occupe) return;
   const k = +el.dataset.k, pos = el.dataset.pos === "chef" ? "chef" : +el.dataset.pos, opts = options();
   if (sel && opts.length && classe(k, pos, opts)) {
@@ -351,7 +380,7 @@ $("main").addEventListener("click", ev => {
 });
 $("info").addEventListener("click", ev => {
   const b = ev.target.closest("#b-image");
-  if (b) return agrandir(b.dataset.id, CARTES[b.dataset.id].nom);
+  if (b) return agrandir(b.dataset.id);
   if (ev.target.closest("#b-pouvoir")) { sel = { t: "pouvoir" }; dessiner(); } });
 $("b-fin").addEventListener("click", () => agir({ t: "fin" }));
 addEventListener("keydown", ev => { if (ev.key === "Escape" && sel) { sel = null; dessiner(); } });
@@ -379,7 +408,7 @@ $("d-nouvelle").addEventListener("close", () => {
   lancer(v("armee"), +v("n"));
 });
 function lancer(f, n) {
-  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Sons.finVictoire(); journal = [];
+  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Sons.finVictoire(); Scene.vider(); journal = [];
   s = nouvellePartie(f, f === "pacte" ? "clans" : "pacte", n, Math.random() < 0.5 ? 0 : 1);
   noter(s.cur === MOI ? "Vous commencez" : "L'adversaire commence", 1);
   sauver(); dessiner(); if (s.cur === LUI) tourAdverse();

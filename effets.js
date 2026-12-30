@@ -200,6 +200,20 @@ const Effets = (() => {
     // logistique, Convoi, Butin : reflets dorés et vapeur sur le chef
     flash(chefB.x, chefB.y, 220, OR, .7, .5); monter(chefB, 24, [OR, BLANC]); if (["train", "atelier", "depot", "convoi"].includes(id)) fumer(chefB.x, chefB.y, 8, { c: ARMEE.pacte.fumee, r: 28, l: chefB.l * .4 }); return 0;
   }
+  // Une carte qui se consume (p : avancement, le feu monte) ou se défait en runes (de haut en bas) ; appelé à chaque image
+  let cercle = 0;
+  function carte(r, armee, p, dt) {
+    const x = r.x + r.l / 2, combien = v => { const n = v * dt * NIVEAU[q].n; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
+    if (armee === "clans") {
+      const y = r.y + r.h * (1 - p);
+      for (let i = combien(55); i--;) ajouter("feu", { x: r.x + h(.04, .96) * r.l, y: y + h(-.09, .07) * r.h, vx: h(-14, 14), vy: h(-110, -40), g: -80, f: 1, r: h(12, 26), r2: 1.4, a: h(0, 6), va: h(-1, 1), c: teinte(OR, .9), vie: h(.25, .55) });
+      for (let i = combien(70); i--;) ajouter("braise", { x: r.x + h(0, 1) * r.l, y, vx: h(-40, 40), vy: h(-220, -70), f: .5, onde: 50, r: h(2, 5), c: teinte(un([BRAISE, OR]), 1.5), vie: h(.6, 1.4) });
+      for (let i = combien(9); i--;) fumer(x, y - 20, 1, { c: ARMEE.clans.fumee, r: 26, l: r.l * .4, o: .6 });
+    } else {
+      if (performance.now() - cercle > 900) { cercle = performance.now(); ajouter("rune", { x, y: r.y + r.h / 2, r: [r.h * .5, r.h * .5], r2: 1.15, c: teinte(BLEU, 1), vie: 1.3 }); flash(x, r.y + r.h / 2, r.h * .7, BLEU, .55, .6); }
+      for (let i = combien(75); i--;) ajouter("braise", { x: r.x + h(0, 1) * r.l, y: r.y + r.h * p + h(-12, 12), vx: h(-30, 30), vy: h(-150, -40), f: .6, onde: 40, r: h(2, 5), c: teinte(un([BLEU, BLANC, [.5, .9, 1]]), 1.4), vie: h(.5, 1.2) });
+    }
+  }
   function detruite(el, armee) {
     const b = cadre(el), S = ARMEE[armee]; voile(b, .6, .7); flash(b.x, b.y, b.l * .6, S.vif[0], .9, .35);
     for (let i = 0; i < nb(34); i++) ajouter("debris", { x: b.x + h(-.48, .48) * b.l, y: h(b.haut, b.bas), vx: h(-150, 150), vy: h(-300, -40), g: 820, f: .5, r: h(3, 9), a: h(0, 6), va: h(-10, 10), c: teinte(armee === "pacte" ? un([[.6, .43, .18], [.3, .34, .38], [.75, .75, .7]]) : un([[.78, .7, .55], [.3, .14, .08], [.2, .17, .15]])), vie: h(.6, 1.2), sol: b.bas + 8 });
@@ -214,5 +228,5 @@ const Effets = (() => {
   for (const e of ["load", "mouvement"]) addEventListener(e, () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
   const sur = (f, f2) => (...a) => { if (calme.matches || !a[0] || document.hidden) return 0; if (!ouvrir()) return f2?.(...a) || 0; try { const r = f(...a); demarrer(); return r || 0; } catch (e) { console.warn("Effets :", e.message); return 0; } };
   const fin = sur((_, g) => finale(g));
-  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), detruite: sur(detruite), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
+  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
 })();

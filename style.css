@@ -76,7 +76,7 @@ menu{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .illustree .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#0f150fd9 72%)}
 .illustree .t{grid-row:2;position:relative;align-self:end;padding-bottom:4px}.illustree .st{grid-row:3;position:relative}.illustree .a{color:#fff}.illustree .v{color:#ff8a7a}
 #info{display:flex;gap:10px;align-items:center}#b-image{flex:none;width:52px;height:52px;padding:0;overflow:hidden;border:2px solid var(--jaune)}#b-image img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
-#grande img{width:100%;max-height:70dvh;object-fit:contain;display:block;border-radius:7px}.credit{font-size:14px;margin-top:8px}
+#grande img{width:100%;max-height:58dvh;object-fit:contain;display:block;border-radius:7px}.credit{font-size:14px;margin-top:8px}
 .carte .cout{color:var(--encre)}
 label .choix{display:flex;gap:12px;align-items:center}label .choix img{width:64px;height:64px;border-radius:5px;flex:none}label .choix span{border:0;padding:0;background:none!important}
 .illustree .art::after{background:linear-gradient(#0000 22%,#0f150fd9 58%,#0f150ff2)}
@@ -188,3 +188,17 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 }
 @media(min-width:1400px){main{max-width:1500px;grid-template-columns:minmax(0,1fr) 340px}}
 @media(max-height:680px){.carte .t{font-size:12px;line-height:1.05;padding-top:2px}.carte .t b{font-size:14px;margin-bottom:1px}}
+
+/* Carte jouée, au centre */
+.scene{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#000000b3,#0000);transition:opacity .7s}.scene canvas{position:absolute;pointer-events:auto;cursor:pointer}
+.scene p{position:absolute;left:10px;right:10px;text-align:center;font:700 24px/1.1 var(--titre);color:#fff;text-shadow:0 2px 4px #000,0 0 8px #000;transition:opacity .3s}
+.scene.part canvas{pointer-events:none}.scene.part p,.scene.part::before{opacity:0}
+.vise-sort{box-shadow:0 0 0 4px var(--jaune),0 0 22px 6px #ffd93b99!important;z-index:3}
+/* Journal */
+#journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.sep{padding-left:0;border-left:0}
+#journal ul{list-style:none;padding:2px 0 0 10px;color:#cfd6c8}#journal ul li{padding:1px 0;border:0}
+.lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
+#texte-image{margin-top:12px;font-size:17px}
+#b-pouvoir{margin-top:8px;padding-block:5px}
+@media(max-width:899px){#b-pouvoir{margin-top:3px;min-height:38px;padding:2px 8px;font-size:14px;line-height:1.1}}
