@@ -8,7 +8,7 @@ La musique de combat et les bruitages des deux paquets ci-dessous sont sous lice
 
 - **Musique :** « Battle Theme A », cynicmusic, https://opengameart.org/content/battle-theme-a. Récupérée dans le paquet npm `@netforge/asset-library-files`, dont la notice indique que la page d'origine a été vérifiée comme CC0 le 2026-10-16.
 - **Bruitages :** paquet npm `game-sound-effects` (https://www.npmjs.com/package/game-sound-effects), qui déclare tous ses sons CC0 : Kenney (https://kenney.nl), auteurs d'OpenGameArt et auteurs Freesound du jeu de données FSD50K. La liste des auteurs par fichier est annoncée dans `more-sounds.json`, dans le dépôt du paquet ; elle n'est pas dans le paquet npm.
-- **Fichiers fournis par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : cri de guerre `universfield-epic-war-combat-scream-352707`, barrissement `dragon-studio-elephant-trumpeting-494313`. Leurs noms ressemblent à ceux de Pixabay ; source et licence à confirmer.
+- **Fichiers fournis par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : cri de guerre `universfield-epic-war-combat-scream-352707`, barrissement `dragon-studio-elephant-trumpeting-494313`. Source : Pixabay, confirmée le 2026-12-30. Licence de contenu Pixabay (https://pixabay.com/service/license-summary/) : usage gratuit sans crédit obligatoire, mais les fichiers ne doivent pas être redistribués seuls.
 
 Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'origine.
 
