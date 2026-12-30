@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=ddd753e6">
+<link rel="stylesheet" href="style.css?v=4b27fac5">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -90,6 +90,7 @@
   <form method="dialog">
     <h2>Règles en bref</h2>
     <p>Réduisez le chef adverse à 0 PV. Une unité peut le frapper si la colonne ennemie en face d'elle est vide.</p>
+    <p><b>Pour tout comprendre d'une unité :</b> laissez la souris sur son attaque, sa portée, sa défense ou un lien jaune. Au doigt, appuyez longuement sur l'unité.</p>
     <h3>À votre tour</h3>
     <ol>
       <li>Glissez vos cartes sur le terrain, ou touchez-les puis touchez une case. Elles coûtent du ravitaillement. Une unité peut aller sur n'importe quelle ligne.</li>
@@ -109,13 +110,14 @@
     <p>Quand cette colonne est entièrement vide, le champ est libre : elle peut frapper le chef, quelle que soit sa portée.</p>
     <h3>Les unités</h3>
     <ul>
-      <li><b>Infanterie</b> et <b>véhicule</b> attaquent depuis le front. Les dégâts en trop d'un véhicule touchent le chef.</li>
+      <li><b>Infanterie</b> et <b>véhicule</b> attaquent depuis le front.</li>
+      <li><b>Ricochet</b>, pour tous les véhicules : si leur attaque détruit une unité, les dégâts en trop touchent le chef adverse.</li>
       <li><b>Cavalerie</b> attaque depuis le front ou le soutien.</li>
       <li><b>Artillerie</b> attaque depuis le soutien ou l'arrière, sans subir de riposte. Elle ne riposte pas non plus.</li>
       <li><b>Avantage :</b> +1 attaque pour la cavalerie contre l'infanterie, l'infanterie contre l'artillerie et l'artillerie contre la cavalerie. Les véhicules sont neutres.</li>
     </ul>
     <h3>Les connexions</h3>
-    <p>Une unité est connectée à ses voisines : à côté, devant et derrière.</p>
+    <p>Une unité est connectée à ses voisines : à côté, devant et derrière. Un lien jaune montre chaque connexion.</p>
     <ul>
       <li><b>Infanterie + cavalerie :</b> l'infanterie a +2 attaque contre l'infanterie.</li>
       <li><b>Infanterie + véhicule :</b> l'infanterie subit 1 dégât de moins.</li>
@@ -138,6 +140,7 @@
   </form>
 </dialog>
 
+<div id="bulle" role="tooltip" hidden></div>
 <div id="fin-partie" role="status" hidden><p id="mot-fin"></p><p id="texte-fin"></p><button type="button">Nouvelle partie</button></div>
 <dialog id="d-fin">
   <form method="dialog">
@@ -160,7 +163,8 @@
 
 <script src="mouvement.js?v=63417bba"></script>
 <script src="cartes.js?v=83d61617"></script>
-<script src="moteur.js?v=e634426f"></script>
+<script src="moteur.js?v=e72625ca"></script>
+<script src="bulles.js?v=2c946e64"></script>
 <script src="effets2d.js?v=41a5a6ec"></script>
 <script src="effets.js?v=9326059b"></script>
 <script src="visee.js?v=efd94e8b"></script>
@@ -169,6 +173,6 @@
 <script src="scene.js?v=e4f02588"></script>
 <script src="largage.js?v=790674b5"></script>
 <script src="pioche.js?v=327ea99a"></script>
-<script src="jeu.js?v=6e743fe6"></script>
+<script src="jeu.js?v=606aec5b"></script>
 </body>
 </html>

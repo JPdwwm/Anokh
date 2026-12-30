@@ -67,10 +67,12 @@ function reduction(s, k, pos) {
   const u = s.j[k].plateau[pos], t = typeDe(u);
   return (CARTES[u.id].blindage || 0) + s.j[k].ligne + ((t === "inf" && relie(s, k, pos, "veh")) || (t === "art" && relie(s, k, pos, "inf")) ? 1 : 0);
 }
+// Mémoire des effets reçus, pour les infobulles : de = carte ou pouvoir, a = attaque, pv = PV, t = pour ce tour seulement
+const effet = (u, e) => { u.effets = [...(u.effets || []), e]; };
 const subis = (s, k, pos, d) => d <= 0 ? 0 : Math.max(1, d - reduction(s, k, pos));
-function blesserChef(s, k, d) {
+function blesserChef(s, k, d, ricochet) {
   if (d <= 0) return;
-  s.j[k].pv -= d; s.ev.push({ k, pos: "chef", d: -d });
+  s.j[k].pv -= d; s.ev.push(ricochet ? { k, pos: "chef", d: -d, ricochet: 1 } : { k, pos: "chef", d: -d });
   if (s.j[k].pv <= 0 && s.gagnant === null) s.gagnant = 1 - k;
 }
 function soigner(s, k, pos, d) {
@@ -161,14 +163,14 @@ function jouer(s, x) {
   const k = s.cur, e = 1 - k, p = s.j[k];
   s.ev = [];
   if (x.t === "fin") {
-    for (const u of p.plateau) if (u) u.tmp = 0;
+    for (const u of p.plateau) if (u) { u.tmp = 0; if (u.effets) u.effets = u.effets.filter(x => !x.t); }
     s.cur = e; debutTour(s);
   } else if (x.t === "man") {
     [p.plateau[x.a], p.plateau[x.b]] = [p.plateau[x.b], p.plateau[x.a]];
     for (const i of [x.a, x.b]) if (p.plateau[i]) p.plateau[i].bouge = 1;
   } else if (x.t === "pouvoir") {
     p.rav -= COUT_POUVOIR; p.pouvoir = 1;
-    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else p.plateau[x.cible].tmp += 1;
+    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else { p.plateau[x.cible].tmp += 1; effet(p.plateau[x.cible], { de: "pouvoir", a: 1, t: 1 }); }
   } else if (x.t === "att") {
     const u = p.plateau[x.pos], t = typeDe(u); u.att = 1;
     if (x.cible === "chef") { const d = attaque(s, k, x.pos, null, true); blesserChef(s, e, d); if (CARTES[u.id].vol) soigner(s, k, x.pos, d); }
@@ -177,7 +179,7 @@ function jouer(s, x) {
       if (t !== "art" && typeDe(v) !== "art") coups.push([k, x.pos, subis(s, k, x.pos, attaque(s, e, x.cible, u, false))]);
       infliger(s, coups);
       if (CARTES[u.id].vol && p.plateau[x.pos] === u && !u.frais) soigner(s, k, x.pos, pris);
-      if (t === "veh" && exces > 0) blesserChef(s, e, exces);
+      if (t === "veh" && exces > 0) blesserChef(s, e, exces, true); // Ricochet
     }
   } else {
     const id = p.main.splice(x.i, 1)[0], c = CARTES[id], tous = d => infliger(s, occupees(s, e).map(i => [e, i, subis(s, e, i, d)]));
@@ -193,11 +195,11 @@ function jouer(s, x) {
       case "ligne": p.ligne = 1; break;
       case "reparations": soigner(s, k, x.cible, typeDe(cible) === "veh" ? 99 : 4); break;
       case "convoi": case "butin": piocher(s, k); piocher(s, k); break;
-      case "cri": p.plateau.forEach(u => { if (u) u.tmp++; }); break;
+      case "cri": p.plateau.forEach(u => { if (u) { u.tmp++; effet(u, { de: "cri", a: 1, t: 1 }); } }); break;
       case "embuscade": infliger(s, [[e, x.cible, subis(s, e, x.cible, 4)]]); break;
       case "assaut": cible.att = 0; break;
       case "offrande": blesserChef(s, k, 2); p.rav += 2; break;
-      case "esprit": cible.plus++; cible.pv += 2; cible.max += 2; break;
+      case "esprit": cible.plus++; cible.pv += 2; cible.max += 2; effet(cible, { de: "esprit", a: 1, pv: 2 }); break;
       case "necromants": if (p.tombes?.length && p.main.length < 8) { const m = p.tombes.pop(); p.main.push(m); s.ev.push({ k, pos: "main", repris: m }); } break;
       case "vaisseau": for (let i = 0; i < 2 && p.tombes?.length; i++) { // sans case d'où attaquer, l'unité revient en main
         const m = p.tombes.pop(), ou = caseLibre(s, k, CARTES[m].type, true);
@@ -208,8 +210,8 @@ function jouer(s, x) {
       case "maree": invoquer(s, k, "revenant", 1); invoquer(s, k, "revenant", 1); break;
       case "levee": { const m = p.tombes.pop(); invoquer(s, k, m, Math.ceil(CARTES[m].pv / 2), x.cible); break; }
       case "drain": infliger(s, [[e, x.cible, subis(s, e, x.cible, 3)]]); soignerChef(s, k, 3); break;
-      case "malediction": s.j[e].plateau[x.cible].plus -= 2; infliger(s, [[e, x.cible, 1]]); break;
-      case "serment": cible.plus++; cible.serment = 1; cible.revenu = 0; break;
+      case "malediction": s.j[e].plateau[x.cible].plus -= 2; effet(s.j[e].plateau[x.cible], { de: "malediction", a: -2 }); infliger(s, [[e, x.cible, 1]]); break;
+      case "serment": cible.plus++; effet(cible, { de: "serment", a: 1 }); cible.serment = 1; cible.revenu = 0; break;
       case "pluie": tous(1); s.j[e].malus = 1; break;
     }
   }

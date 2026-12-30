@@ -264,3 +264,14 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 .perdu #mot-fin{color:#d9dde0;text-shadow:0 0 50px #d01c10cc,0 5px 0 #571009}
 @keyframes voile{from{opacity:0}}
 @keyframes mot-fin{from{transform:scale(2.4);opacity:0;filter:blur(12px)}}
+
+#bulle{position:fixed;z-index:55;width:max-content;max-width:min(330px,calc(100vw - 16px));padding:9px 12px 10px;border-radius:8px;background:#10170ff7;color:#f3f4ec;box-shadow:0 0 0 1px #ffffff40,0 10px 26px #000c;font-size:14px;line-height:1.3;pointer-events:none}
+#bulle[hidden]{display:none}
+#bulle h3{font:700 19px/1.1 var(--titre)}
+#bulle h4{margin:0;font:600 17px/1.2 var(--titre)}#bulle h4 b{color:var(--jaune)}
+#bulle ul{margin:4px 0 0;padding:0;list-style:none}#bulle ul.cas{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff30}
+#bulle li{display:flex;gap:7px;padding:1px 0}#bulle li b{flex:none;min-width:22px;text-align:right;font:700 16px/1.2 var(--titre)}
+#bulle .bon b{color:#6dff9a}#bulle .mal b,#bulle .mal:not(:has(b)){color:#ff9d8c}
+#bulle h3+h4,#bulle ul+h4{margin-top:7px}#bulle .un-lien{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff30}
+#bulle:has(h3){font-size:13px;line-height:1.25}#bulle:has(h3) ul.cas{margin-top:2px;padding-top:0;border:0}
+.releve-mot.ricochet{background:#3a1602e6;box-shadow:0 0 0 2px #ffb45c,0 0 24px 4px #ff7a1c}
