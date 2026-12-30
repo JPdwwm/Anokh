@@ -1,4 +1,4 @@
-// Bruitages enregistrés (sons-data.js) et musique (musique-data.js), tous CC0 : voir son-src/SOURCES.md.
+// Bruitages enregistrés (sons-data.js) et musiques (musique-<nom>.js). Sources et licences : son-src/SOURCES.md.
 // Si un fichier manque ou n'est pas encore prêt, le navigateur fabrique lui-même un son de remplacement.
 // Le contexte audio ne démarre qu'au premier geste du joueur, comme l'exigent les navigateurs.
 const Sons = (() => {
