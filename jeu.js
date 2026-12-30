@@ -163,6 +163,7 @@ function faire(x) {
   const k = s.cur, fin = x.t === "fin", pose = x.t === "carte" ? x.pos : undefined;
   if (!fin) noter(raconter(x));
   const idJoue = x.t === "carte" ? s.j[k].main[x.i] : null, joue = idJoue && CARTES[idJoue], bouge = x.t === "man" ? CARTES[(s.j[k].plateau[x.a] || s.j[k].plateau[x.b]).id] : null;
+  const occ = q => s.j[q].plateau.map((u, i) => u ? i : -1).filter(i => i >= 0), eux = occ(1 - k), miens = occ(k);
   jouer(s, x);
   if (fin && s.gagnant === null) noter(s.cur === MOI ? `Votre tour ${s.j[MOI].tours}` : "Tour adverse", 1);
   for (const ev of s.ev) if (ev.mort) noter(`${CARTES[ev.mort].nom} : unité détruite`);
@@ -173,7 +174,7 @@ function faire(x) {
   if (place && Largage.actif()) {
     const q = jeton, id = s.j[k].plateau[pose].id, poids = joue.c >= 8 ? 2 : joue.c >= 5 ? 1.5 : 1;
     Sons.jouer("divers.chute");
-    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids); consequences(evs); });
+    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); consequences(evs); });
     return;
   }
   if (d0?.carte) partir(d0.carte);
@@ -181,12 +182,19 @@ function faire(x) {
   else if (joue) Sons.jouer("carte." + idJoue) || Sons.jouer("divers." + joue.type);
   else if (x.t === "pouvoir") Sons.jouer(s.j[k].f === "clans" ? "divers.mag" : "divers.ord");
   else if (bouge) Sons.jouer(`pas-${bouge.f}.${bouge.type}`);
-  consequences(evs);
+  let retard = 0;
+  if ((joue && !place) || x.t === "pouvoir") {
+    const el = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`);
+    retard = Effets.sort(idJoue || "pouvoir-" + s.j[k].f, { cibles: eux.map(p => el(1 - k, p)), allies: miens.map(p => el(k, p)), cible: x.cible === undefined ? null : el(joue?.cible === "ennemi" ? 1 - k : k, x.cible), chef: el(k, "chef"), camp: $("camp" + (["ligne", "cri"].includes(idJoue) ? k : 1 - k)) });
+  }
+  const jt = jeton; if (retard) setTimeout(() => { if (jt === jeton) consequences(evs); }, retard * 1000); else consequences(evs);
   if (x.t === "att") { const el = document.querySelector(`[data-k="${k}"][data-pos="${x.pos}"]`); if (el) { el.style.setProperty("--elan", k === MOI ? "-10px" : "10px"); el.classList.add("agit"); setTimeout(() => el.classList.remove("agit"), 180); } }
 }
 // Chiffres qui s'envolent, unités détruites et fin de partie
 function consequences(evs) {
   if (evs.some(ev => ev.mort)) Sons.jouer("divers.ruine", .08);
+  for (const ev of evs) if (ev.mort) Effets.detruite(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), CARTES[ev.mort].f);
+  if (s.gagnant !== null) Effets.fin(s.gagnant === MOI);
   if (s.gagnant === MOI) Sons.victoire(.5); else if (s.gagnant !== null) Sons.jouer("divers.defaite", .5);
   const somme = {};
   for (const ev of evs) if (ev.d) { const c = ev.k + "|" + ev.pos; somme[c] = (somme[c] || 0) + ev.d; }
@@ -210,9 +218,10 @@ async function tourAdverse() {
 function lancerArme(x) {
   if (x.t !== "att") return null;
   const k = s.cur, q = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`), c = CARTES[s.j[k].plateau[x.pos].id], b = q(1 - k, x.cible);
-  const vol = Visee.tirer(q(k, x.pos), b, c.arme), choc = () => Sons.jouer("choc." + c.arme);
+  const a = q(k, x.pos), vol = Visee.tirer(a, b, c.arme, (p, d) => Effets.trainee(c.arme, p, d)), choc = () => Sons.jouer("choc." + c.arme);
+  if (a && b) Effets.depart(a, c.arme, Visee.centre(b)[1]);
   Sons.jouer("tir." + c.arme); if (!vol) choc();
-  return vol && vol.then(() => { if (b.isConnected) Effets.impact(b, c.f); choc(); });
+  return vol && vol.then(() => { if (b.isConnected) Effets.impact(b, c.f, c.arme); choc(); });
 }
 function agir(x) {
   const vol = lancerArme(x), q = jeton; if (!vol) return conclure(x);

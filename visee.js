@@ -15,7 +15,7 @@ const Visee = (() => {
     mire.setAttribute("cx", vers[0]); mire.setAttribute("cy", vers[1]); placer(vers, [vers[0] - m[0], vers[1] - m[1]]);
   }
   const cacher = () => { if (!calque.classList.contains("tir")) calque.remove(); };
-  function tirer(elA, elB, nom) {
+  function tirer(elA, elB, nom, suivre) {
     if (calme.matches || !elA || !elB) return null;
     const a = centre(elA), b = centre(elB), m = milieu(a, b, nom), duree = Math.min(420, 230 + Math.hypot(b[0] - a[0], b[1] - a[1]) * .35);
     ouvrir(nom); calque.setAttribute("class", "tir"); placer(a, [m[0] - a[0], m[1] - a[1]]);
@@ -26,7 +26,7 @@ const Visee = (() => {
       requestAnimationFrame(function pas(t) {
         if (clos) return;
         const k = Math.min(1, Math.max(0, (t - t0) / duree)), q = k * k * (1.6 - .6 * k), i = 1 - q, p = [0, 1].map(j => i * i * a[j] + 2 * i * q * m[j] + q * q * b[j]), d = [0, 1].map(j => 2 * i * (m[j] - a[j]) + 2 * q * (b[j] - m[j]));
-        placer(p, d); if (k < 1) requestAnimationFrame(pas); else finir();
+        placer(p, d); suivre?.(p, d); if (k < 1) requestAnimationFrame(pas); else finir();
       });
     });
   }
