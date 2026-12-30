@@ -1,0 +1,85 @@
+# Crédits
+
+Illustrations créées avec l'IA (Bing Image Creator).
+
+## Sources des sons
+
+La musique de combat et les bruitages des deux paquets ci-dessous sont sous licence CC0 1.0 (domaine public, aucun crédit obligatoire). La fanfare de victoire et sa boucle sont originales, fabriquées par `sons.js`.
+
+- **Musique :** « Battle Theme A », cynicmusic, https://opengameart.org/content/battle-theme-a. Récupérée dans le paquet npm `@netforge/asset-library-files`, dont la notice indique que la page d'origine a été vérifiée comme CC0 le 2026-10-16.
+- **Bruitages :** paquet npm `game-sound-effects` (https://www.npmjs.com/package/game-sound-effects), qui déclare tous ses sons CC0 : Kenney (https://kenney.nl), auteurs d'OpenGameArt et auteurs Freesound du jeu de données FSD50K. La liste des auteurs par fichier est annoncée dans `more-sounds.json`, dans le dépôt du paquet ; elle n'est pas dans le paquet npm.
+- **Fichiers fournis par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : cri de guerre `universfield-epic-war-combat-scream-352707`, barrissement `dragon-studio-elephant-trumpeting-494313`. Leurs noms ressemblent à ceux de Pixabay ; source et licence à confirmer.
+
+Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'origine.
+
+| Extrait du jeu | Fichier du paquet | Origine |
+|---|---|---|
+| loup1 | freesound/wolf_howl-1.mp3 | auteur Freesound, via le jeu de données FSD50K |
+| loup2 | freesound/wolf_howl-2.mp3 | auteur Freesound, via le jeu de données FSD50K |
+| cheval | opengameart/horse-1.mp3 | auteur sur OpenGameArt |
+| rugir1 | opengameart/roar-1.mp3 | auteur sur OpenGameArt |
+| rugir2 | opengameart/roar-2.mp3 | auteur sur OpenGameArt |
+| rugir3 | opengameart/roar-3.mp3 | auteur sur OpenGameArt |
+| grogne1 | opengameart/roar-4.mp3 | auteur sur OpenGameArt |
+| grogne2 | opengameart/roar-5.mp3 | auteur sur OpenGameArt |
+| fleche | opengameart/arrow-1.mp3 | auteur sur OpenGameArt |
+| fleche2 | opengameart/arrow-2.mp3 | auteur sur OpenGameArt |
+| fusil1 | opengameart/gunshot-1.mp3 | auteur sur OpenGameArt |
+| fusil2 | opengameart/gunshot-4.mp3 | auteur sur OpenGameArt |
+| culasse | opengameart/reload-2.mp3 | auteur sur OpenGameArt |
+| declic | opengameart/reload-4.mp3 | auteur sur OpenGameArt |
+| cloche1 | opengameart/clang-1.mp3 | auteur sur OpenGameArt |
+| cloche3 | opengameart/clang-3.mp3 | auteur sur OpenGameArt |
+| tinte | opengameart/clang-4.mp3 | auteur sur OpenGameArt |
+| marteau1 | opengameart/hammer-1.mp3 | auteur sur OpenGameArt |
+| marteau2 | opengameart/hammer-5.mp3 | auteur sur OpenGameArt |
+| chaine1 | opengameart/chain-2.mp3 | auteur sur OpenGameArt |
+| chaine2 | opengameart/chain-3.mp3 | auteur sur OpenGameArt |
+| sifflet | opengameart/steam_whistle-1.mp3 | auteur sur OpenGameArt |
+| vapeur1 | opengameart/hiss-1.mp3 | auteur sur OpenGameArt |
+| vapeur2 | opengameart/hiss-2.mp3 | auteur sur OpenGameArt |
+| aile | opengameart/wing_flap-2.mp3 | auteur sur OpenGameArt |
+| choc1 | opengameart/ground_slam-1.mp3 | auteur sur OpenGameArt |
+| choc2 | opengameart/ground_slam-2.mp3 | auteur sur OpenGameArt |
+| tambour4 | opengameart/drum-4.mp3 | auteur sur OpenGameArt |
+| tambour5 | opengameart/drum-5.mp3 | auteur sur OpenGameArt |
+| roulement | opengameart/drumroll-1.mp3 | auteur sur OpenGameArt |
+| bois1 | opengameart/wood_chop-1.mp3 | auteur sur OpenGameArt |
+| bois2 | opengameart/wood_chop-3.mp3 | auteur sur OpenGameArt |
+| bois3 | opengameart/wood_chop-5.mp3 | auteur sur OpenGameArt |
+| feu1 | opengameart/campfire-2.mp3 | auteur sur OpenGameArt |
+| feu2 | opengameart/campfire-3.mp3 | auteur sur OpenGameArt |
+| souffle1 | opengameart/whoosh-1.mp3 | auteur sur OpenGameArt |
+| souffle4 | opengameart/whoosh-4.mp3 | auteur sur OpenGameArt |
+| magie | opengameart/magic-4.mp3 | auteur sur OpenGameArt |
+| fin | opengameart/sting-1.mp3 | auteur sur OpenGameArt |
+| canon | freesound/firework-4.mp3 | auteur Freesound, via le jeu de données FSD50K |
+| moteur | freesound/generator-2.mp3 | auteur Freesound, via le jeu de données FSD50K |
+| boum0 | sci-fi-sounds/explosionCrunch_000.mp3 | Kenney |
+| boum2 | sci-fi-sounds/explosionCrunch_002.mp3 | Kenney |
+| boum4 | sci-fi-sounds/explosionCrunch_004.mp3 | Kenney |
+| sourd0 | sci-fi-sounds/lowFrequency_explosion_000.mp3 | Kenney |
+| sourd1 | sci-fi-sounds/lowFrequency_explosion_001.mp3 | Kenney |
+| flamme | sci-fi-sounds/thrusterFire_000.mp3 | Kenney |
+| grince1 | rpg-audio/creak1.mp3 | Kenney |
+| grince2 | rpg-audio/creak2.mp3 | Kenney |
+| lame1 | rpg-audio/drawKnife1.mp3 | Kenney |
+| lame2 | rpg-audio/drawKnife2.mp3 | Kenney |
+| tranche1 | rpg-audio/knifeSlice.mp3 | Kenney |
+| tranche2 | rpg-audio/knifeSlice2.mp3 | Kenney |
+| pas1 | impact-sounds/footstep_concrete_000.mp3 | Kenney |
+| pas2 | impact-sounds/footstep_concrete_002.mp3 | Kenney |
+| pas3 | impact-sounds/footstep_grass_000.mp3 | Kenney |
+| pas4 | impact-sounds/footstep_grass_001.mp3 | Kenney |
+| metal0 | impact-sounds/impactMetal_heavy_000.mp3 | Kenney |
+| plaque0 | impact-sounds/impactPlate_heavy_000.mp3 | Kenney |
+| plaque1 | impact-sounds/impactPlate_heavy_001.mp3 | Kenney |
+| coup0 | impact-sounds/impactPunch_heavy_000.mp3 | Kenney |
+| pierre0 | impact-sounds/impactMining_000.mp3 | Kenney |
+| pierre1 | impact-sounds/impactMining_001.mp3 | Kenney |
+| mou0 | impact-sounds/impactSoft_heavy_000.mp3 | Kenney |
+| planche | impact-sounds/impactPlank_medium_000.mp3 | Kenney |
+| airain | impact-sounds/impactBell_heavy_000.mp3 | Kenney |
+| carte | casino-audio/card-slide-1.mp3 | Kenney |
+| criguerre | jp/universfield-epic-war-combat-scream-352707.mp3 | fourni par l'auteur du jeu |
+| barrit | jp/dragon-studio-elephant-trumpeting-494313.mp3 | fourni par l'auteur du jeu |

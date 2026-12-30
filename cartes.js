@@ -1,0 +1,50 @@
+// Toutes les cartes. Pour ajuster l'équilibre, modifier les chiffres ici.
+// img: 1 affiche l'illustration à la place de la silhouette. Trois fichiers par carte : images/<identifiant>.jpg
+// (entière), images/carte/ (portrait) et images/vignette/ (carré, unités et chefs). Chefs : chef-<armée>.jpg
+// po : portée, nombre de lignes ennemies occupées que l'unité peut frapper (1 à 3)
+// arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
+// type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
+const CHEFS = {
+  pacte: { armee: "Pacte d'Airain", nom: "Odrane Voss", pouvoir: "Une unité alliée récupère 2 PV", img: 1 },
+  clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", img: 1 },
+};
+const COUT_POUVOIR = 2, PV_CHEF = 20;
+const CARTES = {
+  conscrits: { f: "pacte", nom: "Conscrits du Pacte", type: "inf", c: 1, a: 1, pv: 3, po: 1, arme: "lance", img: 1 },
+  arquebusiers: { f: "pacte", nom: "Arquebusiers", type: "inf", c: 2, a: 2, pv: 4, po: 2, arme: "balle", img: 1 },
+  garde: { f: "pacte", nom: "Garde d'airain", type: "inf", c: 3, a: 2, pv: 6, po: 1, arme: "epee", img: 1 },
+  sapeurs: { f: "pacte", nom: "Sapeurs runiques", type: "inf", c: 3, a: 3, pv: 3, po: 1, arme: "obus", cible: "ennemi", txt: "Arrivée : 1 dégât à une unité ennemie", img: 1 },
+  lanciers: { f: "pacte", nom: "Lanciers à vapeur", type: "cav", c: 3, a: 3, pv: 5, po: 2, arme: "lance", img: 1 },
+  mortier: { f: "pacte", nom: "Mortier de campagne", type: "art", c: 2, a: 2, pv: 3, po: 3, arme: "obus", img: 1 },
+  canon: { f: "pacte", nom: "Canon runique", type: "art", c: 4, a: 5, pv: 4, po: 3, arme: "obus", img: 1 },
+  bombarde: { f: "pacte", nom: "Grande bombarde", type: "art", c: 6, a: 6, pv: 4, po: 3, arme: "obus", img: 1 },
+  chariot: { f: "pacte", nom: "Chariot blindé", type: "veh", c: 3, a: 3, pv: 5, po: 1, arme: "obus", blindage: 1, txt: "Blindage", img: 1 },
+  marcheur: { f: "pacte", nom: "Marcheur de siège", type: "veh", c: 5, a: 5, pv: 6, po: 2, arme: "obus", img: 1 },
+  colosse: { f: "pacte", nom: "Colosse d'airain", type: "veh", c: 8, a: 8, pv: 8, po: 1, arme: "epee", blindage: 1, txt: "Blindage", img: 1 },
+  ligne: { f: "pacte", nom: "Ligne de fer", type: "ord", c: 2, txt: "Vos unités subissent 1 dégât de moins à chaque coup jusqu'à votre prochain tour", img: 1 },
+  reparations: { f: "pacte", nom: "Réparations", type: "ord", c: 2, cible: "allie", txt: "Une unité alliée récupère 4 PV, ou tous ses PV si c'est un véhicule", img: 1 },
+  convoi: { f: "pacte", nom: "Convoi", type: "ord", c: 3, txt: "Piochez 2 cartes", img: 1 },
+  barrage: { f: "pacte", nom: "Tir de barrage", type: "ord", c: 4, txt: "2 dégâts à chaque unité ennemie", img: 1 },
+  train: { f: "pacte", nom: "Train de ravitaillement", type: "log", c: 2, txt: "Vous recevez 1 ravitaillement de plus à chaque tour", img: 1 },
+  atelier: { f: "pacte", nom: "Atelier de campagne", type: "log", c: 2, txt: "Au début de votre tour, l'unité alliée la plus abîmée récupère 2 PV", img: 1 },
+  depot: { f: "pacte", nom: "Dépôt de munitions", type: "log", c: 2, txt: "Votre artillerie gagne +1 attaque", img: 1 },
+
+  pillards: { f: "clans", nom: "Pillards", type: "inf", c: 1, a: 2, pv: 1, po: 1, arme: "epee", img: 1 },
+  guerriers: { f: "clans", nom: "Guerriers des dunes", type: "inf", c: 2, a: 3, pv: 2, po: 1, arme: "lance", img: 1 },
+  braises: { f: "clans", nom: "Porte-braises", type: "inf", c: 2, a: 2, pv: 2, po: 1, arme: "feu", txt: "Détruite : 2 dégâts à l'unité ennemie la plus avancée", img: 1 },
+  berserkers: { f: "clans", nom: "Berserkers", type: "inf", c: 4, a: 5, pv: 3, po: 1, arme: "hache", img: 1 },
+  loups: { f: "clans", nom: "Éclaireurs sur loups", type: "cav", c: 2, a: 2, pv: 2, po: 1, arme: "fleche", charge: 1, txt: "Charge", img: 1 },
+  cavaliers: { f: "clans", nom: "Cavaliers de cendre", type: "cav", c: 3, a: 3, pv: 3, po: 2, arme: "lance", img: 1 },
+  meute: { f: "clans", nom: "Meute hurlante", type: "cav", c: 4, a: 3, pv: 5, po: 1, arme: "griffe", txt: "+1 attaque pour chaque autre cavalerie alliée", img: 1 },
+  wyvernes: { f: "clans", nom: "Dresseurs de wyvernes", type: "cav", c: 5, a: 5, pv: 3, po: 3, arme: "feu", charge: 1, txt: "Charge", img: 1 },
+  catapulte: { f: "clans", nom: "Catapulte d'os", type: "art", c: 3, a: 3, pv: 2, po: 3, arme: "feu", img: 1 },
+  mammouth: { f: "clans", nom: "Mammouth de guerre", type: "veh", c: 5, a: 4, pv: 7, po: 1, arme: "griffe", img: 1 },
+  dragon: { f: "clans", nom: "Dragon des cendres", type: "veh", c: 8, a: 8, pv: 7, po: 3, arme: "feu", txt: "Arrivée : 2 dégâts à chaque unité ennemie", img: 1 },
+  butin: { f: "clans", nom: "Butin", type: "ord", c: 1, txt: "Si une unité ennemie a été détruite ce tour-ci, piochez 2 cartes", img: 1 },
+  cri: { f: "clans", nom: "Cri de guerre", type: "ord", c: 2, txt: "Vos unités gagnent +1 attaque pour ce tour", img: 1 },
+  embuscade: { f: "clans", nom: "Embuscade", type: "ord", c: 3, cible: "ennemi", txt: "4 dégâts à une unité ennemie", img: 1 },
+  assaut: { f: "clans", nom: "Second assaut", type: "ord", c: 3, cible: "allie", txt: "Une unité alliée qui a déjà attaqué peut attaquer une fois de plus", img: 1 },
+  offrande: { f: "clans", nom: "Offrande de sang", type: "mag", c: 0, txt: "Votre chef perd 2 PV et vous gagnez 2 ravitaillements pour ce tour", img: 1 },
+  esprit: { f: "clans", nom: "Esprit du loup", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et +2 PV", img: 1 },
+  pluie: { f: "clans", nom: "Pluie de cendres", type: "mag", c: 3, txt: "1 dégât à chaque unité ennemie, et l'adversaire a 1 ravitaillement de moins à son prochain tour", img: 1 },
+};
