@@ -499,9 +499,14 @@ $("info").addEventListener("click", ev => {
 $("b-pouvoir").addEventListener("click", () => { if (occupe) return; const non = empechementPouvoir(); sel = sel?.t === "pouvoir" ? null : { t: "pouvoir", refus: non }; dessiner(); });
 $("deck").addEventListener("click", () => { if (!occupe) piocherCarte(); });
 $("b-fin").addEventListener("click", finirTour);
-// Espace : piocher, puis finir le tour. Un bouton atteint au clavier garde son usage normal.
+// Espace : piocher, puis finir le tour. Seul un bouton choisi avec Tab garde son usage normal.
+// Une fenêtre qui se ferme rend le focus au bouton qui l'a ouverte : on le lui retire, sinon Espace la rouvrirait.
+let parTab = false;
+addEventListener("keydown", ev => { if (ev.key === "Tab") parTab = true; }, true);
+addEventListener("pointerdown", () => { parTab = false; }, true);
+document.addEventListener("close", ev => { if (ev.target.matches?.("dialog")) { parTab = false; document.activeElement?.blur(); } }, true);
 for (const t of ["keydown", "keyup"]) addEventListener(t, ev => {
-  if (ev.key !== " " || document.querySelector("dialog[open]") || ev.target.matches?.("input,button:focus-visible:not(#b-fin,#deck)")) return;
+  if (ev.key !== " " || document.querySelector("dialog[open]") || ev.target.matches?.("input") || (parTab && ev.target.matches?.("button:not(#b-fin,#deck)"))) return;
   ev.preventDefault(); if (t === "keyup" || ev.repeat || occupe || s.cur !== MOI) return;
   piocherCarte() || finirTour();
 });
