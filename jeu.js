@@ -115,12 +115,14 @@ function empechement(pos) {
   if (u.bouge) return "Ne peut pas attaquer : cette unité s'est déjà déplacée ce tour-ci." + (ligne ? ` De plus, ${place}.` : "");
   if (u.frais) return `Ne peut pas encore attaquer : cette unité vient d'arriver.${ligne ? ` De plus, ${place}.` : ""}`;
   if (ligne) return `Ne peut pas attaquer d'ici : ${place}.`;
+  if (u.charge && !(s.cur === s.premier && s.j[MOI].tours === 1)) return "Ne peut pas attaquer le chef ce tour-ci : la Charge ne vise que les unités, et la colonne en face est vide.";
   return "Ne peut pas attaquer : le joueur qui commence n'attaque pas à son premier tour.";
 }
 // Pourquoi l'unité choisie ne peut pas viser cette cible
 function refus(de, pos) {
   const e = empechement(de); if (e) return e;
   const col = colonne(s, LUI, de % s.n), po = CARTES[s.j[MOI].plateau[de].id].po;
+  if (pos === "chef" && s.j[MOI].plateau[de].charge) return "La Charge ne vise que les unités : cette unité pourra viser le chef à partir du prochain tour.";
   if (pos === "chef") return "Le chef est protégé : videz d'abord la colonne ennemie en face.";
   if (pos % s.n !== de % s.n) return "Cible dans une autre colonne : déplacez d'abord votre unité sur le côté.";
   return `Hors de portée : portée ${po}, donc ${po > 1 ? `les ${po} premières unités` : "seulement la première unité"} de la colonne. Celle-ci est la ${["1re", "2e", "3e"][col.indexOf(pos)]}.`;
@@ -139,15 +141,16 @@ function informer(opts, libres) {
     const id = s.j[MOI].main[sel.i], c = CARTES[id];
     const suite = opts.length ? (sel.pos !== undefined || !estUnite(id) ? (c.cible ? "Choisissez la cible." : "Touchez-la encore une fois ou glissez-la sur le terrain.") : "Choisissez une case jaune, ou glissez la carte dessus.")
       : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : "Pas jouable pour le moment.";
-    t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${c.txt ? c.txt + ". " : ""}${suite}`;
+    t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${suite}`;
   }
   const pv = !sel && libres.some(x => x.t === "pouvoir") ? `<br><button type="button" id="b-pouvoir">Pouvoir (${COUT_POUVOIR}) : ${CHEFS[s.j[MOI].f].pouvoir}</button>` : "";
   const id = sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
   $("info").innerHTML = (id && CARTES[id].img ? `<button type="button" id="b-image" data-id="${id}" aria-label="Agrandir l'illustration">${image("carte/" + id)}</button>` : "") + `<span>${t}${pv}</span>`;
 }
+const detail = c => c.charge ? "Charge : peut attaquer une unité, mais pas le chef, le tour où elle arrive. " : c.txt ? c.txt + ". " : "";
 function decrire(k, pos) {
   const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos);
-  return `<b>${c.nom}</b> (${NOMS[c.type]}, portée ${c.po}). ${c.txt ? c.txt + ". " : ""}${b.length ? "Bonus : " + b.join(", ").replace(/\.$/, "") + "." : ""}`;
+  return `<b>${c.nom}</b> (${NOMS[c.type]}, portée ${c.po}). ${detail(c)}${b.length ? "Bonus : " + b.join(", ").replace(/\.$/, "") + "." : ""}`;
 }
 function raconter(x) {
   const k = s.cur, qui = k === MOI ? "Vous" : "L'adversaire", e = 1 - k, p = s.j[k];

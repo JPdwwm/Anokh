@@ -27,7 +27,7 @@ function debutTour(s) {
   const p = s.j[s.cur];
   p.tours++; p.pouvoir = p.ligne = 0; s.tues = 0;
   p.rav = Math.max(0, Math.min(8, p.tours) + (p.log === "train" ? 1 : 0) - p.malus); p.malus = 0;
-  for (const u of p.plateau) if (u) { u.frais = 0; u.att = 0; u.bouge = 0; }
+  for (const u of p.plateau) if (u) { u.frais = 0; u.charge = 0; u.att = 0; u.bouge = 0; }
   if (p.log === "atelier") {
     let pire = -1;
     p.plateau.forEach((u, i) => { if (u && u.max > u.pv && (pire < 0 || u.max - u.pv > p.plateau[pire].max - p.plateau[pire].pv)) pire = i; });
@@ -93,15 +93,16 @@ function premiereLigne(s, k) {
 const disponible = u => !u.frais && !u.att && !u.bouge;
 const peutAttaquer = (s, pos) => {
   const p = s.j[s.cur], u = p.plateau[pos];
-  return !!u && disponible(u) && !(s.cur === s.premier && p.tours === 1) && PORTEE[typeDe(u)].includes(Math.floor(pos / s.n));
+  return !!u && disponible(u) && !(s.cur === s.premier && p.tours === 1) && PORTEE[typeDe(u)].includes(Math.floor(pos / s.n)) && ciblesDe(s, pos).length > 0;
 };
 // Une unité n'attaque que dans sa colonne. Portée : combien d'unités ennemies elle peut viser, en partant du front ;
-// les cases vides ne comptent pas. Si la colonne est vide, le champ est libre jusqu'au chef.
+// les cases vides ne comptent pas. Si la colonne est vide, le champ est libre jusqu'au chef,
+// sauf pour une unité avec Charge le tour où elle arrive : elle ne vise que des unités.
 const colonne = (s, k, col) => [0, 1, 2].map(l => l * s.n + col).filter(i => s.j[k].plateau[i]);
 const colonneVide = (s, k, col) => !colonne(s, k, col).length;
 function ciblesDe(s, pos) {
-  const c = colonne(s, 1 - s.cur, pos % s.n);
-  return c.length ? c.slice(0, CARTES[s.j[s.cur].plateau[pos].id].po) : ["chef"];
+  const c = colonne(s, 1 - s.cur, pos % s.n), u = s.j[s.cur].plateau[pos];
+  return c.length ? c.slice(0, CARTES[u.id].po) : u.charge ? [] : ["chef"];
 }
 
 function actions(s) {
@@ -154,7 +155,7 @@ function jouer(s, x) {
   } else {
     const id = p.main.splice(x.i, 1)[0], c = CARTES[id], tous = d => infliger(s, occupees(s, e).map(i => [e, i, subis(s, e, i, d)]));
     p.rav -= c.c;
-    if (estUnite(id)) p.plateau[x.pos] = { id, uid: s.uid++, pv: c.pv, max: c.pv, plus: 0, tmp: 0, frais: c.charge ? 0 : 1, att: 0, bouge: 0 };
+    if (estUnite(id)) p.plateau[x.pos] = { id, uid: s.uid++, pv: c.pv, max: c.pv, plus: 0, tmp: 0, frais: c.charge ? 0 : 1, charge: c.charge ? 1 : 0, att: 0, bouge: 0 };
     if (c.type === "log") p.log = id;
     const cible = p.plateau[x.cible];
     switch (id) {
@@ -204,7 +205,7 @@ function assauts(c) { for (let i = 0; i < 9; i++) { const x = meilleureAttaque(c
 function passer(c) {
   for (const u of c.j[c.cur].plateau) if (u) u.tmp = 0;
   c.cur = 1 - c.cur; const p = c.j[c.cur]; p.tours++; p.ligne = 0; c.tues = 0;
-  for (const u of p.plateau) if (u) u.frais = u.att = u.bouge = 0;
+  for (const u of p.plateau) if (u) u.frais = u.charge = u.att = u.bouge = 0;
 }
 // Mes attaques, la réponse adverse, puis mes attaques suivantes : c'est ce qui donne sa valeur à un déplacement
 function apresCombat(s) {
