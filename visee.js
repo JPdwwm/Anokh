@@ -1,6 +1,6 @@
 // Visée : la ligne et l'arme qui relient l'unité choisie à sa cible, puis le tir. Dessins : symboles arme-* dans index.html.
 const Visee = (() => {
-  const NS = "http://www.w3.org/2000/svg", calque = document.createElementNS(NS, "svg"), calme = matchMedia("(prefers-reduced-motion:reduce)");
+  const NS = "http://www.w3.org/2000/svg", calque = document.createElementNS(NS, "svg"), calme = Mouvement;
   calque.id = "visee"; calque.setAttribute("aria-hidden", "true");
   calque.innerHTML = '<path class="ombre"/><path class="trait"/><circle class="mire" r="24"/><use width="84" height="34" x="-60" y="-17"/>';
   const [ombre, trait, mire, arme] = calque.children, COURBE = { obus: .2, feu: .16, fleche: .1 };

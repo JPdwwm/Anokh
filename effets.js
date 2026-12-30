@@ -3,7 +3,7 @@
 // Les couleurs « lumière » sortent avec un alpha nul : elles s'ajoutent au jeu au lieu de le masquer.
 // Sans WebGL 2, ou si la carte graphique décroche, Effets2D (effets2d.js) prend le relais.
 const Effets = (() => {
-  const calme = matchMedia("(prefers-reduced-motion:reduce)"), secours = Effets2D();
+  const calme = Mouvement, secours = Effets2D();
   const T = { trait: 0, fumee: 1, feu: 2, eclat: 3, onde: 4, debris: 5, taille: 6, rune: 7, braise: 8, rayon: 9, ombre: 10 };
   const VS = `#version 300 es
   layout(location=0) in vec2 coin; layout(location=1) in vec4 pos; layout(location=2) in vec4 par; layout(location=3) in vec4 cou;
@@ -211,7 +211,7 @@ const Effets = (() => {
   }
   // Un effet ne doit jamais bloquer la partie
   // Prépare la carte graphique dès que la page est au repos, sinon le premier effet saccaderait
-  addEventListener("load", () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
+  for (const e of ["load", "mouvement"]) addEventListener(e, () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
   const sur = (f, f2) => (...a) => { if (calme.matches || !a[0] || document.hidden) return 0; if (!ouvrir()) return f2?.(...a) || 0; try { const r = f(...a); demarrer(); return r || 0; } catch (e) { console.warn("Effets :", e.message); return 0; } };
   const fin = sur((_, g) => finale(g));
   return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), detruite: sur(detruite), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };

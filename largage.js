@@ -1,6 +1,6 @@
 // Largage : une unité tombe sur sa case, s'écrase un peu et rebondit. Le vrai dessin reste caché jusqu'au choc.
 const Largage = (() => {
-  const calme = matchMedia("(prefers-reduced-motion:reduce)"), enAir = new Set();
+  const calme = Mouvement, enAir = new Set();
   // depart : { x, y, rot, carte } quand le joueur lâche une carte ; sinon l'unité tombe du ciel
   function tomber(el, poids, depart, auSol) {
     const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, uid = +el.dataset.uid;

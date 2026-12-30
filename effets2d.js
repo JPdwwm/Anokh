@@ -1,7 +1,7 @@
 // Effets d'arrivée : vapeur et étincelles pour le Pacte, cendre et braises pour les Clans.
 // Un seul canvas par-dessus la page, animé seulement tant qu'il reste des particules.
 const Effets2D = () => {
-  const toile = document.createElement("canvas"), g = toile.getContext("2d"), calme = matchMedia("(prefers-reduced-motion:reduce)");
+  const toile = document.createElement("canvas"), g = toile.getContext("2d"), calme = Mouvement;
   toile.id = "effets"; toile.setAttribute("aria-hidden", "true");
   const tache = (r, v, b) => { // bouffée douce, dessinée une fois puis réutilisée
     const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");

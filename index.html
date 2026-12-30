@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=fdb7a3a9">
+<link rel="stylesheet" href="style.css?v=00568b73">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,12 +45,13 @@
   <aside>
     <header>
       <h1>Anokh</h1>
-      <div><button id="b-regles" type="button">Règles</button><button id="b-son" type="button">Son</button><button id="b-nouvelle" type="button">Nouvelle partie</button></div>
+      <div><button id="b-regles" type="button">Règles</button><button id="b-son" type="button">Réglages</button><button id="b-nouvelle" type="button">Nouvelle partie</button></div>
     </header>
     <h2>Journal</h2>
     <ol id="journal" aria-live="polite"></ol>
   </aside>
   <section id="commande" aria-label="Votre main">
+    <div id="avis-effets" role="status" hidden><p>Votre appareil demande de réduire les animations, donc les effets visuels sont coupés.</p><button id="b-anim-oui" type="button" class="fort">Activer les effets</button><button id="b-anim-non" type="button">Laisser coupés</button></div>
     <div id="barre"><p id="info" aria-live="polite"></p><button id="b-fin" type="button" class="fort">Fin du tour</button></div>
     <div id="main"></div>
   </section>
@@ -110,9 +111,10 @@
 
 <dialog id="d-son">
   <form method="dialog">
-    <h2>Son</h2>
+    <h2>Réglages</h2>
     <label class="reglage" for="v-musique">Musique<input type="range" id="v-musique" min="0" max="100" step="5"><output for="v-musique"></output></label>
     <label class="reglage" for="v-effets">Bruitages<input type="range" id="v-effets" min="0" max="100" step="5"><output for="v-effets"></output></label>
+    <label class="reglage" for="v-anim">Effets visuels<input type="checkbox" id="v-anim"><output for="v-anim"></output></label>
     <p class="credit">Musique : « Battle Theme A », de cynicmusic. Bruitages : Kenney, et des auteurs d'OpenGameArt et de Freesound. Tous ceux-là sont libres de droits (CC0). Cri de guerre : universfield (Pixabay). Barrissement : dragon-studio (Pixabay). Fanfare de victoire composée pour le jeu.</p>
     <menu><button id="b-son-ok" class="fort">Retour au jeu</button></menu>
   </form>
@@ -127,15 +129,16 @@
   </form>
 </dialog>
 
+<script src="mouvement.js?v=63417bba"></script>
 <script src="cartes.js?v=7d4c9857"></script>
 <script src="moteur.js?v=78ebc5d6"></script>
-<script src="effets2d.js?v=f18e8b81"></script>
-<script src="effets.js?v=7af6ac78"></script>
-<script src="visee.js?v=3ccf6867"></script>
+<script src="effets2d.js?v=adb86c41"></script>
+<script src="effets.js?v=29b7fa8d"></script>
+<script src="visee.js?v=6b5f5867"></script>
 <script src="sons-data.js?v=bc04ba5d"></script>
 <script src="musique-data.js?v=d5a6e192"></script>
 <script src="sons.js?v=78e7b916"></script>
-<script src="largage.js?v=444ebce3"></script>
-<script src="jeu.js?v=f89645b0"></script>
+<script src="largage.js?v=59e2ddb6"></script>
+<script src="jeu.js?v=1b25dc2b"></script>
 </body>
 </html>

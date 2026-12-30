@@ -358,6 +358,16 @@ for (const q of ["musique", "effets"]) {
   c.value = Sons.vol[q]; dire(); c.addEventListener("input", () => { Sons.volume(q, +c.value); dire(); });
   if (q === "effets") c.addEventListener("change", () => Sons.jouer("choc.epee"));
 }
+// Effets visuels : réglage, et proposition quand l'appareil les coupe de lui-même
+const direAnim = () => { const non = Mouvement.matches; $("v-anim").checked = !non; $("v-anim").nextElementSibling.textContent = non ? "Coupés" : "Activés"; $("avis-effets").hidden = !Mouvement.aProposer; };
+const essaiEffet = () => { if (!Mouvement.matches) { Effets.impact($("no-mans-land"), "pacte", "obus"); Sons.jouer("choc.obus"); } };
+let animAvant = true;
+$("v-anim").addEventListener("change", ev => Mouvement.choisir(ev.target.checked));
+$("b-anim-oui").addEventListener("click", () => { Mouvement.choisir(true); essaiEffet(); });
+$("b-anim-non").addEventListener("click", () => Mouvement.choisir(false));
+$("b-son").addEventListener("click", () => { animAvant = !Mouvement.matches; });
+$("d-son").addEventListener("close", () => { if (!animAvant) essaiEffet(); }); // on vient de les activer : une explosion le montre
+addEventListener("mouvement", direAnim); direAnim();
 $("b-regles").addEventListener("click", () => $("d-regles").showModal());
 $("b-nouvelle").addEventListener("click", () => { $("d-nouvelle").returnValue = ""; $("d-nouvelle").showModal(); });
 $("d-nouvelle").addEventListener("close", () => {
