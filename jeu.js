@@ -60,6 +60,7 @@ const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id;
 const calques = (n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` };
 Relief.brancher(calques); Legende.brancher(calques);
 Chefs.brancher(f => `images/chef-${f}.jpg`);
+Accueil.brancher(f => ({ image: `images/accueil/${f}.jpg`, masque: `images/relief/grand/chef-${f}-m.jpg`, decor: `images/relief/grand/chef-${f}-d.jpg`, pouvoir: `images/pouvoir/${f}.jpg` }));
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
 const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" color="#fff" '));
 
@@ -672,12 +673,15 @@ $("v-leger").addEventListener("change", ev => Mouvement.alleger(ev.target.checke
 $("b-anim-oui").addEventListener("click", () => { Mouvement.choisir(true); essaiEffet(); });
 $("b-anim-non").addEventListener("click", () => Mouvement.choisir(false));
 $("b-son").addEventListener("click", () => { animAvant = !Mouvement.matches; });
+$("b-son-accueil").addEventListener("click", () => $("b-son").click());
 $("d-son").addEventListener("close", () => { if (!animAvant) essaiEffet(); }); // on vient de les activer : une explosion le montre
 addEventListener("mouvement", direAnim); direAnim();
 $("b-regles").addEventListener("click", () => $("d-regles").showModal());
-$("b-nouvelle").addEventListener("click", () => { $("d-nouvelle").returnValue = ""; $("d-nouvelle").showModal(); });
+$("b-nouvelle").addEventListener("click", () => Accueil.ouvrir("jeu", s.j[MOI].f));
+$("b-regles-accueil").addEventListener("click", () => $("d-regles").showModal());
 $("d-nouvelle").addEventListener("close", () => {
-  if ($("d-nouvelle").returnValue !== "oui") return;
+  const mode = $("d-nouvelle").dataset.mode; Accueil.quitter();
+  if ($("d-nouvelle").returnValue !== "oui" && mode !== "debut") { if (mode === "reprise") reprendre(); return; }
   const v = n => document.querySelector(`input[name=${n}]:checked`).value;
   lancer(v("armee"), +v("n"), v("contre"));
 });
@@ -699,11 +703,14 @@ async function ouvrir() {
   await attendre(cartes.length * 110 + 480); if (q !== jeton) return;
   occupe = false; dessiner(); if (s.cur === LUI) tourAdverse();
 }
-function demarrer(d) {
+const reprendre = () => { if (s.cur === LUI && s.gagnant === null) tourAdverse(); };
+function demarrer(d) { // l'accueil s'ouvre d'abord, sauf partie transmise ou adresse terminée par #jeu, #chefs ou #legendes
+  const direct = d?.s || /^#(jeu|chefs|legendes)$/.test(location.hash);
   if (!d?.s) try { d = JSON.parse(localStorage.getItem(CLE)); } catch {}
-  if (d?.s?.j && d.s.j.every(p => p.main.every(i => CARTES[i]) && p.deck.every(i => CARTES[i]))) {
-    s = d.s; journal = d.journal || []; aPiocher = d.aPiocher && s.cur === MOI && s.j[MOI].main.length ? 1 : 0; dessiner(); if (s.cur === LUI && s.gagnant === null) tourAdverse();
-  } else { lancer("pacte", 2); }
+  const bonne = d?.s?.j && d.s.j.every(p => p.main.every(i => CARTES[i]) && p.deck.every(i => CARTES[i]));
+  if (!bonne && direct) return lancer("pacte", 2);
+  if (bonne) { s = d.s; journal = d.journal || []; aPiocher = d.aPiocher && s.cur === MOI && s.j[MOI].main.length ? 1 : 0; } else s = nouvellePartie("pacte", "clans", 2, MOI);
+  dessiner(); if (direct) reprendre(); else Accueil.ouvrir(bonne && s.gagnant === null ? "reprise" : "debut", bonne ? s.j[MOI].f : null);
 }
 // Charge les images à l'avance pour qu'une carte jouée s'affiche tout de suite
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;

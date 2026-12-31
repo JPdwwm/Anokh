@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=f8fede80">
+<link rel="stylesheet" href="style.css?v=96a61816">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -67,28 +67,31 @@
   </section>
 </main>
 
-<dialog id="d-nouvelle">
+<dialog id="d-nouvelle" aria-label="Anokh, nouvelle partie">
+  <div class="scene-accueil" aria-hidden="true"><canvas></canvas></div>
   <form method="dialog">
-    <h2>Nouvelle partie</h2>
-    <fieldset><legend>Votre armée</legend>
-      <label><input type="radio" name="armee" id="a-pacte" value="pacte" checked><span class="choix"><img src="images/vignette/chef-pacte.jpg" alt=""><span><b>Pacte d'Airain</b>Tient le front, bombarde, écrase avec ses machines. Logistique.</span></span></label>
-      <label><input type="radio" name="armee" id="a-clans" value="clans"><span class="choix"><img src="images/vignette/chef-clans.jpg" alt=""><span><b>Clans de Cendre</b>Frappent vite et contournent le front. Magie.</span></span></label>
-      <label><input type="radio" name="armee" id="a-brumes" value="brumes"><span class="choix"><img src="images/vignette/chef-brumes.jpg" alt=""><span><b>Légion des Brumes</b>Ses morts se relèvent et volent la vie. Magie.</span></span></label>
-      <label><input type="radio" name="armee" id="a-orage" value="orage"><span class="choix"><img src="images/vignette/chef-orage.jpg" alt=""><span><b>Hérauts de l'Orage</b>Leurs éclairs sautent d'une unité à l'autre, et ils attaquent en mouvement. Magie.</span></span></label>
-    </fieldset>
-    <fieldset class="rang contre"><legend>Armée adverse</legend>
-      <label><input type="radio" name="contre" id="c-hasard" value="hasard" checked><span><b>Au hasard</b></span></label>
-      <label><input type="radio" name="contre" id="c-pacte" value="pacte"><span><b>Pacte</b></span></label>
-      <label><input type="radio" name="contre" id="c-clans" value="clans"><span><b>Clans</b></span></label>
-      <label><input type="radio" name="contre" id="c-brumes" value="brumes"><span><b>Légion</b></span></label>
-      <label><input type="radio" name="contre" id="c-orage" value="orage"><span><b>Orage</b></span></label>
-    </fieldset>
-    <fieldset class="rang"><legend>Unités par ligne</legend>
-      <label><input type="radio" name="n" id="n-1" value="1"><span><b>1</b></span></label>
-      <label><input type="radio" name="n" id="n-2" value="2" checked><span><b>2</b></span></label>
-      <label><input type="radio" name="n" id="n-3" value="3"><span><b>3</b></span></label>
-    </fieldset>
-    <menu><button id="b-annuler" value="non">Annuler</button><button id="b-lancer" value="oui" class="fort">Lancer la partie</button></menu>
+    <header><div class="titre-jeu"></div><p>Quatre armées, un champ de bataille</p></header>
+    <div class="fiche-chef" aria-live="polite"></div>
+    <div class="armees" role="radiogroup" aria-label="Votre armée">
+      <label><input type="radio" name="armee" id="a-pacte" value="pacte" checked><span class="pacte"><img src="images/vignette/chef-pacte.jpg" alt=""><b>Pacte</b></span></label>
+      <label><input type="radio" name="armee" id="a-clans" value="clans"><span class="clans"><img src="images/vignette/chef-clans.jpg" alt=""><b>Clans</b></span></label>
+      <label><input type="radio" name="armee" id="a-brumes" value="brumes"><span class="brumes"><img src="images/vignette/chef-brumes.jpg" alt=""><b>Légion</b></span></label>
+      <label><input type="radio" name="armee" id="a-orage" value="orage"><span class="orage"><img src="images/vignette/chef-orage.jpg" alt=""><b>Orage</b></span></label>
+    </div>
+    <div class="choix-partie" role="radiogroup" aria-labelledby="t-contre"><p id="t-contre">Contre</p>
+      <label><input type="radio" name="contre" id="c-hasard" value="hasard" checked><span>Au hasard</span></label>
+      <label><input type="radio" name="contre" id="c-pacte" value="pacte"><span>Pacte</span></label>
+      <label><input type="radio" name="contre" id="c-clans" value="clans"><span>Clans</span></label>
+      <label><input type="radio" name="contre" id="c-brumes" value="brumes"><span>Légion</span></label>
+      <label><input type="radio" name="contre" id="c-orage" value="orage"><span>Orage</span></label>
+    </div>
+    <div class="choix-partie" role="radiogroup" aria-labelledby="t-n"><p id="t-n">Unités par ligne</p>
+      <label><input type="radio" name="n" id="n-1" value="1"><span>1</span></label>
+      <label><input type="radio" name="n" id="n-2" value="2" checked><span>2</span></label>
+      <label><input type="radio" name="n" id="n-3" value="3"><span>3</span></label>
+    </div>
+    <menu><button id="b-lancer" value="oui" class="fort">Lancer la partie</button><button id="b-annuler" value="non">Retour au jeu</button><span><button id="b-regles-accueil" type="button">Règles</button><button id="b-son-accueil" type="button">Réglages</button></span></menu>
+    <p class="credit accueil-ia">Illustrations créées avec l'IA (Bing Image Creator)</p>
   </form>
 </dialog>
 
@@ -191,10 +194,11 @@
 <script src="scene.js?v=382021ca"></script>
 <script src="largage.js?v=bba54983"></script>
 <script src="pioche.js?v=327ea99a"></script>
-<script src="terrain.js?v=838b0eb8"></script>
+<script src="terrain.js?v=36331360"></script>
 <script src="relief.js?v=33a37652"></script>
 <script src="legende.js?v=e4214d68"></script>
 <script src="chefs.js?v=f7004698"></script>
-<script src="jeu.js?v=8941d739"></script>
+<script src="accueil.js?v=e7314454"></script>
+<script src="jeu.js?v=2ad5d104"></script>
 </body>
 </html>
