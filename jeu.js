@@ -135,9 +135,9 @@ function dessiner() {
     $("chef" + k).outerHTML = `<button type="button" id="chef${k}" class="chef ${p.f} ${vise ? "viser" : ""}" data-k="${k}" data-pos="chef">${c.img ? image("vignette/chef-" + p.f) : PORTRAITS[p.f]}<span><b>${c.nom}${k ? "" : " (vous)"}</b><small>${k ? `${p.main.length} carte${p.main.length > 1 ? "s" : ""} en main, ${p.deck.length} dans le deck` : CHEFS[p.f].armee}${p.log ? `, ${CARTES[p.log].nom}` : ""}${p.ligne ? ", Ligne de fer" : ""}${p.brume ? ", dans la brume" : ""}${p.f === "brumes" ? `, cimetière : ${p.tombes?.length || 0}` : ""}</small></span>${cristaux}<span class="pv">${Math.max(0, p.pv)} <small>PV</small></span></button>`;
   }
   const p = s.j[MOI], pouvoir = empechementPouvoir();
-  $("b-pouvoir").className = `${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
+  $("b-pouvoir").className = `pouvoir ${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
   $("b-pouvoir").setAttribute("aria-label", `Pouvoir du chef, ${COUT_POUVOIR} ravitaillements : ${CHEFS[p.f].pouvoir}${pouvoir ? ". " + pouvoir : ""}`);
-  $("b-pouvoir").innerHTML = `<svg aria-hidden="true"><use href="#emb-${p.f}"/></svg><span>Pouvoir</span><b>${COUT_POUVOIR}</b>`;
+  $("b-pouvoir").innerHTML = `<span class="art">${image("carte/pouvoir-" + p.f)}</span><b>${COUT_POUVOIR}</b><span class="mot">${p.pouvoir ? "Utilisé" : "Pouvoir"}<small>${CHEFS[p.f].bref}</small></span>`; $("b-pouvoir").dataset.r = "pouvoir-" + p.f;
   const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${aPiocher ? "a-piocher" : ""} ${reste ? "" : "vide"}`;
   $("deck").innerHTML = `<svg aria-hidden="true"><use href="#emb-${p.f}"/></svg><b>${reste}</b><span>${aPiocher ? "Piocher" : "Deck"}</span>`; $("deck").setAttribute("aria-label", aPiocher ? "Piocher une carte" : `Deck : ${reste} cartes`);
   $("tour").textContent = s.gagnant !== null ? "Partie terminée" : s.cur === MOI ? `Votre tour ${p.tours}` : "Tour adverse";
@@ -214,7 +214,7 @@ function informer(opts, libres) {
   else if (aPiocher && !sel) t = `<b>À vous de jouer.</b> Piochez une carte : touchez votre deck${clavier ? " ou appuyez sur Espace" : ""}.`;
   else if (!sel) t = "Glissez une carte sur le terrain, ou touchez une de vos unités." + (clavier ? "" : " Appui long : détails.");
   else if (sel.t === "voir") t = decrire(sel.k, sel.pos);
-  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. ${{ brumes: "Choisissez une de vos cases vides", orage: "Choisissez une unité ennemie" }[s.j[MOI].f] || "Choisissez une de vos unités"}.`;
+  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. ${{ brumes: "Glissez-le sur une de vos cases vides", orage: "Glissez-le sur une unité ennemie" }[s.j[MOI].f] || "Glissez-le sur une de vos unités"}, ou touchez-la.`;
   else if (sel.t === "unite") {
     const att = opts.some(x => x.t === "att"), man = opts.some(x => x.t === "man"), non = sel.refus || empechement(sel.pos);
     t = (non ? `<b class="non-att">${non}</b> ` : "") + (sel.refus ? "" : decrire(MOI, sel.pos)) + (sel.refus ? "" : att ? " Dirigez son arme vers une cible en rouge." : "") + (man && !sel.refus ? " En jaune : se déplacer." : "");
@@ -491,7 +491,7 @@ const glisse = (() => {
   const sous = ev => document.elementFromPoint(ev.clientX, ev.clientY);
   const cible = ev => { const el = sous(ev)?.closest("[data-pos]"); 
     if (el) return classe(+el.dataset.k, el.dataset.pos === "chef" ? "chef" : +el.dataset.pos, options()) ? el : null;
-    if (d?.choix.t !== "carte" && !carteLachee) return null;
+    if ((!d || d.choix.t === "unite") && !carteLachee) return null;
     let m = null, min = 56; // carte lâchée entre deux cases : la plus proche l'attire
     document.querySelectorAll("#table .poser, #table .viser").forEach(c => { const b = c.getBoundingClientRect(), e = Math.hypot(Math.max(b.left - ev.clientX, 0, ev.clientX - b.right), Math.max(b.top - ev.clientY, 0, ev.clientY - b.bottom)); if (e < min) { min = e; m = c; } });
     return m; };
@@ -514,12 +514,12 @@ const glisse = (() => {
   }
   function finir(ev, annule) {
     if (!d) return;
-    const g = d; d = null; pointeur.tenu = false; if (!g.fantome) return;
+    const g = d; d = null; pointeur.tenu = false; if (g.refus) stop = performance.now(); if (!g.fantome) return;
     stop = performance.now(); cancelAnimationFrame(g.image); $("table").classList.remove("depot"); document.body.classList.remove("glisse");
     if (g.jeton !== jeton || occupe) { g.fantome.remove(); sel = null; return dessiner(); }
-    carteLachee = g.choix.t === "carte"; const el = annule ? null : cible(ev); carteLachee = false;
+    carteLachee = g.choix.t !== "unite"; const el = annule ? null : cible(ev); carteLachee = false;
     const r = g.fantome.getBoundingClientRect(), suite = el || (!annule && libre() && sous(ev)?.closest("#table"));
-    if (suite && g.choix.t === "carte" && Largage.actif()) depart = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: g.rot, carte: g.fantome }; else g.fantome.remove();
+    if (suite && g.choix.t !== "unite" && Largage.actif()) depart = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: g.rot, carte: g.fantome }; else g.fantome.remove();
     if (el) { toucher(el); if (depart) { depart.carte.remove(); depart = null; } return; } // sinon le joueur doit encore choisir une cible
     if (suite) return agir(options()[0]);
     const rate = !annule && g.choix.t === "unite" && sous(ev)?.closest('#table [data-k="1"]'), p = rate && (rate.dataset.pos === "chef" ? "chef" : +rate.dataset.pos);
@@ -528,18 +528,18 @@ const glisse = (() => {
   }
   addEventListener("pointerdown", ev => {
     if (ev.button || occupe || s.cur !== MOI || s.gagnant !== null || !ev.isPrimary) return;
-    const c = ev.target.closest(".carte"), u = ev.target.closest('.case.plein[data-k="0"]');
-    if (!c && !u) return;
-    d = { x: ev.clientX, y: ev.clientY, el: c || u, tactile: ev.pointerType === "touch", choix: c ? { t: "carte", i: +c.dataset.i } : { t: "unite", pos: +u.dataset.pos }, jeton };
+    const c = ev.target.closest(".carte"), u = ev.target.closest('.case.plein[data-k="0"]'), pv = ev.target.closest("#b-pouvoir");
+    if (!c && !u && !pv) return;
+    d = { x: ev.clientX, y: ev.clientY, el: c || u || pv, tactile: ev.pointerType === "touch", choix: c ? { t: "carte", i: +c.dataset.i } : pv ? { t: "pouvoir" } : { t: "unite", pos: +u.dataset.pos }, jeton };
   });
   addEventListener("pointermove", ev => {
-    if (!d) return;
+    if (!d || d.refus) return;
     if (!d.fantome) {
       if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 8) return;
       const avant = sel; sel = d.choix;
-      if (!options().length) { sel = avant; d = null; return; }
-      const r = d.el.getBoundingClientRect(); d.dx = d.x - r.left; d.dy = d.y - r.top;
-      d.fantome = d.el.cloneNode(true); d.fantome.querySelectorAll(".destin").forEach(e => e.remove()); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width + "px"; d.fantome.style.height = r.height + "px";
+      if (!options().length) { if (d.choix.t === "pouvoir") { d.refus = true; sel = { t: "pouvoir", refus: empechementPouvoir() }; return dessiner(); } sel = avant; d = null; return; } // pouvoir indisponible : on dit pourquoi
+      const r = d.el.getBoundingClientRect(), g = d.choix.t === "pouvoir" ? Math.max(1, 96 / r.width) : 1; d.dx = (d.x - r.left) * g; d.dy = (d.y - r.top) * g; // g : sur téléphone, la carte du pouvoir est petite, elle grandit en main
+      d.fantome = d.el.cloneNode(true); d.fantome.querySelectorAll(".destin").forEach(e => e.remove()); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.removeAttribute("id"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width * g + "px"; d.fantome.style.height = r.height * g + "px";
       Sons.jouer("divers.prise"); d.el.classList.add("tenue"); document.body.append(d.fantome); document.body.classList.add("glisse"); pointeur.tenu = true; marquer();
     }
     d.tx = ev.clientX - d.dx; d.ty = ev.clientY - d.dy - (d.tactile ? 40 : 0);
@@ -597,7 +597,7 @@ const Bulle = (() => {
   }, true);
   for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => clearTimeout(appui));
   addEventListener("click", ev => { if (tenu) { tenu = false; ev.preventDefault(); ev.stopPropagation(); } }, true); // le doigt levé après l'appui long ne joue rien
-  addEventListener("contextmenu", ev => { if (tenu || ev.target.closest?.("#table,#main")) ev.preventDefault(); });
+  addEventListener("contextmenu", ev => { if (tenu || ev.target.closest?.("#table,#main,#b-pouvoir")) ev.preventDefault(); });
   document.documentElement.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch") cacher(); }); addEventListener("scroll", () => { if (!boite.hidden) cacher(); }, true);
   addEventListener("focusin", ev => { if (parTab) entiere(ev.target); }); addEventListener("focusout", () => { if (parTab) cacher(); });
   return { cacher };
@@ -613,7 +613,7 @@ $("info").addEventListener("click", ev => {
   const b = ev.target.closest("#b-image");
   if (b) return agrandir(b.dataset.id);
 });
-$("b-pouvoir").addEventListener("click", () => { if (occupe) return; const non = empechementPouvoir(); sel = sel?.t === "pouvoir" ? null : { t: "pouvoir", refus: non }; dessiner(); });
+$("b-pouvoir").addEventListener("click", () => { if (occupe || glisse.fini()) return; const non = empechementPouvoir(); sel = sel?.t === "pouvoir" ? null : { t: "pouvoir", refus: non }; dessiner(); });
 $("deck").addEventListener("click", () => { if (!occupe) piocherCarte(); });
 $("b-fin").addEventListener("click", finirTour);
 // Espace : piocher, puis finir le tour. Seul un bouton choisi avec Tab garde son usage normal.
@@ -681,6 +681,7 @@ function demarrer(d) {
   } else { lancer("pacte", 2); }
 }
 // Charge les images à l'avance pour qu'une carte jouée s'affiche tout de suite
+for (const f in CHEFS) new Image().src = `images/carte/pouvoir-${f}.jpg`;
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }

@@ -217,15 +217,16 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 .chef .rav b{font:700 28px/1 var(--titre);color:#ffe45c;text-shadow:0 0 10px #ffd000,0 0 3px #ffb300;margin-right:5px;min-width:15px;text-align:center}
 .rav i{width:13px;height:22px;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:#ffffff2e}
 .rav i.plein{background:linear-gradient(135deg,#fffbd6 10%,#ffd93b 45%,#ff9d00)}.rav:has(.plein){filter:drop-shadow(0 0 6px #ffc400cc)}
-#b-pouvoir{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:7px;min-height:0;margin:0;padding:0 34px 0 8px;border:2px solid;border-radius:30px;color:#fff;font:700 18px/1 var(--titre)}
-#b-pouvoir svg{width:34px;height:34px;flex:none}#b-pouvoir>b{position:absolute;right:6px;top:50%;translate:0 -50%;width:23px;height:23px;border-radius:50%;background:var(--jaune);color:var(--encre);font:700 16px/23px var(--titre)}
-#b-pouvoir.pacte{--h:#6fe6f5;border-color:#6fe6f5;background:radial-gradient(circle at 22px 50%,#2ea3b3,#0d4048)}#b-pouvoir.pacte svg{color:#ffd98a}
-#b-pouvoir.clans{--h:#ff8a3c;border-color:#ff9a4a;background:radial-gradient(circle at 22px 50%,#e2542a,#5e1409)}#b-pouvoir.clans svg{color:#ffc65c}
-#b-pouvoir.brumes{--h:#8ff7c6;border-color:#8ff7c6;background:radial-gradient(circle at 22px 50%,#6f57c9,#231a52)}#b-pouvoir.brumes svg{color:#bff9dc}
-#b-pouvoir.orage{--h:#7cc8ff;border-color:#8fd0ff;background:radial-gradient(circle at 22px 50%,#2f7fe0,#0c2350)}#b-pouvoir.orage svg{color:#d6edff}
-#b-pouvoir.allume{animation:appel 1.8s ease-in-out infinite}#b-pouvoir.eteint{filter:grayscale(.85) brightness(.62)}#b-pouvoir.choisi{outline:4px solid var(--jaune)}#b-pouvoir:focus-visible{outline:3px solid #fff}
-@keyframes appel{0%,100%{box-shadow:0 0 4px 0 var(--h)}50%{box-shadow:0 0 16px 4px var(--h)}}.calme #b-pouvoir.allume{animation:none;box-shadow:0 0 12px 2px var(--h)}
-@media(max-width:700px){#b-pouvoir>span{display:none}#b-pouvoir{padding:0 9px 0 7px;border-radius:12px}#b-pouvoir>b{right:-5px;top:0;translate:0 -30%}
+/* Pouvoir du chef : une carte illustrée posée près du deck, à glisser sur sa cible */
+#piles{display:flex;flex:none;gap:8px;align-items:center;height:calc(var(--hc) + 12px)}
+.pouvoir{--h:#6fe6f5;position:relative;flex:none;width:clamp(74px,calc(var(--hc)*.64),116px);height:calc(var(--hc)*.9);min-height:0;margin:0 0 5px;padding:0;border:2px solid var(--h);border-radius:8px;background:var(--encre);color:#fff;font:700 17px/1.05 var(--titre);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pouvoir.fantome{position:fixed;margin:0;animation:none;opacity:1}.pouvoir .reflet{opacity:.4}.pouvoir.clans{--h:#ff9a4a}.pouvoir.brumes{--h:#8ff7c6}.pouvoir.orage{--h:#8fd0ff}
+.pouvoir .art{position:absolute;inset:0;border-radius:6px}.pouvoir .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 58%,#0f150fe6 86%)}.pouvoir img{pointer-events:none}
+.pouvoir>b{position:absolute;left:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--jaune);color:var(--encre);font:700 18px/26px var(--titre);text-align:center;box-shadow:0 1px 3px #000a}
+.pouvoir .mot{position:absolute;left:2px;right:2px;bottom:5px;text-align:center;text-shadow:0 1px 3px #000}.pouvoir small{display:block;font:600 14px/1.1 var(--titre);color:#ffe9a0}
+.pouvoir.allume:not(.fantome){animation:appel 1.8s ease-in-out infinite}.pouvoir.eteint{filter:grayscale(.85) brightness(.62);cursor:default}.pouvoir.choisi{outline:4px solid var(--jaune)}.pouvoir:focus-visible{outline:3px solid #fff}
+@keyframes appel{0%,100%{box-shadow:0 0 4px 0 var(--h)}50%{box-shadow:0 0 16px 4px var(--h)}}.calme .pouvoir.allume{animation:none;box-shadow:0 0 12px 2px var(--h)}
+@media(max-width:700px){#piles{flex-direction:column;justify-content:space-evenly;gap:6px;width:66px}#piles>.pouvoir,#piles>#deck{flex:1 1 0;width:62px;height:auto;margin:0}#piles>#deck svg{width:44%}#piles .pouvoir .mot{bottom:2px;font-size:15px}#piles .pouvoir small{font-size:13px}
 .barre-chef .chef{gap:7px;padding-right:7px}.barre-chef .chef{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr 1fr;row-gap:0}.barre-chef .chef>img{grid-row:1/3}.barre-chef .chef>span:not(.pv,.rav){grid-column:2;grid-row:1}.barre-chef .chef>span:not(.pv) small{display:none}.barre-chef .pv{grid-row:1/3;grid-column:3}.barre-chef .rav{grid-column:2;grid-row:2;justify-self:start;padding:0 7px}.barre-chef .chef .rav b{font-size:19px;margin-right:3px}.barre-chef .rav i{width:9px;height:14px}.barre-chef .chef>span b{font-size:16px}}
 
 /* Deck et cartes jouables */

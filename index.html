@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=5d5bcb49">
+<link rel="stylesheet" href="style.css?v=422147c4">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -49,7 +49,7 @@
     <div id="camp1" class="camp haut"></div>
     <div id="no-mans-land"><span id="tour"></span></div>
     <div id="camp0" class="camp bas"></div>
-    <div class="barre-chef"><div id="chef0" class="chef"></div><button id="b-pouvoir" type="button"></button></div>
+    <div class="barre-chef"><div id="chef0" class="chef"></div></div>
   </section>
   <aside>
     <header>
@@ -62,7 +62,7 @@
   <section id="commande" aria-label="Votre main">
     <div id="avis-effets" role="status" hidden><p>Votre appareil demande de réduire les animations, donc les effets visuels sont coupés.</p><button id="b-anim-oui" type="button" class="fort">Activer les effets</button><button id="b-anim-non" type="button">Laisser coupés</button></div>
     <div id="barre"><p id="info" aria-live="polite"></p><button id="b-fin" type="button" class="fort">Fin du tour <kbd>Espace</kbd></button></div>
-    <div id="rangee"><button id="deck" type="button" class="dos"></button><div id="main"></div></div>
+    <div id="rangee"><div id="piles"><button id="b-pouvoir" type="button"></button><button id="deck" type="button" class="dos"></button></div><div id="main"></div></div>
   </section>
 </main>
 
@@ -105,6 +105,7 @@
       <li>Avant de valider, une <b>tête de mort</b> marque chaque unité que l'attaque détruirait, la vôtre comprise. Sur les autres, « reste » indique les PV après le combat. « Se relève » marque une unité qui reviendrait avec 1 PV grâce à la Relève. « Riposte mortelle » marque une cible dont la riposte détruirait votre unité.</li>
       <li>Cartes, attaques et déplacements se font dans l'ordre que vous voulez, tant qu'il vous reste du ravitaillement ou des unités prêtes. Le tour s'arrête quand vous cliquez sur Fin du tour.</li>
       <li>Au début du tour, touchez votre deck pour piocher. Au clavier, Espace pioche, puis finit le tour.</li>
+      <li>Une fois par tour, glissez la carte Pouvoir de votre chef sur une unité, ou sur une case vide pour la Légion. Elle coûte 2 ravitaillements.</li>
       <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main. Le jeu vous demande de confirmer avant.</li>
     </ol>
     <p>Avec Charge, une unité peut agir dès le tour où elle arrive, même contre le chef si la colonne en face est vide. Blindage retire 1 dégât à chaque coup reçu.</p>
@@ -178,7 +179,7 @@
 </dialog>
 
 <script src="mouvement.js?v=508dab28"></script>
-<script src="cartes.js?v=309a8f5e"></script>
+<script src="cartes.js?v=ff365766"></script>
 <script src="moteur.js?v=566661fe"></script>
 <script src="bulles.js?v=4193d061"></script>
 <script src="effets2d.js?v=32cd483d"></script>
@@ -191,6 +192,6 @@
 <script src="pioche.js?v=327ea99a"></script>
 <script src="terrain.js?v=838b0eb8"></script>
 <script src="relief.js?v=33a37652"></script>
-<script src="jeu.js?v=25675f87"></script>
+<script src="jeu.js?v=8d0fd0a8"></script>
 </body>
 </html>
