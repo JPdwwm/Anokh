@@ -189,7 +189,7 @@ function profiteurs(i, pos) {
 // Éclaire ces unités pour la carte choisie, tenue ou survolée
 let survolee = null, surCase;
 function eclairer() {
-  const i = sel?.t === "carte" ? sel.i : survolee, g = occupe || i === null || i === undefined || i >= s.j[MOI].main.length - aPiocher ? {} : profiteurs(i, sel?.t === "carte" ? sel.pos ?? surCase : undefined);
+  const i = sel?.t === "carte" ? sel.i : Guide.actif ? null : survolee, g = occupe || i === null || i === undefined || i >= s.j[MOI].main.length - aPiocher ? {} : profiteurs(i, sel?.t === "carte" ? sel.pos ?? surCase : undefined);
   document.querySelectorAll("#camp0 .case").forEach(el => {
     const t = g[el.dataset.uid]; el.classList.toggle("profite", !!t); el.querySelector(".gain")?.remove(); delete el.dataset.plus;
     if (t) { const b = document.createElement("span"); b.className = "gain"; b.textContent = t; el.append(b); }
@@ -504,7 +504,7 @@ const Destin = (() => {
   const tout = l => l.forEach(d => poser(d.k, d.pos, d.genre, d.pv));
   function montrer(cible) {
     const c = cible === undefined ? "" : [sel.pos, cible].join(); if (c === cle) return; cle = c; effacer(); if (!c) return;
-    const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi), de = x => prevoir(s, { t: "att", pos: moi, cible: x });
+    const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi).filter(x => Guide.permet(s, { t: "att", pos: moi, cible: x })), de = x => prevoir(s, { t: "att", pos: moi, cible: x });
     if (cible !== null || l.length === 1) return tout(de(cible ?? l[0]));
     const sorts = l.map(x => ({ x, d: de(x) })), mien = d => d.find(e => e.k === k && e.pos === moi), id = d => `${mien(d)?.genre} ${mien(d)?.pv}`;
     for (const { x, d } of sorts) tout(d.filter(e => e.k !== k && e.pos === x));
