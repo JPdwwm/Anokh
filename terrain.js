@@ -142,10 +142,10 @@ const Terrain = (() => {
   };
 
   function mesurer() {
-    const t = table.getBoundingClientRect(), R = camps.map(c => c.getBoundingClientRect()), haut = Math.min(...R.map(r => r.top)), bas = Math.max(...R.map(r => r.bottom)), gauche = R[0].left, e = Math.min(devicePixelRatio || 1, niveau().res);
-    L = R[0].width; H = bas - haut;
+    const t = table.getBoundingClientRect(), R = camps.map(c => c.getBoundingClientRect()), haut = Math.min(...R.map(r => r.top)), bas = Math.max(...R.map(r => r.bottom)), gauche = Math.min(...R.map(r => r.left)), droite = Math.max(...R.map(r => r.right)), e = Math.min(devicePixelRatio || 1, niveau().res);
+    L = droite - gauche; H = bas - haut;
     for (const c of toiles) { const l = Math.max(1, Math.round(L * e)), ht = Math.max(1, Math.round(H * e)); if (c.width !== l || c.height !== ht) { c.width = l; c.height = ht; } Object.assign(c.style, { left: gauche - t.left + "px", top: haut - t.top + "px", width: L + "px", height: H + "px" }); }
-    cotes.forEach((c, k) => { const y = R[k].top - haut, l = R[k].width, ht = R[k].height; if (Math.abs(c.l - l) > 1 || Math.abs(c.h - ht) > 1) c.seme = false; Object.assign(c, { x: 0, y, l, h: ht }); });
+    cotes.forEach((c, k) => { const y = R[k].top - haut, l = R[k].width, ht = R[k].height; if (Math.abs(c.l - l) > 1 || Math.abs(c.h - ht) > 1) c.seme = false; Object.assign(c, { x: R[k].left - gauche, y, l, h: ht }); });
   }
   function semer(c) { c.P = []; c.eclair = null; if (c.f && c.l > 0 && c.h > 0) METEO[c.f].semer(c, niveau().n); c.seme = true; }
   function image(t) {

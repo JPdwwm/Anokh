@@ -34,7 +34,7 @@ const Entrees = (() => {
       const el = caseDe(cle(ev.k, ev.pos)), lot = lots.find(l => l.evs.includes(ev)); if (!el) continue;
       const c = el.cloneNode(true); for (const a of ["data-k", "data-pos", "data-uid", "aria-label", "data-plus"]) c.removeAttribute(a);
       c.classList.remove("viser", "poser", "bouger", "couloir", "utile", "inerte", "survol", "choisi", "profite", "pret", "atterri", "chute"); c.classList.add("avant-effet"); c.tabIndex = -1; c.setAttribute("aria-hidden", "true");
-      c.querySelectorAll(".lien,.gain,.destin,.atout,.flot").forEach(x => x.remove()); c.querySelectorAll("[data-q]").forEach(x => x.removeAttribute("data-q")); q.tenues.set(cle(ev.k, ev.pos), { c, lot });
+      c.querySelectorAll(".lien,.gain,.destin,.atout,.flot").forEach(x => x.remove()); q.tenues.set(cle(ev.k, ev.pos), { c, lot });
     }
     if (k === 0) q.main = lots.filter(l => l.c.startsWith("main")).length;
     return P = q;
@@ -65,7 +65,7 @@ const Entrees = (() => {
 
   // Un objet qui part d'une unité et retombe sur une autre, avec sa traînée
   function lancer(arme, a, b, { duree = 420, tourne = 0, trainee = arme } = {}) {
-    const svg = document.createElementNS(NS, "svg"), haut = Math.max(50, Math.hypot(b.x - a.x, b.y - a.y) * (COURBE[arme] ?? .2)); svg.setAttribute("class", "entree"); svg.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS(NS, "svg"), haut = Math.min(170, Math.max(50, Math.hypot(b.x - a.x, b.y - a.y) * (COURBE[arme] ?? .2))); svg.setAttribute("class", "entree"); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = `<use href="#arme-${arme}" width="84" height="34" x="-42" y="-17"/>`; document.body.append(svg); const obj = svg.firstChild;
     return image(duree, k => {
       const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k - haut * 4 * k * (1 - k), dx = b.x - a.x, dy = b.y - a.y - haut * 4 * (1 - 2 * k), z = 1 + .5 * Math.sin(Math.PI * k);
@@ -91,8 +91,8 @@ const Entrees = (() => {
       await lancer("charge", centre(el), b, { duree: 480, tourne: 540, trainee: "obus" }); if (!q.vivant) return;
       Effets.impact(but, "pacte", "obus"); Effets.rune(but); Sons.jouer("choc.obus"); donner(q, lot); encaisser(caseDe(lot.c));
     },
-    async dragon(q, el) { // le souffle balaie tout le camp adverse, de gauche à droite
-      const lots = [...q.lots].sort((a, b) => centre(caseDe(a.c)).x - centre(caseDe(b.c)).x); await elan(el, centre(caseDe(lots[0].c))); if (!q.vivant) return;
+    async dragon(q, el) { // le souffle balaie tout le camp adverse, de gauche à droite, ou de haut en bas si les armées se font face côte à côte
+      const [c0, c1] = [0, 1].map(k => centre(document.getElementById("camp" + k))), axe = Math.abs(c0.x - c1.x) > Math.abs(c0.y - c1.y) ? "y" : "x", lots = [...q.lots].sort((a, b) => centre(caseDe(a.c))[axe] - centre(caseDe(b.c))[axe]); await elan(el, centre(caseDe(lots[0].c))); if (!q.vivant) return;
       Sons.jouer("tir.feu"); lots.forEach((l, i) => Effets.souffle(el, caseDe(l.c), i * .13)); await att(300);
       await Promise.all(lots.map(async (l, i) => { await att(i * 130); if (!q.vivant) return; const but = caseDe(l.c); Effets.impact(but, "clans", "feu"); if (i % 2 === 0) Sons.jouer("choc.feu"); donner(q, l); encaisser(caseDe(l.c)); }));
     },
@@ -126,7 +126,7 @@ const Entrees = (() => {
   // Copie volante d'une case, qui glisse d'un endroit à un autre
   function double(el, classe) {
     const d = el.cloneNode(true); for (const a of ["data-k", "data-pos", "data-uid", "aria-label"]) d.removeAttribute(a); d.className = `${el.className.replace(/\b(viser|poser|bouger|choisi|pret|atterri|chute|attend|utile|inerte|couloir)\b/g, "")} entree ${classe}`;
-    d.setAttribute("aria-hidden", "true"); d.tabIndex = -1; d.querySelectorAll(".lien,.gain,.destin,.atout,.flot").forEach(x => x.remove()); document.body.append(d); return d;
+    d.style.setProperty("--tete", getComputedStyle(el).getPropertyValue("--tete")); d.setAttribute("aria-hidden", "true"); d.tabIndex = -1; d.querySelectorAll(".lien,.gain,.destin,.atout,.flot").forEach(x => x.remove()); document.body.append(d); return d;
   }
   const glisser = (d, a, but, duree, suivi) => { const v = but.getBoundingClientRect(); Object.assign(d.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" }); return image(duree, k => { const q = k * k * (3 - 2 * k), s = Math.sin(Math.PI * k); d.style.transform = `translate(${(v.left - a.left) * q}px,${(v.top - a.top) * q - 34 * s}px) rotate(${Math.sin(k * 9) * 5 * (1 - k)}deg) scale(${1 + (v.width / a.width - 1) * q + .06 * s})`; suivi?.(); }).then(() => d.remove()); };
 
