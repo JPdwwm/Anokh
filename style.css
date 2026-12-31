@@ -444,3 +444,8 @@ aside{position:fixed;z-index:52;right:0;top:0;bottom:0;width:min(340px,80vw);dis
 .sortant{--w:min(100cqh,34cqw);display:block;left:0;top:-10px;bottom:0;width:var(--w);z-index:1;overflow:hidden;border-radius:0 0 0 7px;filter:drop-shadow(0 0 2px #000)}.sortant img{position:absolute;left:50%;top:0;width:auto;height:210cqh;max-width:none;translate:-50% 0}.u .art img{max-width:none}.loup{z-index:2}.chef>img{object-position:50% 0}
 @container (max-width:150px){.u{grid-template-columns:38px minmax(0,1fr)}.sortant{--w:38px}.u .nom{font-size:12.5px}.u .st{--i:clamp(18px,46cqh,24px)}.u .st .po{padding:0 2px}}
 @container (max-width:92px){.u{grid-template-columns:22px minmax(0,1fr)}.sortant{--w:22px}}}
+/* Effets d'arrivée (entrees.js) */
+.cases{position:relative}.case.attend{opacity:0;transition:none}.case.avant-effet{position:absolute;margin:0;pointer-events:none;transition:none;z-index:3}
+svg.entree{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;overflow:visible}svg.entree use{filter:drop-shadow(0 4px 4px #000b)}
+.fils path{fill:none;stroke:#ffd0e4;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 5px #ff3f97)}
+.reflet-vol{position:fixed!important;margin:0;z-index:45;pointer-events:none;transition:none;opacity:.88;filter:saturate(.7) brightness(1.15);box-shadow:0 0 0 3px #ff8fc2,0 0 30px 8px #ff3f97b3!important}

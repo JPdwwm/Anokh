@@ -119,6 +119,7 @@ const Effets = (() => {
   function demarrer() { if (actif || !P.length) return; document.body.append(toile); actif = true; avant = performance.now(); lent = .016; requestAnimationFrame(dessiner); }
   const nb = n => Math.max(1, Math.round(n * NIVEAU[Mouvement.leger ? 2 : q].n));
   const cadre = el => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, l: b.width, h: b.height, haut: b.top, bas: b.bottom, gauche: b.left }; };
+  const rond = (b, z) => { const r = Math.min(b.h, b.l * .72) * z; return [r, r]; }; // cercle à la taille d'une case, qu'elle soit large ou haute
   function secouer(force, dans = 0) { document.getElementById("table").animate([0, 7, -6, 4, -3, 1, 0].map((y, i) => ({ transform: `translate(${(i % 2 ? 3 : -3) * force}px,${y * force}px)` })), { duration: 260 + 120 * force, delay: dans * 1000 }); }
 
   // --- Briques ---
@@ -216,16 +217,31 @@ const Effets = (() => {
     if (["necromants", "sanstete", "vaisseau", "lanterne"].includes(id)) { voile(b, .5, .9); ajouter("rayon", { x: b.x, y: b.y - b.h * .3, r: [b.l * .4, b.h * 1.2], c: teinte(id === "lanterne" ? OR : SPECTRE, .6), vie: 1 }); }
     if (id === "vaisseau") { ajouter("ombre", { x: b.x, y: b.y, r: Math.max(innerWidth, innerHeight) * .8, c: [.02, .04, .06, .55], vie: 1.7 }); for (let i = 0; i < nb(40); i++) fumer(h(0, innerWidth), b.bas + h(-20, 30), 1, { c: S.fumee, r: 60, v: 60, g: -10, vie: 1.6, dans: h(0, .5) }); }
     if (["dragon", "braises", "wyvernes"].includes(id)) { const g = id === "dragon" ? 1.8 : 1; bruler(b.x, bas, 26 * g, { r: 26 * g, v: 40 * g, l: b.l * .46, etale: .45, monte: 70 * g }); flash(b.x, b.y, 200 * g, BRAISE, 1, .7); }
-    if (["canon", "sapeurs", "colosse", "bombarde"].includes(id)) { ajouter("rune", { x: b.x, y: b.y, r: [b.h * .9 * force, b.h * .9 * force], r2: 1.25, c: teinte(id === "colosse" ? OR : BLEU, 1), vie: 1.1 }); flash(b.x, b.y, 130 * force, id === "colosse" ? OR : BLEU, .7, .6); }
+    if (["canon", "sapeurs", "colosse", "bombarde"].includes(id)) { ajouter("rune", { x: b.x, y: b.y, r: rond(b, .9 * force), r2: 1.25, c: teinte(id === "colosse" ? OR : BLEU, 1), vie: 1.1 }); flash(b.x, b.y, 130 * force, id === "colosse" ? OR : BLEU, .7, .6); }
     if (["lanciers", "chariot", "marcheur", "colosse"].includes(id)) for (const s of [-1, 1]) for (let i = 0; i < nb(9); i++) ajouter("fumee", { x: b.x + s * b.l * .47, y: b.y, vx: s * h(160, 380), vy: h(-60, 10), g: -90, f: 2.4, r: h(10, 20), r2: 2.6, a: h(0, 6), c: [.92, .95, .98, h(.4, .8)], vie: h(.5, 1), dans: .15 + i * .035 });
     if (id === "dragon") { ajouter("ombre", { x: b.x, y: b.y, r: Math.max(innerWidth, innerHeight) * .8, c: [0, 0, 0, .55], vie: 1.5 }); etincelles(b.x, bas, 50, 700, [BRAISE, OR], { a: -Math.PI / 2, cone: 1.3, p: { g: 60, vie: 1.4 } }); }
     if (force > 1.3) { gravats(b.x, bas, 14 * force, 420, [[.22, .19, .16], [.38, .33, .28]], b.bas + 10); secouer(force * .75); }
   }
 
+  // --- Effets d'arrivée (entrees.js) ---
+  // Jet de flammes d'une unité à une autre
+  function souffle(elA, elB, dans = 0) {
+    const a = cadre(elA), b = cadre(elB), dx = b.x - a.x, dy = b.y - a.y, v = .34; flash(a.x, a.y, 190, BRAISE, .9, .5, dans);
+    for (let i = 0; i < nb(34); i++) { const d = dans + i / 34 * .3, e = h(-1, 1); ajouter("feu", { x: a.x + h(-10, 10), y: a.y + h(-10, 10), vx: (dx + e * b.l * .34) / v, vy: (dy + h(-.4, .4) * b.h) / v, r: h(14, 24), r2: 2.6, a: h(0, 6), va: h(-3, 3), c: teinte(OR, 1), vie: v * h(.95, 1.25), dans: d }); if (i % 2) ajouter("trait", { x: a.x, y: a.y, vx: (dx + e * b.l * .5) / v, vy: (dy + h(-.5, .5) * b.h) / v, r: [1, h(1.5, 3)], c: teinte(un([BRAISE, OR]), 1.3), vie: v, dans: d }); }
+  }
+  // Le corps se charge, puis la foudre frappe la cible
+  function decharge(elA, elB) {
+    const a = cadre(elA), b = cadre(elB); flash(a.x, a.y, 240, ELEC, 1.2, .35); for (let i = 0; i < 5; i++) zigzag(a.x, a.y, a.x + h(-.5, .5) * a.l, a.y + h(-.6, .6) * a.h, .6, i * .03, false);
+    zigzag(a.x, a.y, b.x, b.y, 1.5, .06); zigzag(a.x, a.y, b.x, b.y, .8, .1); voile(b, .6, .6, .06); flash(b.x, b.y, 190, ELEC, 1.5, .3, .1); etincelles(b.x, b.y, 30, 520, [ELEC, BLANC], { p: { dans: .1 } }); onde(b.x, b.y, b.l * .5, ELEC, 1, .45, .5, .1); secouer(1, .08);
+  }
+  function rune(el) { const b = cadre(el); ajouter("rune", { x: b.x, y: b.y, r: rond(b, .8), r2: 1.4, c: teinte(BLEU, 1.3), vie: .9 }); etincelles(b.x, b.y, 16, 460, [BLEU, BLANC]); }
+  function miroir(el) { const b = cadre(el); voile(b, .45, .6); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) ajouter("taille", { x: b.x + s * b.l * .28, y: b.y, r: [b.h * .7, b.h * .5], a: 1.57 + s * .16, c: [1, .85, .95, .7], vie: .4, dans: i * .06 }); etincelles(b.x, b.y, 22, 380, [[1, .9, .97], ROSE]); petales(b.x, b.y, 10, 200, { l: b.l * .3 }); }
+  function musique(el) { const b = cadre(el); for (let i = 0; i < 3; i++) onde(b.x, b.y, b.l * .55, un([ROSE, OR]), .9, .7, .6, i * .13); petales(b.x, b.y, 16, 300, { l: b.l * .3 }); }
+
   // --- Ordres, magie, logistique, pouvoirs. Rend le délai (s) avant d'afficher les dégâts ---
   function sort(id, { cibles, cible, allies, chef, chefEnnemi, camp }) {
     const C = cible && cadre(cible), chefB = cadre(chef);
-    const aura = (el, c, runes) => { const b = cadre(el); voile(b, .6, 1); ajouter("rayon", { x: b.x, y: b.y - b.h * .3, r: [b.l * .38, b.h * 1.15], c: teinte(c, .75), vie: .95 }); if (runes) ajouter("rune", { x: b.x, y: b.y, r: [b.h * .85, b.h * .85], r2: 1.2, c: teinte(c, 1), vie: 1 }); monter(b, 18, [c, BLANC]); flash(b.x, b.y, b.l * .5, c, .6, .5); };
+    const aura = (el, c, runes) => { const b = cadre(el); voile(b, .6, 1); ajouter("rayon", { x: b.x, y: b.y - b.h * .3, r: [b.l * .38, b.h * 1.15], c: teinte(c, .75), vie: .95 }); if (runes) ajouter("rune", { x: b.x, y: b.y, r: rond(b, .85), r2: 1.2, c: teinte(c, 1), vie: 1 }); monter(b, 18, [c, BLANC]); flash(b.x, b.y, b.l * .5, c, .6, .5); };
     if (id === "barrage") { ajouter("ombre", { x: innerWidth / 2, y: cadre(camp).y, r: innerWidth, c: [0, 0, 0, .35], vie: 1 });
       cibles.forEach((el, i) => { const b = cadre(el), d = .16 + i * .07; ajouter("trait", { x: b.x - 60 * (d / .16), y: b.y - 700, vx: 60 / .16, vy: 700 / .16, r: [1, 5], traine: .03, c: teinte(OR, 1.6), vie: .16, dans: d - .16 }); voile(b, .6, .6, d); explosion(b.x, b.y, .85, b.bas + 6, d); }); secouer(1.2, .16); return .2; }
     if (id === "pluie") { const b = cadre(camp); ajouter("ombre", { x: b.x, y: b.y, r: [b.l * .75, b.h * 1.1], c: [.05, .02, .02, .6], vie: 1.9 });
@@ -244,7 +260,7 @@ const Effets = (() => {
     if (id === "bal") { const b = cadre(camp); petales(b.x, b.haut + 20, 70, 260, { l: b.l * .48, ht: 20, etale: .6 }); flash(b.x, b.y, b.l * .5, ROSE, .5, .7); return .12; }
     if (id === "fauxordres") { voile(C, .5, .7); fumer(C.x, C.y, 14, { c: ARMEE.masques.fumee, r: 34, v: 190, l: C.l * .4 }); petales(C.x, C.y, 12, 260); return .1; }
     if (id === "larcin" || id === "loge") { flash(chefB.x, chefB.y, 200, ROSE, .7, .5); fumer(chefB.x, chefB.y, 10, { c: ARMEE.masques.fumee, r: 30, l: chefB.l * .4 }); petales(chefB.x, chefB.y, 20, 260, { l: chefB.l * .3 }); return .1; }
-    if (id === "malediction") { voile(C, .75, 1.2); ajouter("rune", { x: C.x, y: C.y, r: [C.h * .9, C.h * .9], r2: .8, c: teinte(VIOLET, 1.3), vie: 1.2 }); fumer(C.x, C.y, 14, { c: [[.3, .2, .45], [.18, .12, .28]], r: 36, l: C.l * .4 }); monter(C, 18, [VIOLET, SPECTRE]); return .1; }
+    if (id === "malediction") { voile(C, .75, 1.2); ajouter("rune", { x: C.x, y: C.y, r: rond(C, .9), r2: .8, c: teinte(VIOLET, 1.3), vie: 1.2 }); fumer(C.x, C.y, 14, { c: [[.3, .2, .45], [.18, .12, .28]], r: 36, l: C.l * .4 }); monter(C, 18, [VIOLET, SPECTRE]); return .1; }
     if (id === "serment") { aura(cible, SPECTRE, true); brume(C, 8); return 0; }
     if (id === "embuscade") { voile(C, .7, .5); taillade(C.x - 12, C.y, 96, .7, [1, .5, .2], 1.4); taillade(C.x + 12, C.y, 96, -.8, [1, .8, .5], 1.4, .09); fumer(C.x, C.y, 12, { c: ARMEE.clans.fumee, r: 34, l: C.l * .4 }); etincelles(C.x, C.y, 26, 480, ARMEE.clans.vif); secouer(.7); return 0; }
     if (id === "offrande") { flash(chefB.x, chefB.y, 260, ROUGE, 1.1, .6); fumer(chefB.x, chefB.y, 12, { c: [[.5, .04, .04], [.3, .02, .03]], r: 32, l: chefB.l * .4 }); monter(chefB, 34, [ROUGE, [1, .3, .2]]); return 0; }
@@ -300,5 +316,5 @@ const Effets = (() => {
   for (const e of ["load", "mouvement"]) addEventListener(e, () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
   const sur = (f, f2) => (...a) => { if (calme.matches || !a[0] || document.hidden) return 0; if (!ouvrir()) return f2?.(...a) || 0; try { const r = f(...a); demarrer(); return r || 0; } catch (e) { console.warn("Effets :", e.message); return 0; } };
   const fin = sur((_, g) => finale(g));
-  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), releve: sur(releve), masque: sur(masque), visage: sur(visage), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
+  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), souffle: sur(souffle), decharge: sur(decharge), rune: sur(rune), miroir: sur(miroir), onde: sur(musique), ames: sur((a, b) => { a = cadre(a); b = cadre(b); flash(a.x, a.y, 160, SPECTRE, .7, .5); ames(a, b, 40); }), releve: sur(releve), masque: sur(masque), visage: sur(visage), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
 })();
