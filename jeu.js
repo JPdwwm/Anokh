@@ -692,5 +692,5 @@ window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }
 // Adresse terminée par #legendes : montre les entrées de légende l'une après l'autre, pour les voir sans attendre le tour 8
 if (location.hash === "#legendes") addEventListener("load", async () => {
-  let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await attendre(500); }
+  let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await new Promise(r => setTimeout(r, 500)); }
 });
