@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4b27fac5">
+<link rel="stylesheet" href="style.css?v=05e73a04">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -36,6 +36,7 @@
   <symbol id="arme-hache" viewBox="0 0 84 34"><path d="M1 15h66v4H1z" fill="#6b4526" stroke="#20120a"/><path d="M52 15Q50 4 43 1q22-3 38 16-16 19-38 16 7-3 9-14z" fill="#cfd6d6" stroke="#1a2228" stroke-width="1.5"/><path d="M66 5q8 4 13 12-5 8-13 12 6-12 0-24z" fill="#ff7a2a"/></symbol>
   <symbol id="arme-feu" viewBox="0 0 84 34"><path d="M1 13q18 3 30-6-6 8 2 8-14 4-24 11 14-3 26 3 18 7 34 1 14-5 14-13T69 4Q53-2 36 5 20 11 1 13z" fill="#ff7a1f" stroke="#7a1c06"/><path d="M28 16q14-2 24-8 24-1 24 9T54 27q-12-1-19-6 6-1 8-3-8 1-15-2z" fill="#ffd25a"/><circle cx="62" cy="17" r="6.5" fill="#fffbe0"/></symbol>
   <symbol id="arme-griffe" viewBox="0 0 84 34"><g fill="url(#os)" stroke="#2c2012" stroke-width="1.3"><path d="M14 2q42-4 66 9Q50 9 16 11z"/><path d="M8 13q46-3 75 5-34 1-74 4z"/><path d="M14 24q38 0 64-1-26 11-62 10z"/></g></symbol>
+  <symbol id="crane" viewBox="0 0 40 40"><path fill="#f7f3e6" stroke="#14080a" stroke-width="2" stroke-linejoin="round" d="M20 2C10 2 4 9 4 18c0 5 2 8 5 10v4q0 2 2 2h1v3q0 1 1 1h14q1 0 1-1v-3h1q2 0 2-2v-4c3-2 5-5 5-10C36 9 30 2 20 2z"/><path fill="#14080a" d="M13 15c3 0 5 2 5 5s-2 4-5 4-5-1-5-4 2-5 5-5zM27 15c3 0 5 2 5 5s-2 4-5 4-5-1-5-4 2-5 5-5zM20 23l3 5h-6zM15 31h1.500v6H15zM19.200 31h1.600v6h-1.600zM23.500 31H25v6h-1.500z"/></symbol>
   <symbol id="po-1" viewBox="0 0 24 24"><path d="M21 2l-1 5L10 17l-3-3L17 4zM5 13l6 6-2 1-2-2-3 4-2-2 4-3-2-2z"/></symbol>
   <symbol id="po-2" viewBox="0 0 24 24"><path d="M23 1l-2 8-3-1L4 23l-3-3L16 6l-1-3zM11 8l5 5-2 1-4-4z"/></symbol>
   <symbol id="po-3" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 0h2v4.100A8 8 0 0 1 19.9 11H24v2h-4.100A8 8 0 0 1 13 19.900V24h-2v-4.100A8 8 0 0 1 4.1 13H0v-2h4.100A8 8 0 0 1 11 4.100zM12 6.200a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.600z"/><circle cx="12" cy="12" r="2.6"/></symbol>
@@ -97,6 +98,7 @@
       <li>Chaque unité fait une seule chose par tour : arriver, attaquer ou se déplacer d'une case, dans toutes les directions, diagonale comprise.</li>
       <li>Deux unités voisines peuvent échanger leur place, si aucune n'a encore agi.</li>
       <li>Pour attaquer, choisissez une unité : son arme apparaît. Dirigez-la vers une cible en rouge, puis cliquez, ou glissez directement de l'unité à la cible. Au doigt, touchez la cible.</li>
+      <li>Avant de valider, une <b>tête de mort</b> marque chaque unité que l'attaque détruirait, la vôtre comprise. « Se relève » marque une unité qui reviendrait avec 1 PV grâce à la Relève. « Riposte mortelle » marque une cible dont la riposte détruirait votre unité.</li>
       <li>Cartes, attaques et déplacements se font dans l'ordre que vous voulez, tant qu'il vous reste du ravitaillement ou des unités prêtes. Le tour s'arrête quand vous cliquez sur Fin du tour.</li>
       <li>Au début du tour, touchez votre deck pour piocher. Au clavier, Espace pioche, puis finit le tour.</li>
       <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main.</li>
@@ -163,7 +165,7 @@
 
 <script src="mouvement.js?v=63417bba"></script>
 <script src="cartes.js?v=83d61617"></script>
-<script src="moteur.js?v=e72625ca"></script>
+<script src="moteur.js?v=e28a456f"></script>
 <script src="bulles.js?v=2c946e64"></script>
 <script src="effets2d.js?v=41a5a6ec"></script>
 <script src="effets.js?v=9326059b"></script>
@@ -173,6 +175,6 @@
 <script src="scene.js?v=e4f02588"></script>
 <script src="largage.js?v=790674b5"></script>
 <script src="pioche.js?v=327ea99a"></script>
-<script src="jeu.js?v=606aec5b"></script>
+<script src="jeu.js?v=d5e0d607"></script>
 </body>
 </html>

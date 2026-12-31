@@ -136,7 +136,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  viser(); eclairer(); Bulle.cacher();
+  Destin.oublier(); viser(); eclairer(); Bulle.cacher();
   ecrireJournal();
 }
 // Pourquoi le pouvoir du chef n'est pas utilisable ; vide s'il l'est
@@ -318,7 +318,9 @@ async function tourAdverse() {
   const moi = ++jeton; occupe = true; dessiner();
   while (s.cur === LUI && s.gagnant === null) {
     await attendre(s.ev.some(ev => ev.releve || ev.inv) ? 1500 : 850); if (moi !== jeton) return;
-    const x = choisirAction(s), vol = lancerArme(x) || presenter(x);
+    const x = choisirAction(s);
+    if (x.t === "att" && Destin.attaque(x)) { await attendre(650); if (moi !== jeton) return; } // le temps de voir qui va tomber
+    const vol = lancerArme(x) || presenter(x);
     if (vol) { await vol; if (moi !== jeton) return; }
     faire(x);
   }
@@ -329,6 +331,7 @@ function lancerArme(x) {
   if (x.t !== "att") return null;
   const k = s.cur, q = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`), c = CARTES[s.j[k].plateau[x.pos].id], b = q(1 - k, x.cible);
   const a = q(k, x.pos), vol = Visee.tirer(a, b, c.arme, (p, d) => Effets.trainee(c.arme, p, d)), choc = () => Sons.jouer("choc." + c.arme);
+  Destin.attaque(x);
   if (a && b) Effets.depart(a, c.arme, Visee.centre(b)[1]);
   Sons.jouer("tir." + c.arme); if (!vol) choc();
   return vol && vol.then(() => { if (b.isConnected) Effets.impact(b, c.f, c.arme); choc(); });
@@ -408,15 +411,41 @@ function toucher(el) {
 // L'arme de l'unité choisie suit le pointeur. Au doigt, ou hors du terrain ennemi, elle montre la première cible.
 const pointeur = { x: 0, y: 0, type: "mouse", tenu: false };
 function viser() {
+  const cible = viserArme(); if (!occupe) Destin.montrer(cible);
+}
+// Rend la cible visée : une position, "chef", null si aucune n'est encore précise, ou undefined si rien n'est visé
+function viserArme() {
   const u = sel?.t === "unite" && !occupe && s.cur === MOI && s.gagnant === null && s.j[MOI].plateau[sel.pos];
-  if (!u || !peutAttaquer(s, sel.pos)) return Visee.cacher();
+  if (!u || !peutAttaquer(s, sel.pos)) return void Visee.cacher();
   const de = document.querySelector(`.case[data-k="0"][data-pos="${sel.pos}"]`), sous = document.elementFromPoint(pointeur.x, pointeur.y), suivi = pointeur.type !== "touch" || pointeur.tenu;
   const camp = sous?.closest("#camp0"), survole = sous?.closest("[data-pos]"), arme = CARTES[u.id].arme, a = Visee.centre(de);
-  if (suivi && camp && (pointeur.tenu || survole?.classList.contains("bouger"))) return Visee.cacher();
-  if (suivi && survole?.classList.contains("viser")) return Visee.montrer(a, Visee.centre(survole), arme, "cible");
-  if (suivi && !camp && sous?.closest("#table") && !sous.closest("#chef0")) return Visee.montrer(a, [pointeur.x, pointeur.y], arme, "libre");
+  if (suivi && camp && (pointeur.tenu || survole?.classList.contains("bouger"))) return void Visee.cacher();
+  if (suivi && survole?.classList.contains("viser")) { Visee.montrer(a, Visee.centre(survole), arme, "cible"); return survole.dataset.pos === "chef" ? "chef" : +survole.dataset.pos; }
+  if (suivi && !camp && sous?.closest("#table") && !sous.closest("#chef0")) { Visee.montrer(a, [pointeur.x, pointeur.y], arme, "libre"); return null; }
   const c = document.querySelector("#table .viser"); if (c) Visee.montrer(a, Visee.centre(c), arme, "attente"); else Visee.cacher();
+  return null;
 }
+// Tête de mort sur ce que l'attaque détruirait. Cible précise : le résultat complet. Sinon : le sort de chaque cible possible,
+// et celui de l'attaquant s'il est le même partout ; quand il varie, les cibles dangereuses portent « Riposte mortelle ».
+const Destin = (() => {
+  let cle = null;
+  const poser = (k, pos, genre) => {
+    const el = document.querySelector(`#table [data-k="${k}"][data-pos="${pos}"]`); if (!el || el.querySelector(".destin." + genre)) return;
+    el.insertAdjacentHTML("beforeend", genre === "mort" ? '<span class="destin mort"><svg aria-hidden="true"><use href="#crane"/></svg></span>' : `<span class="destin ${genre}">${genre === "releve" ? "Se relève" : "Riposte mortelle"}</span>`);
+  };
+  const effacer = () => { document.querySelectorAll("#table .destin").forEach(e => e.remove()); };
+  const tout = l => l.forEach(d => poser(d.k, d.pos, d.genre));
+  function montrer(cible) {
+    const c = cible === undefined ? "" : [sel.pos, cible].join(); if (c === cle) return; cle = c; effacer(); if (!c) return;
+    const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi), de = x => prevoir(s, { t: "att", pos: moi, cible: x });
+    if (cible !== null || l.length === 1) return tout(de(cible ?? l[0]));
+    const sorts = l.map(x => ({ x, d: de(x) })), mien = d => d.find(e => e.k === k && e.pos === moi)?.genre;
+    for (const { x, d } of sorts) tout(d.filter(e => e.k !== k && e.pos === x));
+    if (sorts.every(o => mien(o.d) === mien(sorts[0].d))) { if (mien(sorts[0].d)) poser(k, moi, mien(sorts[0].d)); }
+    else for (const { x, d } of sorts) if (mien(d) === "mort") poser(1 - k, x, "riposte");
+  }
+  return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = prevoir(s, x); tout(l); return l.length > 0; }, oublier: () => { cle = null; } };
+})();
 for (const t of ["pointermove", "pointerdown"]) addEventListener(t, ev => { pointeur.x = ev.clientX; pointeur.y = ev.clientY; pointeur.type = ev.pointerType; if (sel?.t === "unite" && !pointeur.tenu) viser(); }, true);
 for (const t of ["scroll", "resize"]) addEventListener(t, () => { if (sel?.t === "unite") viser(); }, { passive: true });
 
@@ -475,7 +504,7 @@ const glisse = (() => {
       const avant = sel; sel = d.choix;
       if (!options().length) { sel = avant; d = null; return; }
       const r = d.el.getBoundingClientRect(); d.dx = d.x - r.left; d.dy = d.y - r.top;
-      d.fantome = d.el.cloneNode(true); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width + "px"; d.fantome.style.height = r.height + "px";
+      d.fantome = d.el.cloneNode(true); d.fantome.querySelectorAll(".destin").forEach(e => e.remove()); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width + "px"; d.fantome.style.height = r.height + "px";
       Sons.jouer("divers.prise"); d.el.classList.add("tenue"); document.body.append(d.fantome); document.body.classList.add("glisse"); pointeur.tenu = true; marquer();
     }
     d.tx = ev.clientX - d.dx; d.ty = ev.clientY - d.dy - (d.tactile ? 40 : 0);
@@ -557,7 +586,7 @@ $("b-fin").addEventListener("click", finirTour);
 let parTab = false;
 addEventListener("keydown", ev => { if (ev.key === "Tab") parTab = true; }, true);
 addEventListener("pointerdown", () => { parTab = false; }, true);
-document.addEventListener("close", ev => { if (ev.target.matches?.("dialog")) { parTab = false; document.activeElement?.blur(); } }, true);
+document.addEventListener("close", ev => { if (ev.target.matches?.("dialog")) { parTab = false; if (!document.querySelector("dialog[open]")) document.activeElement?.blur(); } }, true);
 for (const t of ["keydown", "keyup"]) addEventListener(t, ev => {
   if (ev.key !== " " || document.querySelector("dialog[open]") || ev.target.matches?.("input") || (parTab && ev.target.matches?.("button:not(#b-fin,#deck)"))) return;
   ev.preventDefault(); if (t === "keyup" || ev.repeat || occupe || s.cur !== MOI) return;

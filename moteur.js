@@ -268,4 +268,11 @@ function choisirAction(s) {
   }
   return m || meilleureAttaque(s) || { t: "fin" };
 }
-if (typeof module !== "undefined") module.exports = { nouvellePartie, jouer, actions, choisirAction, CARTES, attaque, reduction };
+// Ce qu'une attaque détruirait, sans la jouer : le vrai moteur sur une copie. genre : mort, ou releve si l'unité revient aussitôt
+function prevoir(s, x) {
+  const c = JSON.parse(JSON.stringify(s)); jouer(c, x);
+  const r = c.ev.filter(e => e.mort || e.releve).map(e => ({ k: e.k, pos: e.pos, genre: e.mort ? "mort" : "releve" }));
+  for (const k of [0, 1]) if (c.j[k].pv <= 0) r.push({ k, pos: "chef", genre: "mort" });
+  return r.filter(e => e.genre === "mort" || !r.some(f => f.genre === "mort" && f.k === e.k && f.pos === e.pos));
+}
+if (typeof module !== "undefined") module.exports = { prevoir, nouvellePartie, jouer, actions, choisirAction, CARTES, attaque, reduction };
