@@ -222,6 +222,21 @@ const Effets = (() => {
     if (force > 1.3) { gravats(b.x, bas, 14 * force, 420, [[.22, .19, .16], [.38, .33, .28]], b.bas + 10); secouer(force * .75); }
   }
 
+  // --- Effets d'arrivée (entrees.js) ---
+  // Jet de flammes d'une unité à une autre
+  function souffle(elA, elB, dans = 0) {
+    const a = cadre(elA), b = cadre(elB), dx = b.x - a.x, dy = b.y - a.y, v = .34; flash(a.x, a.y, 190, BRAISE, .9, .5, dans);
+    for (let i = 0; i < nb(34); i++) { const d = dans + i / 34 * .3, e = h(-1, 1); ajouter("feu", { x: a.x + h(-10, 10), y: a.y + h(-10, 10), vx: (dx + e * b.l * .34) / v, vy: (dy + h(-.4, .4) * b.h) / v, r: h(14, 24), r2: 2.6, a: h(0, 6), va: h(-3, 3), c: teinte(OR, 1), vie: v * h(.95, 1.25), dans: d }); if (i % 2) ajouter("trait", { x: a.x, y: a.y, vx: (dx + e * b.l * .5) / v, vy: (dy + h(-.5, .5) * b.h) / v, r: [1, h(1.5, 3)], c: teinte(un([BRAISE, OR]), 1.3), vie: v, dans: d }); }
+  }
+  // Le corps se charge, puis la foudre frappe la cible
+  function decharge(elA, elB) {
+    const a = cadre(elA), b = cadre(elB); flash(a.x, a.y, 240, ELEC, 1.2, .35); for (let i = 0; i < 5; i++) zigzag(a.x, a.y, a.x + h(-.5, .5) * a.l, a.y + h(-.6, .6) * a.h, .6, i * .03, false);
+    zigzag(a.x, a.y, b.x, b.y, 1.5, .06); zigzag(a.x, a.y, b.x, b.y, .8, .1); voile(b, .6, .6, .06); flash(b.x, b.y, 190, ELEC, 1.5, .3, .1); etincelles(b.x, b.y, 30, 520, [ELEC, BLANC], { p: { dans: .1 } }); onde(b.x, b.y, b.l * .5, ELEC, 1, .45, .5, .1); secouer(1, .08);
+  }
+  function rune(el) { const b = cadre(el); ajouter("rune", { x: b.x, y: b.y, r: [b.h * .8, b.h * .8], r2: 1.4, c: teinte(BLEU, 1.3), vie: .9 }); etincelles(b.x, b.y, 16, 460, [BLEU, BLANC]); }
+  function miroir(el) { const b = cadre(el); voile(b, .45, .6); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) ajouter("taille", { x: b.x + s * b.l * .28, y: b.y, r: [b.h * .7, b.h * .5], a: 1.57 + s * .16, c: [1, .85, .95, .7], vie: .4, dans: i * .06 }); etincelles(b.x, b.y, 22, 380, [[1, .9, .97], ROSE]); petales(b.x, b.y, 10, 200, { l: b.l * .3 }); }
+  function musique(el) { const b = cadre(el); for (let i = 0; i < 3; i++) onde(b.x, b.y, b.l * .55, un([ROSE, OR]), .9, .7, .6, i * .13); petales(b.x, b.y, 16, 300, { l: b.l * .3 }); }
+
   // --- Ordres, magie, logistique, pouvoirs. Rend le délai (s) avant d'afficher les dégâts ---
   function sort(id, { cibles, cible, allies, chef, chefEnnemi, camp }) {
     const C = cible && cadre(cible), chefB = cadre(chef);
@@ -300,5 +315,5 @@ const Effets = (() => {
   for (const e of ["load", "mouvement"]) addEventListener(e, () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
   const sur = (f, f2) => (...a) => { if (calme.matches || !a[0] || document.hidden) return 0; if (!ouvrir()) return f2?.(...a) || 0; try { const r = f(...a); demarrer(); return r || 0; } catch (e) { console.warn("Effets :", e.message); return 0; } };
   const fin = sur((_, g) => finale(g));
-  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), releve: sur(releve), masque: sur(masque), visage: sur(visage), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
+  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), souffle: sur(souffle), decharge: sur(decharge), rune: sur(rune), miroir: sur(miroir), onde: sur(musique), ames: sur((a, b) => { a = cadre(a); b = cadre(b); flash(a.x, a.y, 160, SPECTRE, .7, .5); ames(a, b, 40); }), releve: sur(releve), masque: sur(masque), visage: sur(visage), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
 })();

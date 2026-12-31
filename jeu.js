@@ -177,8 +177,9 @@ function dessiner() {
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
   Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && CARTES[id].img && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher(); Guide.suivre({ s, sel, occupe, aPiocher });
-  ecrireJournal();
+  ecrireJournal(); Entrees.suivre();
 }
+Entrees.brancher({ consequences, annoncer });
 // Pourquoi le pouvoir du chef n'est pas utilisable ; vide s'il l'est
 function empechementPouvoir() {
   const p = s.j[MOI];
@@ -274,6 +275,7 @@ function raconter(x) {
   if (x.t === "att") return `${majuscule(nomU(k, x.pos))} ${k === MOI ? "(vous) attaque" : "(ennemi) attaque"} ${nomU(e, x.cible)}`;
 }
 function faire(x) {
+  Entrees.finir();
   const k = s.cur, fin = x.t === "fin", pose = x.t === "carte" ? x.pos : undefined;
   if (!fin) noter(raconter(x), 0, k);
   const secret = k === LUI && (pose !== undefined ? !!CARTES[s.j[k].main[x.i]].masque : x.t === "man" && [x.a, x.b].every(i => !s.j[k].plateau[i] || cache(k, i)));
@@ -295,6 +297,7 @@ function faire(x) {
   if (fin && s.ev.length && s.gagnant !== null) noter("Fin du tour", 0, k);
   for (const c in bilan) { const { d, mort, releve, plus, ricochet } = bilan[c]; if (!d && !plus && !mort && !releve) continue; const nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${majuscule(nom)} : ${[d - (plus || 0) ? `−${(plus || 0) - d} PV` : "", plus ? `+${plus} PV` : "", ricochet ? "dégâts en trop par Ricochet" : mort ? "unité détruite" : releve ? "se relève avec 1 PV" : ""].filter(Boolean).join(", ")}`, 2); }
   if (s.gagnant !== null) noter(s.gagnant === MOI ? "Victoire !" : "Défaite", 1);
+  const entree = pose !== undefined && Largage.actif() ? Entrees.preparer(idJoue, s.ev, { k, pose, cible: x.cible }) : null; // l'effet d'arrivée se joue après la chute
   sel = null; sauver(); dessiner();
   if (fin && s.cur === LUI && s.gagnant === null && s.j[LUI].main.length > mainAvant) Pioche.voler({ de: $("chef1").querySelector(".pv").getBoundingClientRect(), vers: $("chef1").querySelector("img,svg").getBoundingClientRect(), armee: s.j[LUI].f, petit: true });
   if (ancienne && s.ev.some(ev => ev.retour)) { // l'unité remplacée glisse vers la main
@@ -306,7 +309,7 @@ function faire(x) {
   if (place && Largage.actif()) {
     const q = jeton, id = secret ? "masque" : idJoue, poids = secret ? 1 : joue.c >= 8 ? 2 : joue.c >= 5 ? 1.5 : 1;
     Sons.jouer("divers.chute");
-    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); if (!Legende.dejaCriee(id)) Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); consequences(evs); });
+    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); if (!Legende.dejaCriee(id)) Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); if (entree) Entrees.jouer(entree, el); else consequences(evs); });
     return;
   }
   if (d0?.carte) partir(d0.carte);
@@ -381,6 +384,7 @@ function lever(el, ev) {
 async function tourAdverse() {
   const moi = ++jeton; occupe = true; dessiner();
   while (s.cur === LUI && s.gagnant === null) {
+    await Entrees.fini(); if (moi !== jeton) return; // il laisse l'effet d'arrivée se terminer
     await attendre(s.ev.some(ev => ev.releve || ev.inv) ? 1500 : 850); if (moi !== jeton) return;
     const x = Guide.adversaire(s) || choisirAction(s);
     if (x.t === "att" && Destin.attaque(x)) { await attendre(650); if (moi !== jeton) return; } // le temps de voir qui va tomber
@@ -421,6 +425,7 @@ function presenter(x) {
   return Scene.montrer({ armee: c.f, nom: c.nom, type: NOMS[c.type], cout: c.c, txt: c.txt, src: c.img ? `images/carte/${id}.jpg` : silhouette(EFFETS[c.type]), dessin: !c.img, de, pause: k === MOI ? 600 : 1300, legende: `${k === MOI ? "Vous jouez" : "L'adversaire joue"} ${c.nom}` + (sur ? " sur " + (cache(...sur) ? "une unité masquée" : CARTES[s.j[sur[0]].plateau[sur[1]].id].nom) : "") });
 }
 function agir(x) {
+  Entrees.finir();
   if (aPiocher) piocherCarte();
   const vol = lancerArme(x) || presenter(x), q = jeton; if (!vol) return conclure(x);
   occupe = true; $("b-fin").disabled = true;
@@ -740,7 +745,7 @@ function lancer(f, n, contre = "hasard") { // au hasard : une des autres armées
   noter(s.cur === MOI ? `Vous commencez contre ${CHEFS[adv].nom}` : `${CHEFS[adv].nom} commence`, 1);
   aPiocher = s.cur === MOI ? 1 : 0; sauver(); ouvrir();
 }
-function vider() { jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); Chefs.vider(); $("fin-partie").hidden = true; journal = []; }
+function vider() { jeton++; Entrees.vider(); occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); Chefs.vider(); $("fin-partie").hidden = true; journal = []; }
 // La partie guidée ne s'enregistre pas : une vraie partie en cours attend intacte, et on la retrouve en sortant
 function lancerGuide() {
   vider(); s = Guide.preparer(); aPiocher = 1; noter(`Partie guidée contre ${CHEFS.clans.nom}`, 1); dessiner();
