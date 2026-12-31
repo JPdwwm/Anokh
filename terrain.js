@@ -3,7 +3,7 @@
 // « devant » passe très légèrement par-dessus. Le camp d'un chef presque mort s'assombrit et sa météo s'emballe.
 const Terrain = (() => {
   const h = (a, b) => a + Math.random() * (b - a), un = l => l[Math.random() * l.length | 0], TAU = Math.PI * 2;
-  const table = document.getElementById("table"), camps = [0, 1].map(k => document.getElementById("camp" + k));
+  const accueil = document.getElementById("d-nouvelle"), table = document.getElementById("table"), camps = [0, 1].map(k => document.getElementById("camp" + k));
   const toiles = ["fond", "devant"].map(n => { const c = document.createElement("canvas"); c.className = "terrain " + n; c.setAttribute("aria-hidden", "true"); return c; });
   const [F, D] = toiles.map(c => c.getContext("2d"));
   const cotes = [0, 1].map(() => ({ f: null, x: 0, y: 0, l: 0, h: 0, peril: 0, but: 0, P: [], T: 0, eclair: null, dans: h(2, 5) }));
@@ -132,7 +132,7 @@ const Terrain = (() => {
   function semer(c) { c.P = []; c.eclair = null; if (c.f && c.l > 0 && c.h > 0) METEO[c.f].semer(c, niveau().n); c.seme = true; }
   function image(t) {
     if (!actif) return;
-    requestAnimationFrame(image);
+    requestAnimationFrame(image); if (accueil.open) { avant = t; return; } // rien à voir sous l'accueil
     const brut = (t - avant) / 1000, N = niveau(); if (brut < 1 / N.ips - .004) return; avant = t;
     // Trop lent pendant plusieurs secondes : moins de particules, sans toucher au réglage du joueur
     if (brut < .4 && !Mouvement.leger && !baisse) { lent = lent * .985 + brut * .015; if (lent > (N.ips === 30 ? .055 : .034)) { baisse = 1; mesurer(); cotes.forEach(c => c.seme = false); return; } }
