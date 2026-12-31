@@ -307,3 +307,15 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 .camp::after{content:"";position:absolute;inset:0;z-index:1;border-radius:8px;pointer-events:none;opacity:var(--peril,0);background:radial-gradient(ellipse,#08040666,#080406bf);box-shadow:inset 0 0 50px #7a120c;transition:opacity 1.5s}
 .calme .camp::after{transition:none}
 .case:not(.plein):not(.poser,.bouger,.couloir,.survol){background:#0a0d0b2e}
+
+/* Cartes en relief */
+.relief{--px:0;--py:0}
+#main .carte.relief{transform:perspective(620px) rotateX(calc(var(--py)*-13deg)) rotateY(calc(var(--px)*16deg)) scale(1.03);z-index:2}
+.decor,.sujet,.reflet{position:absolute;inset:0;pointer-events:none}.decor,.sujet{background:center/cover;animation:relief .18s both}@keyframes relief{from{opacity:0}}
+.decor{transform:translate(calc(var(--px)*-7px),calc(var(--py)*-6px)) scale(1.13)}
+.sujet{transform-origin:50% 100%;transform:translate(calc(var(--px)*6px),calc(var(--py)*4px + 2px)) scale(1.07);mask:center/cover;mask-mode:luminance;filter:drop-shadow(0 0 5px #000a)}
+.carte.relief>:is(.cout,.t,.st,.depuis){transform:translate(calc(var(--px)*3px),calc(var(--py)*2px))}
+.reflet{border-radius:inherit;mix-blend-mode:screen;background:radial-gradient(circle at calc(50% + var(--px)*50%) calc(50% + var(--py)*50%),#ffffff47,#fff0 55%),linear-gradient(115deg,#fff0 calc(34% + var(--px)*42%),#ffe9b038 calc(45% + var(--px)*42%),#bfe6ff40 calc(52% + var(--px)*42%),#fff0 calc(63% + var(--px)*42%))}
+#grande{perspective:1100px}.tableau{position:relative;overflow:hidden;width:min(100%,87dvh);aspect-ratio:3/2;margin:auto;border-radius:7px;touch-action:pan-y}#grande .tableau img{height:100%;max-height:none;object-fit:cover}
+.tableau.relief{transform:rotateX(calc(var(--py)*-5deg)) rotateY(calc(var(--px)*7deg))}
+.tableau .decor{transform:translate(calc(var(--px)*-1.6%),calc(var(--py)*-1.4%)) scale(1.07)}.tableau .sujet{transform:translate(calc(var(--px)*1.5%),calc(var(--py)*.8% + .5%)) scale(1.045)}
