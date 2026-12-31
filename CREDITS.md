@@ -11,6 +11,7 @@ La musique de combat et les bruitages des deux paquets ci-dessous sont sous lice
 - **Fichiers fournis par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : cri de guerre `universfield-epic-war-combat-scream-352707`, barrissement `dragon-studio-elephant-trumpeting-494313`. Source : Pixabay, confirmée le 2026-12-30. Licence de contenu Pixabay (https://pixabay.com/service/license-summary/) : usage gratuit sans crédit obligatoire, mais les fichiers ne doivent pas être redistribués seuls.
 - **Fichiers fournis par l'auteur du jeu le 2026-12-31** (dossier `jp/`), pour la Légion des Brumes : cloche `universfield-single-church-bell-2-352062`, murmure `dragon-studio-creepy-whisper-472369`, os `dragon-studio-bones-cracking-482875`, bois `freesound_community-creaking-wood-46095`, zombie `dragon-studio-zombie-sfx-450450`. Noms de fichiers de Pixabay. Même licence de contenu Pixabay.
 - **Fichiers fournis par l'auteur du jeu le 2026-12-31** (dossier `jp/`), pour les Hérauts de l'Orage : aigle `iedurodrigues-eagle-scream-112940`, grognement `dragon-studio-deep-sea-growl-401721`, coup de tonnerre `u_q2hb2391vb-thunder-clap-521194`. Noms de fichiers de Pixabay. Même licence de contenu Pixabay.
+- **Fichier fourni par l'auteur du jeu le 2026-12-31** (dossier `jp/`), pour la Cour des Masques : rire `dragon-studio-mischievous-laugh-398655`. Nom de fichier de Pixabay. Même licence de contenu Pixabay.
 - **Musiques fournies par l'auteur du jeu le 2026-12-30** (dossier `jp/`) : `freesound_community-chant-49054`, `freesound_community-female-choir-ambience-54296`, `universfield-brass-fanfare-144755` (victoire), `olenchic-fiasco-154915` (défaite). Source : Pixabay, confirmée le 2026-12-30. Même licence de contenu Pixabay. Assemblage : `musiques.sh`.
 
 Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'origine.
@@ -96,4 +97,4 @@ Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'o
 | aigle | jp/iedurodrigues-eagle-scream-112940.mp3 | fourni par l'auteur du jeu |
 | abysses | jp/dragon-studio-deep-sea-growl-401721.mp3 | fourni par l'auteur du jeu |
 | claque | jp/u_q2hb2391vb-thunder-clap-521194.mp3 | fourni par l'auteur du jeu |
-| rire | opengameart/laugh-1.mp3 | auteur sur OpenGameArt |
+| rire | jp/dragon-studio-mischievous-laugh-398655.mp3 | fourni par l'auteur du jeu |
