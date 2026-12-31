@@ -177,7 +177,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && CARTES[id].img && s.j.some(p => p.f === CARTES[id].f)));
+  Terrain.suivre(s); Front.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && CARTES[id].img && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher(); Guide.suivre({ s, sel, occupe, aPiocher });
   ecrireJournal(); Entrees.suivre(); if (aPiocher) queueMicrotask(piocheAuto);
 }
