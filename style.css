@@ -220,13 +220,13 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 /* Pouvoir : l'image entre le cadre du chef et le ravitaillement ; son symbole part vers la cible */
 #b-pouvoir{--h:#6fe6f5;flex:0 0 auto;position:relative;width:clamp(96px,15dvh,132px);min-height:0;margin:0;padding:0;border:2px solid var(--h);border-radius:8px;background:var(--encre);color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #b-pouvoir.clans{--h:#ff9a4a}#b-pouvoir.brumes{--h:#8ff7c6}#b-pouvoir.orage{--h:#8fd0ff}
-#b-pouvoir img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;pointer-events:none}
+#b-pouvoir img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:6px;pointer-events:none}
 #b-pouvoir>span{position:absolute;inset:auto 0 0;padding:9px 0 3px;border-radius:0 0 6px 6px;background:linear-gradient(#0000,#0f150fd9 65%);font:700 16px/1 var(--titre);text-shadow:0 1px 3px #000}
 #b-pouvoir>b{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--jaune);color:var(--encre);font:700 17px/24px var(--titre);box-shadow:0 1px 3px #000a}
 #rav{display:flex;flex:none}#rav .rav{border-radius:8px}#visee.ami .trait{stroke:var(--jaune)}#visee.ami .mire{fill:#ffd93b40;stroke:var(--jaune)}
 #b-pouvoir.allume{animation:appel 1.8s ease-in-out infinite}#b-pouvoir.eteint{filter:grayscale(.85) brightness(.62)}#b-pouvoir.choisi{outline:4px solid var(--jaune)}#b-pouvoir:focus-visible{outline:3px solid #fff}
 @keyframes appel{0%,100%{box-shadow:0 0 4px 0 var(--h)}50%{box-shadow:0 0 16px 4px var(--h)}}.calme #b-pouvoir.allume{animation:none;box-shadow:0 0 12px 2px var(--h)}
-@media(max-width:700px){.barre-chef{gap:7px}#b-pouvoir{width:72px}#b-pouvoir>span{font-size:14px}
+@media(max-width:700px){.barre-chef{gap:7px}#b-pouvoir{width:72px}#b-pouvoir.pacte img{object-position:88% 0}#b-pouvoir>span{font-size:14px}
 .barre-chef .chef{gap:0 7px;padding-right:6px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr 1fr}.barre-chef .chef>img{grid-row:1/3}.barre-chef .chef>span:not(.pv){align-self:end}.barre-chef .chef small{font-size:12px}.barre-chef .chef>span:not(.pv) small{display:none}.barre-chef .chef>span b{font-size:15px}.barre-chef .pv{grid-column:2;grid-row:2;justify-self:start;align-self:start;font-size:22px;line-height:1}
 #rav .rav{flex-wrap:wrap;align-content:center;gap:2px 3px;width:84px;padding:3px 5px}#rav .rav b{font-size:19px;margin:0;min-width:12px}#rav .rav i{width:9px;height:13px}}
 
