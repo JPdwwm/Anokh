@@ -296,3 +296,6 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 .chef .destin.reste{left:3px;width:44px;height:44px}
 @container (max-width:150px){.destin.reste{left:0;width:33px;height:36px}.destin.reste small{font-size:12px}.destin.reste b{font-size:19px}}
 @container (max-width:92px){.destin.reste{width:28px}}
+/* Menu : quatre armées sur deux colonnes, boutons toujours visibles */
+#d-nouvelle menu{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:14px 20px 20px;background:var(--carte);z-index:2}
+@media(min-width:700px){#d-nouvelle{width:min(740px,calc(100vw - 24px))}#d-nouvelle fieldset:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}#d-nouvelle fieldset:first-of-type label,#d-nouvelle fieldset:first-of-type .choix{margin:0;height:100%}}

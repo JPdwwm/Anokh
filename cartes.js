@@ -83,7 +83,7 @@ const CARTES = {
   baliste: { f: "orage", nom: "Baliste à foudre", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "eclair", img: 1 },
   carillon: { f: "orage", nom: "Carillon des tempêtes", type: "art", c: 5, a: 4, pv: 3, po: 3, arme: "eclair", arc: 1, txt: "Arc", img: 1 },
   nef: { f: "orage", nom: "Nef des vents", type: "veh", c: 5, a: 4, pv: 5, po: 2, arme: "obus", elan: 1, txt: "Élan", img: 1 },
-  leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante", img: 1 },
+  leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité, puis 2 et 1 en chaîne", img: 1 },
   bourrasque: { f: "orage", nom: "Bourrasque", type: "ord", c: 1, cible: "ennemi", txt: "Une unité ennemie recule d'une ligne, ou échange sa place avec celle de derrière", img: 1 },
   vent: { f: "orage", nom: "Vent porteur", type: "ord", c: 1, txt: "Vos unités gagnent Élan pour ce tour, et vous piochez 1 carte", img: 1 },
   nuages: { f: "orage", nom: "Lire les nuages", type: "ord", c: 3, txt: "Piochez 2 cartes ; le pouvoir de votre chef redevient disponible", img: 1 },
