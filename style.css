@@ -238,8 +238,8 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 
 /* Deck et cartes jouables */
 #rangee{display:flex;gap:8px;min-width:0}#main{flex:1 1 0;min-width:0}#main.cachee{visibility:hidden}
-.dos{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:8px;border:2px solid #e9c77a;color:var(--d3);background:radial-gradient(circle,var(--d1),var(--d2) 75%)}.dos.pacte{--d1:#1f6b78;--d2:#07242b;--d3:#ffe3a0}.dos.clans{--d1:#a8351c;--d2:#2c0b05;--d3:#ffd9a0}.dos.brumes{--d1:#4d3f8c;--d2:#120d2b;--d3:#d9fbe9}.dos.orage{--d1:#2563b0;--d2:#071a38;--d3:#e6f4ff}.dos.masques{--d1:#b01e68;--d2:#22040f;--d3:#ffe0ef}
-.dos .motif{position:absolute;inset:0;width:100%;height:100%}
+.dos{position:relative;overflow:hidden;border-radius:8px;background:#0c100c}
+.dos .motif{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;pointer-events:none}
 #deck{flex:0 0 clamp(62px,calc(var(--hc)*.58),104px);height:calc(var(--hc)*.86);align-self:center;margin:0 10px 5px 0;padding:0;overflow:visible;cursor:default;box-shadow:3px 3px 0 -1px #2b332b,3px 3px 0 0 #a99f7d,6px 6px 0 -1px #2b332b,6px 6px 0 0 #7d7660}
 #deck b{position:absolute;right:-5px;top:-5px;min-width:25px;padding:0 5px;border-radius:13px;background:#10150f;color:#fff;font:700 16px/25px var(--titre);box-shadow:0 0 0 1px #e9dcb0}
 #deck.vide{opacity:.35;box-shadow:none}

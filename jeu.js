@@ -783,6 +783,7 @@ function demarrer(d, accueil) { // l'accueil s'ouvre d'abord, sauf partie transm
   dessiner(); if (direct) reprendre(); else Accueil.ouvrir(bonne && s.gagnant === null ? "reprise" : "debut", bonne ? s.j[MOI].f : null);
 }
 // Charge les images à l'avance pour qu'une carte jouée s'affiche tout de suite
+for (const f in CHEFS) new Image().src = `images/dos/${f}.jpg`;
 for (const id in CARTES) if (CARTES[id].img && estUnite(id)) new Image().src = `images/decoupe/${fichier(id)}.webp`;
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
