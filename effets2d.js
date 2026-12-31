@@ -15,6 +15,7 @@ const Effets2D = () => {
     pacte: { fumee: [tache(226, 234, 238), tache(176, 194, 204)], monte: -46, vif: ["#fff3c4", "#ffd36b", "#e0a33a"], chute: 520 },
     clans: { fumee: [tache(58, 52, 50), tache(98, 84, 78), tache(150, 62, 26)], monte: -26, vif: ["#ffd08a", "#ff8a32", "#ff4a1c"], chute: -70 },
     brumes: { fumee: [tache(196, 232, 218), tache(168, 152, 214), tache(120, 160, 156)], monte: -18, vif: ["#d9ffee", "#86f0bd", "#b59cff"], chute: -50 },
+    orage: { fumee: [tache(150, 172, 204), tache(96, 118, 158), tache(210, 226, 244)], monte: -30, vif: ["#ffffff", "#8fd0ff", "#4d9bff"], chute: 240 },
   };
   let l = [], avant = 0, actif = false;
   const h = (a, b) => a + Math.random() * (b - a);

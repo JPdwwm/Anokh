@@ -5,9 +5,11 @@ const MOTS = {
   Blindage: "subit 1 dégât de moins à chaque coup",
   Relève: "détruite, elle revient une fois sur sa case, avec 1 PV",
   "Vol de vie": "récupère autant de PV qu'elle inflige de dégâts en attaquant",
+  Élan: "peut se déplacer et attaquer au même tour, dans l'ordre voulu",
+  Arc: "quand elle attaque une unité, l'éclair fait aussi 1 dégât à une voisine de la cible, celle qui a le moins de PV",
   Ricochet: "si son attaque détruit une unité, les dégâts en trop touchent le chef adverse",
 };
-const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.type === "veh" && "Ricochet"].filter(Boolean);
+const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.type === "veh" && "Ricochet"].filter(Boolean);
 const Bulles = (() => {
   const LES = { inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "les véhicules" };
   const DE = { inf: "le front", veh: "le front", cav: "le front ou le soutien", art: "le soutien ou les lignes arrières" };
@@ -32,6 +34,8 @@ const Bulles = (() => {
     if (AVANTAGE[t]) cas.push(L(1, `contre ${LES[AVANTAGE[t]]}, avantage de type`));
     const brut = c.a + l.reduce((a, x) => a + x.n, 0), n = Math.max(0, brut); if (brut < 0) l.push(T("L'attaque ne descend jamais sous 0."));
     if (t === "veh") cas.push(T(`Ricochet : ${MOTS.Ricochet}.`));
+    if (aArc(u)) cas.push(T(`Arc${c.arc ? "" : `, de ${CARTES.surcharge.nom}`} : ${MOTS.Arc}.`));
+    if (aElan(u)) cas.push(T(`Élan${c.elan ? "" : `, de ${CARTES.vent.nom}, pour ce tour`} : ${MOTS["Élan"]}.`));
     if (t === "art") cas.push(T("Ne subit pas de riposte quand elle attaque."));
     if (!PORTEE[t].includes(Math.floor(pos / s.n))) cas.push({ n: -1, v: "", t: `Ne peut pas attaquer d'ici : seulement depuis ${DE[t]}.` });
     return { titre: "Attaque", total: n, base: c.a, l, cas };

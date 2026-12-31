@@ -29,6 +29,14 @@ const DESSINS = {
     lanterne: svg(`<path d="M10 42l10-26h4l10 26h-4l-3-9H17l-3 9zM18 29h8l-4-10z"/><path d="M24 14L40 5v4L26 18z"/><path d="M36 8h10l2 4H34zM35 13h12l-2 14h-8zM36 28h10v3H36z"/><path d="M50 14l10-4M50 20h11M50 25l10 4" stroke="currentColor" stroke-width="2.5"/>`),
   },
 };
+DESSINS.orage = {
+  inf: svg([8, 36].map(x => `<circle cx="${x + 6}" cy="11" r="5"/><path d="M${x - 3} 17q9-3 18 0l3 17-6-2-1 10h-9l-1-10-7 3z"/><path d="M${x + 16} 4l5 0-3 7h4l-8 13 2-9h-4z"/>`).join("")),
+  cav: svg(`<path d="M8 27q8-5 17-3l10-7 4-7 8-3 9 5-5 4-7 0-4 9 6 13h-4l-8-10H22l-5 10h-4l3-11z"/><path d="M27 21Q20 8 3 3q3 13 14 18z"/><path d="M31 17Q29 6 17 1q0 10 9 17z"/><path d="M47 4l3-3v5z"/>`),
+  art: svg(`<path d="M6 40l18-14 4 4-16 12z"/><path d="M20 25L46 10l4 6-26 15z"/><path d="M30 6q16 2 20 24l-4 1Q42 12 28 10z"/><path d="M50 4h7l-4 7h6L47 24l3-10h-5z"/>` + roue(24, 35, 8)),
+  veh: svg(`<path d="M6 12Q32-6 58 12q-26 17-52 0z"/><path d="M16 27h34l6-4-5 13q-15 5-31 0z"/><path d="M18 17l3 11M46 17l-3 11M32 20v8" stroke="currentColor" stroke-width="2"/><path d="M2 30l12 2-11 5z"/>`),
+  leviathan: svg(`<path d="M3 15q13-14 33-9 17 3 25 17-12-3-17 4-10 11-24 5-5 8-13 9 4-7 2-13Q3 24 3 15z"/><path d="M22 7q4-7 13-6-1 5-4 7zM26 31q2 9 12 10-1-7-5-11z"/><circle cx="50" cy="16" r="2" fill="#0009"/>`),
+  carillon: svg(`<path d="M8 40V8h48v32h-4V12H12v28z"/><path d="M18 14h4v5q5 2 5 13H13q0-11 5-13zM41 14h4v5q5 2 5 13H36q0-11 5-13z"/><path d="M33 3l-6 11h4l-2 9 8-12h-5z"/>`),
+};
 const EFFETS = {
   ord: svg(`<path d="M16 4h3v38h-3zM20 6q10-5 18 0t16 0v18q-8 5-16 0t-18 0z"/>`),
   log: svg(`<path d="M6 12h30v19H6zM39 18h12l8 8v5H39z"/>` + roue(16, 34, 6) + roue(48, 34, 6)),
@@ -45,6 +53,7 @@ const PORTRAITS = {
   clans: `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M9 24Q4 12 14 9q-1-6 5-8 0 5 5 5 9 0 12 8 2 6-1 11l-4-6-9-3-8 3zM14 21l8-3 8 3v7q-3 7-8 7t-8-7zM5 44q3-10 17-10t17 10z"/></svg>`,
   brumes: `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M5 17q17-13 34 0l-6 1Q22 12 11 18z"/><path d="M12 19q10-6 20 0v7l-3 3v4H15v-4l-3-3z"/><g fill="#2b2350"><circle cx="18" cy="23.500" r="2.800"/><circle cx="26" cy="23.500" r="2.800"/><path d="M21 28h2v2h-2z"/></g><path d="M4 44q2-10 11-11l7 5 7-5q9 1 11 11z"/></svg>`,
 };
+PORTRAITS.orage = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M10 22Q7 6 22 5t12 17q5 3 6 10-6-1-8-6-2 9-10 9t-10-9q-2 5-8 6 1-7 6-10z"/><path d="M15 19q7-4 14 0l-1 7q-2 5-6 5t-6-5z" fill="#235aa6"/><path d="M5 44q3-8 17-8t17 8z"/><path d="M37 2h5l-3 5h4l-8 10 2-7h-4z"/></svg>`;
 const image = (f, alt = "") => `<img src="images/${f}.jpg" alt="${alt}">`;
 const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id; // le Revenant emprunte l'image de la Marée
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
@@ -82,7 +91,7 @@ function classe(k, pos, opts) {
       const c = CARTES[s.j[MOI].main[x.i]];
       if (x.pos !== undefined && sel.pos === undefined) { if (k === MOI && x.pos === pos) r = PORTEE[c.type].includes(Math.floor(pos / s.n)) ? "poser utile" : "poser inerte"; }
       else if (x.cible === pos && k === (c.cible === "ennemi" ? LUI : MOI)) r = k === MOI ? "poser" : "viser";
-    } else if (x.t === "pouvoir" && k === MOI && x.cible === pos) r = "poser";
+    } else if (x.t === "pouvoir" && k === (s.j[MOI].f === "orage" ? LUI : MOI) && x.cible === pos) r = k === MOI ? "poser" : "viser";
     else if (x.t === "att" && k === LUI && x.cible === pos) r = "viser";
     else if (x.t === "man" && k === MOI && pos !== sel.pos && (x.a === pos || x.b === pos)) r = "bouger";
   }
@@ -95,6 +104,8 @@ function bonus(k, pos) {
   if ((CARTES[u.id].releve || u.serment) && !u.revenu) b.push(["Relève", "pv"]);
   if (s.j[k].brume) b.push(["−1 att., brume", "att"]);
   const r = reduction(s, k, pos); if (r) b.push([`−${r} dégât${r > 1 ? "s" : ""}`, "pv"]);
+  if (CARTES[u.id].elan || u.vent) b.push(["Élan", "att"]);
+  if (aArc(u)) b.push(["Arc", "att"]);
   if (t === "veh") b.push(["Ricochet", "att"]);
   return b;
 }
@@ -112,7 +123,7 @@ function dessiner() {
       if (!u) return `<button type="button" class="case ${cl}" data-k="${k}" data-pos="${pos}" aria-label="${lab}, vide"></button>`;
       const d = CARTES[u.id], a = attaque(s, k, pos, null, false), pret = libres.some(x => x.t === "att" && k === MOI && x.pos === pos), choisi = sel?.t === "unite" && k === MOI && sel.pos === pos;
       const lie = v => v < 3 * n && p.plateau[v] && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
-      return `<button type="button" class="case plein ${p.f} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${u.att || u.bouge ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
+      return `<button type="button" class="case plein ${p.f} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
         <span class="u"><span class="art">${dessin(u.id, "vignette")}</span><span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
         ${k === LUI && u0 && cl.includes("viser") && AVANTAGE[typeDe(u0)] === d.type ? '<span class="atout">+1</span>' : ""}${c < n - 1 && lie(pos + 1) ? `<span class="lien d" data-lien="${k},${pos},${pos + 1}"></span>` : ""}${lie(pos + n) ? `<span class="lien b" data-lien="${k},${pos},${pos + n}"></span>` : ""}</button>`;
     }).join("")}</div></div>`);
@@ -146,7 +157,7 @@ function empechementPouvoir() {
   if (s.cur !== MOI) return "Attendez votre tour.";
   if (p.pouvoir) return "Déjà utilisé ce tour-ci.";
   if (p.rav < COUT_POUVOIR) return `Il faut ${COUT_POUVOIR} ravitaillements.`;
-  if (!actions(s).some(x => x.t === "pouvoir")) return { pacte: "Aucune de vos unités n'est blessée.", clans: "Il faut une unité sur le terrain.", brumes: "Il faut une case vide." }[p.f];
+  if (!actions(s).some(x => x.t === "pouvoir")) return { pacte: "Aucune de vos unités n'est blessée.", clans: "Il faut une unité sur le terrain.", brumes: "Il faut une case vide.", orage: "Il n'y a aucune unité ennemie." }[p.f];
   return "";
 }
 // Mes unités qui deviennent plus fortes si je joue cette carte (sur cette case) : { uid: gain }
@@ -178,6 +189,7 @@ function empechement(pos) {
   const u = s.j[MOI].plateau[pos], t = typeDe(u), l = Math.floor(pos / s.n), ligne = !PORTEE[t].includes(l);
   const place = `${{ inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "un véhicule" }[t]} attaque seulement depuis ${DEPUIS[t][1]}`;
   if (peutAttaquer(s, pos)) return "";
+  if (ligne && !u.frais && !u.att && aElan(u)) return `Ne peut pas attaquer d'ici : ${place}.`;
   if (u.att) return "Ne peut plus attaquer : cette unité a déjà attaqué ce tour-ci.";
   if (u.bouge) return "Ne peut pas attaquer : cette unité s'est déjà déplacée ce tour-ci." + (ligne ? ` De plus, ${place}.` : "");
   if (u.frais) return `Ne peut pas encore attaquer : cette unité vient d'arriver.${ligne ? ` De plus, ${place}.` : ""}`;
@@ -199,7 +211,7 @@ function informer(opts, libres) {
   else if (aPiocher && !sel) t = `<b>À vous de jouer.</b> Piochez une carte : touchez votre deck${clavier ? " ou appuyez sur Espace" : ""}.`;
   else if (!sel) t = "Glissez une carte sur le terrain, ou touchez une de vos unités." + (clavier ? "" : " Appui long : détails.");
   else if (sel.t === "voir") t = decrire(sel.k, sel.pos);
-  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. Choisissez une de vos ${s.j[MOI].f === "brumes" ? "cases vides" : "unités"}.`;
+  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. ${{ brumes: "Choisissez une de vos cases vides", orage: "Choisissez une unité ennemie" }[s.j[MOI].f] || "Choisissez une de vos unités"}.`;
   else if (sel.t === "unite") {
     const att = opts.some(x => x.t === "att"), man = opts.some(x => x.t === "man"), non = sel.refus || empechement(sel.pos);
     t = (non ? `<b class="non-att">${non}</b> ` : "") + (sel.refus ? "" : decrire(MOI, sel.pos)) + (sel.refus ? "" : att ? " Dirigez son arme vers une cible en rouge." : "") + (man && !sel.refus ? " En jaune : se déplacer." : "");
@@ -213,9 +225,9 @@ function informer(opts, libres) {
   $("info").innerHTML = (id && CARTES[id].img ? `<button type="button" id="b-image" data-id="${id}" aria-label="Agrandir l'illustration">${image("carte/" + fichier(id))}</button>` : "") + `<span>${t}</span>`;
 }
 const cimetiere = k => { const t = s.j[k].tombes || []; return t.length ? `Cimetière : ${t.length} unité${t.length > 1 ? "s" : ""}, la dernière est ${CARTES[t[t.length - 1]].nom}. ` : "Votre cimetière est vide. "; };
-const detail = c => motsDe(c).map(m => `${m} : ${MOTS[m]}. `).join("") + (c.txt && !motsDe(c).includes(c.txt) ? c.txt + ". " : "");
+const detail = c => motsDe(c).map(m => `${m} : ${MOTS[m]}. `).join("") + (c.txt && !c.txt.split(". ").every(m => motsDe(c).includes(m)) ? c.txt + ". " : "");
 function decrire(k, pos) {
-  const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => x !== "Ricochet");
+  const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => !["Ricochet", "Élan", "Arc"].includes(x));
   return `<b>${c.nom}</b> (${NOMS[c.type]}, portée ${vue(k, u.id)}). ${FORT[c.type] ? `+1 attaque contre ${FORT[c.type]}. ` : ""}${detail(c)}${u.id === "charrette" ? cimetiere(k).replace("Votre", k === MOI ? "Votre" : "Son") : ""}${b.length ? "Bonus : " + b.join(", ").replace(/\.$/, "") + "." : ""}`;
 }
 function raconter(x) {
@@ -224,7 +236,7 @@ function raconter(x) {
     const id = p.main[x.i], c = CARTES[id], cible = x.cible === undefined ? "" : c.cible === "case" ? `, ${LIGNES[Math.floor(x.cible / s.n)].toLowerCase()}` : ` sur ${nomU(c.cible === "allie" ? k : e, x.cible)}`, ou = estUnite(id) ? `, ${LIGNES[Math.floor(x.pos / s.n)].toLowerCase()}` : "";
     return `${qui} ${k === MOI ? "jouez" : "joue"} [[${id}]]${ou}${cible}`;
   }
-  if (x.t === "pouvoir") return `${qui} ${k === MOI ? "utilisez" : "utilise"} le pouvoir du chef ${p.plateau[x.cible] ? "sur " + nomU(k, x.cible) : `: [[revenant]], ${LIGNES[Math.floor(x.cible / s.n)].toLowerCase()}`}`;
+  if (x.t === "pouvoir") return `${qui} ${k === MOI ? "utilisez" : "utilise"} le pouvoir du chef ${p.f === "orage" ? "sur " + nomU(e, x.cible) : p.plateau[x.cible] ? "sur " + nomU(k, x.cible) : `: [[revenant]], ${LIGNES[Math.floor(x.cible / s.n)].toLowerCase()}`}`;
   if (x.t === "man") { const [a, b] = p.plateau[x.a] ? [x.a, x.b] : [x.b, x.a], v = p.plateau[b]; return `${qui} ${k === MOI ? "déplacez" : "déplace"} ${nomU(k, a)}${v ? " en échange avec " + nomU(k, b) : ""}`; }
   if (x.t === "att") return `${nomU(k, x.pos)} ${k === MOI ? "(vous) attaque" : "(ennemi) attaque"} ${nomU(e, x.cible)}`;
 }
@@ -263,18 +275,22 @@ function faire(x) {
   if (d0?.carte) partir(d0.carte);
   if (place) Sons.jouer("arrivee." + s.j[k].plateau[pose].id);
   else if (joue) Sons.jouer("carte." + idJoue) || Sons.jouer("divers." + joue.type);
-  else if (x.t === "pouvoir") Sons.jouer({ clans: "divers.mag", pacte: "divers.ord", brumes: "divers.releve" }[s.j[k].f]);
+  else if (x.t === "pouvoir") Sons.jouer({ clans: "divers.mag", pacte: "divers.ord", brumes: "divers.releve", orage: "divers.eclair" }[s.j[k].f]);
   else if (bouge) Sons.jouer(`pas-${bouge.f}.${bouge.type}`);
   let retard = 0;
   if ((joue && !place) || x.t === "pouvoir") {
     const el = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`);
-    retard = Effets.sort(idJoue || "pouvoir-" + s.j[k].f, { cibles: eux.map(p => el(1 - k, p)), allies: miens.map(p => el(k, p)), cible: x.cible === undefined ? null : el(joue?.cible === "ennemi" ? 1 - k : k, x.cible), chef: el(k, "chef"), camp: $("camp" + (["ligne", "cri", "maree"].includes(idJoue) ? k : 1 - k)) });
+    retard = Effets.sort(idJoue || "pouvoir-" + s.j[k].f, { cibles: eux.map(p => el(1 - k, p)), allies: miens.map(p => el(k, p)), cible: x.cible === undefined ? null : el(joue?.cible === "ennemi" || (!joue && s.j[k].f === "orage") ? 1 - k : k, x.cible), chef: el(k, "chef"), camp: $("camp" + (["ligne", "cri", "maree"].includes(idJoue) ? k : 1 - k)) });
   }
   const jt = jeton; if (retard) setTimeout(() => { if (jt === jeton) consequences(evs); }, retard * 1000); else consequences(evs);
   if (x.t === "att") { const el = document.querySelector(`[data-k="${k}"][data-pos="${x.pos}"]`); if (el) { el.style.setProperty("--elan", k === MOI ? "-10px" : "10px"); el.classList.add("agit"); setTimeout(() => el.classList.remove("agit"), 180); } }
 }
 // Chiffres qui s'envolent, unités détruites et fin de partie
 function consequences(evs) {
+  // Les éclairs qui sautent d'une unité à sa voisine
+  const sauts = evs.filter(ev => ev.arc); sauts.forEach((ev, i) => { const [a, b] = ev.arc.map(p => document.querySelector(`#table [data-k="${ev.k}"][data-pos="${p}"]`)); if (a && b) Effets.arc(a, b, i * .1); });
+  for (const ev of evs) if (ev.foudre !== undefined) { const el = document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.foudre}"]`); if (el) Effets.foudre(el); sauts.push(ev); }
+  if (sauts.length) Sons.jouer("divers.eclair", .05);
   if (evs.some(ev => ev.mort)) Sons.jouer("divers.ruine", .08);
   for (const ev of evs) if (ev.mort) Effets.detruite(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), CARTES[ev.mort].f);
   const debout = evs.filter(ev => ev.releve || ev.inv);

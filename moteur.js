@@ -33,7 +33,8 @@ function debutTour(s) {
     p.plateau.forEach((u, i) => { if (u && u.max > u.pv && (pire < 0 || u.max - u.pv > p.plateau[pire].max - p.plateau[pire].pv)) pire = i; });
     if (pire >= 0) soigner(s, s.cur, pire, 2);
   }
-  piocher(s, s.cur);
+  if (p.log === "cyclone") { const o = occupees(s, 1 - s.cur), pos = plusFaible(s, 1 - s.cur, o); if (o.length) { s.ev.push({ k: 1 - s.cur, foudre: pos }); infliger(s, [[1 - s.cur, pos, subis(s, 1 - s.cur, pos, 1)]]); } }
+  if (s.gagnant === null) piocher(s, s.cur);
 }
 function voisins(n, pos) {
   const l = Math.floor(pos / n), c = pos % n, r = [];
@@ -106,13 +107,28 @@ function infliger(s, coups) {
     infliger(s, [[k, pos, subis(s, k, pos, 2)]]);
   }
 }
+// L'unité qui a le moins de PV parmi ces cases ; à égalité, la plus proche du front
+const plusFaible = (s, k, l) => l.reduce((m, i) => m === undefined || s.j[k].plateau[i].pv < s.j[k].plateau[m].pv ? i : m, undefined);
+// Éclair qui saute de voisine en voisine, toujours vers la plus faible : [3, 2, 1] = dégâts de chaque saut
+function chaineDe(s, k, pos, degats) {
+  const vus = [], coups = [];
+  for (const d of degats) {
+    if (pos === undefined) break;
+    coups.push([k, pos, subis(s, k, pos, d)]); if (vus.length) s.ev.push({ k, arc: [vus[vus.length - 1], pos] });
+    vus.push(pos); pos = plusFaible(s, k, voisins(s.n, pos).filter(i => s.j[k].plateau[i] && !vus.includes(i)));
+  }
+  return coups;
+}
+const aArc = u => !!(CARTES[u.id].arc || u.arc), aElan = u => !!(CARTES[u.id].elan || u.vent);
 const occupees = (s, k) => s.j[k].plateau.map((u, i) => u ? i : -1).filter(i => i >= 0);
 function premiereLigne(s, k) {
   const o = occupees(s, k); if (!o.length) return [];
   const l = Math.floor(o[0] / s.n); return o.filter(i => Math.floor(i / s.n) === l);
 }
 // À chaque tour, une unité fait une seule chose : arriver, attaquer ou se déplacer
-const disponible = u => !u.frais && !u.att && !u.bouge;
+// (avec Élan, elle peut attaquer et se déplacer, dans l'ordre voulu)
+const disponible = u => !u.frais && !u.att && (!u.bouge || aElan(u));
+const mobile = u => !u.frais && !u.bouge && (!u.att || aElan(u));
 const peutAttaquer = (s, pos) => {
   const p = s.j[s.cur], u = p.plateau[pos];
   return !!u && disponible(u) && !(s.cur === s.premier && p.tours === 1) && PORTEE[typeDe(u)].includes(Math.floor(pos / s.n)) && ciblesDe(s, pos).length > 0;
@@ -143,6 +159,7 @@ function actions(s) {
     } else if (c.cible) {
       (c.cible === "ennemi" ? eux : mes).forEach(cible => {
         const u = p.plateau[cible];
+        if (id === "bourrasque" && cible >= 2 * s.n) return;
         if (id === "assaut" && !u.att) return;
         if (id === "serment" && (CARTES[u.id].releve || u.serment) && !u.revenu) return;
         if (id === "reparations" && u.pv >= u.max) return;
@@ -152,9 +169,10 @@ function actions(s) {
     else r.push({ t: "carte", i });
   });
   if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "brumes") p.plateau.forEach((u, cible) => { if (!u) r.push({ t: "pouvoir", cible }); });
+  else if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "orage") eux.forEach(cible => r.push({ t: "pouvoir", cible }));
   else if (!p.pouvoir && p.rav >= COUT_POUVOIR) mes.forEach(cible => { const u = p.plateau[cible]; if (p.f === "clans" || u.pv < u.max) r.push({ t: "pouvoir", cible }); });
   // Se déplacer d'une case, ou échanger deux unités voisines si les deux sont disponibles
-  mes.forEach(a => { if (disponible(p.plateau[a])) pasDe(s.n, a).forEach(b => { const v = p.plateau[b]; if (!v || (a < b && disponible(v))) r.push({ t: "man", a, b }); }); });
+  mes.forEach(a => { if (mobile(p.plateau[a])) pasDe(s.n, a).forEach(b => { const v = p.plateau[b]; if (!v || (a < b && mobile(v))) r.push({ t: "man", a, b }); }); });
   mes.forEach(pos => { if (peutAttaquer(s, pos)) ciblesDe(s, pos).forEach(cible => r.push({ t: "att", pos, cible })); });
   return r;
 }
@@ -163,19 +181,19 @@ function jouer(s, x) {
   const k = s.cur, e = 1 - k, p = s.j[k];
   s.ev = [];
   if (x.t === "fin") {
-    for (const u of p.plateau) if (u) { u.tmp = 0; if (u.effets) u.effets = u.effets.filter(x => !x.t); }
+    for (const u of p.plateau) if (u) { u.tmp = 0; u.vent = 0; if (u.effets) u.effets = u.effets.filter(x => !x.t); }
     s.cur = e; debutTour(s);
   } else if (x.t === "man") {
     [p.plateau[x.a], p.plateau[x.b]] = [p.plateau[x.b], p.plateau[x.a]];
     for (const i of [x.a, x.b]) if (p.plateau[i]) p.plateau[i].bouge = 1;
   } else if (x.t === "pouvoir") {
     p.rav -= COUT_POUVOIR; p.pouvoir = 1;
-    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else { p.plateau[x.cible].tmp += 1; effet(p.plateau[x.cible], { de: "pouvoir", a: 1, t: 1 }); }
+    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else if (p.f === "orage") infliger(s, [[e, x.cible, subis(s, e, x.cible, 1)]]); else { p.plateau[x.cible].tmp += 1; effet(p.plateau[x.cible], { de: "pouvoir", a: 1, t: 1 }); }
   } else if (x.t === "att") {
     const u = p.plateau[x.pos], t = typeDe(u); u.att = 1;
     if (x.cible === "chef") { const d = attaque(s, k, x.pos, null, true); blesserChef(s, e, d); if (CARTES[u.id].vol) soigner(s, k, x.pos, d); }
     else {
-      const v = s.j[e].plateau[x.cible], d = subis(s, e, x.cible, attaque(s, k, x.pos, v, true)), exces = d - v.pv, pris = Math.min(d, v.pv), coups = [[e, x.cible, d]];
+      const v = s.j[e].plateau[x.cible], d = subis(s, e, x.cible, attaque(s, k, x.pos, v, true)), exces = d - v.pv, pris = Math.min(d, v.pv), coups = aArc(u) ? [[e, x.cible, d], ...chaineDe(s, e, x.cible, [0, 1]).slice(1)] : [[e, x.cible, d]];
       if (t !== "art" && typeDe(v) !== "art") coups.push([k, x.pos, subis(s, k, x.pos, attaque(s, e, x.cible, u, false))]);
       infliger(s, coups);
       if (CARTES[u.id].vol && p.plateau[x.pos] === u && !u.frais) soigner(s, k, x.pos, pris);
@@ -212,6 +230,13 @@ function jouer(s, x) {
       case "drain": infliger(s, [[e, x.cible, subis(s, e, x.cible, 3)]]); soignerChef(s, k, 3); break;
       case "malediction": s.j[e].plateau[x.cible].plus -= 2; effet(s.j[e].plateau[x.cible], { de: "malediction", a: -2 }); infliger(s, [[e, x.cible, 1]]); break;
       case "serment": cible.plus++; effet(cible, { de: "serment", a: 1 }); cible.serment = 1; cible.revenu = 0; break;
+      case "leviathan": if (x.cible === undefined) break; // sinon, le même éclair que la Foudre en chaîne
+      case "chaine": infliger(s, chaineDe(s, e, x.cible, [3, 2, 1])); break;
+      case "eclair": infliger(s, [[e, x.cible, subis(s, e, x.cible, 2)]]); break;
+      case "bourrasque": { const q = s.j[e].plateau; [q[x.cible], q[x.cible + s.n]] = [q[x.cible + s.n], q[x.cible]]; break; }
+      case "vent": p.plateau.forEach(u => { if (u) u.vent = 1; }); piocher(s, k); break;
+      case "nuages": piocher(s, k); piocher(s, k); p.pouvoir = 0; break;
+      case "surcharge": cible.plus++; cible.arc = 1; effet(cible, { de: "surcharge", a: 1 }); break;
       case "pluie": tous(1); s.j[e].malus = 1; break;
     }
   }
@@ -232,6 +257,8 @@ function note(s, k) {
       if (c.type === "art" && l === 1) v -= 0.4;
       if ((c.releve || u.serment) && !u.revenu) v += 0.8 + (c.a + u.plus) * 0.35;
       if (c.vol) v += 0.5;
+      if (aArc(u)) v += 0.8;
+      if (c.elan) v += 0.6;
       if (PORTEE[c.type].includes(l) && colonneVide(s, 1 - q, i % s.n)) v += (c.a + u.plus) * MENACE; // champ libre vers le chef
       v += 0.8 * reduction(s, q, i) + (c.type === "inf" && relie(s, q, i, "cav") ? 0.8 : 0) + (c.type === "cav" && relie(s, q, i, "art") ? 0.6 : 0);
     });
@@ -248,7 +275,7 @@ function meilleureAttaque(s) {
 function assauts(c) { for (let i = 0; i < 9; i++) { const x = meilleureAttaque(c); if (!x) break; jouer(c, x); } }
 // Tour suivant imaginé avec les seules unités déjà en jeu : personne ne pioche ni ne joue de carte
 function passer(c) {
-  for (const u of c.j[c.cur].plateau) if (u) u.tmp = 0;
+  for (const u of c.j[c.cur].plateau) if (u) u.tmp = u.vent = 0;
   c.cur = 1 - c.cur; const p = c.j[c.cur]; p.tours++; p.ligne = 0; c.tues = 0; c.j[1 - c.cur].brume = 0;
   for (const u of p.plateau) if (u) u.frais = u.att = u.bouge = 0;
 }
@@ -263,7 +290,7 @@ function choisirAction(s) {
   let base = apresCombat(s) + 0.05, m = null;
   for (const x of actions(s)) if (x.t !== "att") {
     // Piocher ne révèle pas la carte : seule la taille de la main compte dans la note.
-    const v = apresCombat(jouer(copie(s), x)) + (x.t === "carte" && s.j[s.cur].main[x.i] === "offrande" ? -1 : 0);
+    const v = apresCombat(jouer(copie(s), x)) + (x.t === "carte" && s.j[s.cur].main[x.i] === "offrande" ? -1 : 0) + (x.t === "carte" && s.j[s.cur].main[x.i] === "vent" ? Math.min(3, s.j[s.cur].plateau.filter(u => u && !u.frais && !aElan(u)).length) * 0.25 - 0.4 : 0);
     if (v > base) { base = v; m = x; }
   }
   return m || meilleureAttaque(s) || { t: "fin" };

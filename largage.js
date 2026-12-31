@@ -6,7 +6,7 @@ const Largage = (() => {
     const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, uid = +el.dataset.uid;
     const duree = depart ? 300 + 60 * poids : 380 + 60 * poids, x0 = depart ? depart.x : cx + (Math.random() * 50 - 25), y0 = depart ? depart.y : cy - Math.min(300, cy + 60), r0 = depart ? depart.rot : Math.random() * 14 - 7;
     const corps = el.cloneNode(true); for (const a of ["data-pos", "data-k", "data-uid"]) corps.removeAttribute(a);
-    corps.className = `case plein ${["clans", "brumes", "pacte"].find(f => el.classList.contains(f))} en-chute`; corps.setAttribute("aria-hidden", "true"); corps.tabIndex = -1; corps.querySelectorAll(".lien").forEach(l => l.remove());
+    corps.className = `case plein ${["clans", "brumes", "orage", "pacte"].find(f => el.classList.contains(f))} en-chute`; corps.setAttribute("aria-hidden", "true"); corps.tabIndex = -1; corps.querySelectorAll(".lien").forEach(l => l.remove());
     Object.assign(corps.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" });
     const ombre = document.createElement("div"); ombre.className = "ombre-chute"; Object.assign(ombre.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" });
     enAir.add(uid); el.classList.add("chute"); document.body.append(ombre, corps);

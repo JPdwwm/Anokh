@@ -4,12 +4,14 @@
 // po : portée, nombre de lignes ennemies occupées que l'unité peut frapper (1 à 3)
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
 // releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
+// elan : Élan, peut se déplacer et attaquer au même tour ; arc : Arc, son attaque touche aussi une voisine de la cible
 // cible : "ennemi", "allie" ou "case" (une de vos cases vides)
 // type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
 const CHEFS = {
   pacte: { armee: "Pacte d'Airain", nom: "Odrane Voss", pouvoir: "Une unité alliée récupère 2 PV", img: 1 },
   clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", img: 1 },
   brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides", img: 1 },
+  orage: { armee: "Hérauts de l'Orage", nom: "Ylva Haut-Vent", pouvoir: "Un éclair fait 1 dégât à une unité ennemie" },
 };
 const COUT_POUVOIR = 2, PV_CHEF = 20;
 const CARTES = {
@@ -70,4 +72,23 @@ const CARTES = {
   malediction: { f: "brumes", nom: "Malédiction", type: "mag", c: 2, cible: "ennemi", txt: "Une unité ennemie perd 1 PV et 2 attaque pour de bon", img: 1 },
   serment: { f: "brumes", nom: "Serment d'outre-tombe", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Relève", img: 1 },
   revenant: { f: "brumes", nom: "Revenant", type: "inf", c: 0, a: 1, pv: 1, po: 1, arme: "griffe", jeton: 1, img: "maree" },
+
+  novices: { f: "orage", nom: "Novices de l'averse", type: "inf", c: 1, a: 1, pv: 2, po: 2, arme: "eclair" },
+  foudriers: { f: "orage", nom: "Lanceurs d'éclairs", type: "inf", c: 2, a: 2, pv: 2, po: 2, arme: "eclair", arc: 1, txt: "Arc" },
+  paratonnerres: { f: "orage", nom: "Garde-tonnerre", type: "inf", c: 3, a: 2, pv: 5, po: 1, arme: "lance" },
+  lames: { f: "orage", nom: "Lames du vent", type: "inf", c: 3, a: 3, pv: 3, po: 1, arme: "epee", elan: 1, txt: "Élan" },
+  faucons: { f: "orage", nom: "Éclaireurs ailés", type: "cav", c: 2, a: 2, pv: 2, po: 1, arme: "fleche", elan: 1, txt: "Élan" },
+  nuees: { f: "orage", nom: "Cavaliers des nuées", type: "cav", c: 4, a: 3, pv: 3, po: 2, arme: "lance", elan: 1, txt: "Élan" },
+  griffons: { f: "orage", nom: "Griffons d'orage", type: "cav", c: 6, a: 4, pv: 3, po: 2, arme: "eclair", arc: 1, charge: 1, txt: "Charge. Arc" },
+  baliste: { f: "orage", nom: "Baliste à foudre", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "eclair" },
+  carillon: { f: "orage", nom: "Carillon des tempêtes", type: "art", c: 5, a: 4, pv: 3, po: 3, arme: "eclair", arc: 1, txt: "Arc" },
+  nef: { f: "orage", nom: "Nef des vents", type: "veh", c: 5, a: 4, pv: 5, po: 2, arme: "obus", elan: 1, txt: "Élan" },
+  leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante" },
+  bourrasque: { f: "orage", nom: "Bourrasque", type: "ord", c: 1, cible: "ennemi", txt: "Une unité ennemie recule d'une ligne, ou échange sa place avec celle de derrière" },
+  vent: { f: "orage", nom: "Vent porteur", type: "ord", c: 1, txt: "Vos unités gagnent Élan pour ce tour, et vous piochez 1 carte" },
+  nuages: { f: "orage", nom: "Lire les nuages", type: "ord", c: 3, txt: "Piochez 2 cartes ; le pouvoir de votre chef redevient disponible" },
+  cyclone: { f: "orage", nom: "Œil du cyclone", type: "log", c: 2, txt: "Au début de votre tour, 1 dégât à l'unité ennemie qui a le moins de PV" },
+  eclair: { f: "orage", nom: "Éclair", type: "mag", c: 2, cible: "ennemi", txt: "2 dégâts à une unité ennemie" },
+  chaine: { f: "orage", nom: "Foudre en chaîne", type: "mag", c: 4, cible: "ennemi", txt: "3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante" },
+  surcharge: { f: "orage", nom: "Surcharge", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Arc" },
 };

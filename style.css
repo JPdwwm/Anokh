@@ -1,4 +1,4 @@
-:root{color-scheme:light;--sol:#7d9160;--sol2:#6c8052;--nuit:#263126;--carte:#f3f4ec;--encre:#1c241c;--pacte:#17626b;--clans:#b5362a;--brumes:#54468c;--jaune:#ffd93b;--cible:#ff4f3a;--titre:"Saira Condensed","Arial Narrow",sans-serif}
+:root{color-scheme:light;--sol:#7d9160;--sol2:#6c8052;--nuit:#263126;--carte:#f3f4ec;--encre:#1c241c;--pacte:#17626b;--clans:#b5362a;--brumes:#54468c;--orage:#235aa6;--jaune:#ffd93b;--cible:#ff4f3a;--titre:"Saira Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--nuit);color:#f3f4ec;font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip}
@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:au
 .u{display:grid;grid-template-columns:62px minmax(0,1fr);height:100%;border-radius:7px;overflow:hidden}
 .art{display:grid;place-items:center;color:#fff;background:var(--f)}
 .art svg{width:88%;height:auto}
-.pacte{--f:var(--pacte)}.clans{--f:var(--clans)}.brumes{--f:var(--brumes)}
+.pacte{--f:var(--pacte)}.clans{--f:var(--clans)}.brumes{--f:var(--brumes)}.orage{--f:var(--orage)}
 .u .t{padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between}
 .u .nom{font:600 16px/1 var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{display:flex;gap:6px;align-items:center;font:700 18px/1 var(--titre)}
@@ -195,16 +195,19 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 .scene.part canvas{pointer-events:none}.scene.part p,.scene.part::before{opacity:0}
 .vise-sort{box-shadow:0 0 0 4px var(--jaune),0 0 22px 6px #ffd93b99!important;z-index:3}
 /* Journal */
-#journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.brumes{border-left-color:#a48df0}#journal>.sep{padding-left:0;border-left:0}
+#journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.brumes{border-left-color:#a48df0}#journal>.orage{border-left-color:#5cb0ff}#journal>.sep{padding-left:0;border-left:0}
 #journal ul{list-style:none;padding:2px 0 0 10px;color:#cfd6c8}#journal ul li{padding:1px 0;border:0}
-.lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte.brumes{color:#c9b8ff}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
+.lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte.brumes{color:#c9b8ff}.lien-carte.orage{color:#9fd2ff}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
 #texte-image{margin-top:12px;font-size:17px}
 
 /* Légion des Brumes */
 .brumes .art:not(:has(img)),.sans-image.brumes{background:radial-gradient(70% 60% at 50% 100%,#a6f2cd99,#0000),radial-gradient(60% 50% at 15% 80%,#c9b8ff66,#0000),linear-gradient(#2b2350,#54468c)}
+/* Hérauts de l'Orage */
+.orage .art:not(:has(img)),.sans-image.orage{background:radial-gradient(60% 50% at 70% 20%,#bfe4ffb3,#0000),radial-gradient(80% 60% at 20% 90%,#4a78c4,#0000),linear-gradient(#142a57,#2f66b0)}
+.sans-portrait{display:grid;place-items:center;width:64px;height:64px;flex:none;border-radius:5px;background:linear-gradient(#142a57,#2f66b0);color:#cfe9ff}.sans-portrait svg{width:46px;height:46px}
 .sans-image{display:grid;place-items:center;height:min(300px,40dvh);border-radius:7px;color:#fff;background:var(--f)}.sans-image svg{width:auto;height:70%}
-.rang.contre{grid-template-columns:repeat(4,1fr)}.rang.contre b{font-size:17px}.rang.contre span{padding:10px 4px;text-align:center}
-@media (max-width:480px){.rang.contre{grid-template-columns:repeat(2,1fr)}}
+.rang.contre{grid-template-columns:1.35fr repeat(4,1fr)}.rang.contre b{font-size:17px}.rang.contre span{padding:10px 4px;text-align:center}
+@media (max-width:480px){.rang.contre{grid-template-columns:repeat(2,1fr)}.rang.contre label:first-of-type{grid-column:1/-1}}
 .carte.sans .art{place-items:start center;padding-top:6px}.carte.sans .art svg{width:40%;opacity:.8}
 
 /* Barre du chef : ravitaillement en cristaux et bouton de pouvoir */
@@ -219,6 +222,7 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 #b-pouvoir.pacte{--h:#6fe6f5;border-color:#6fe6f5;background:radial-gradient(circle at 22px 50%,#2ea3b3,#0d4048)}#b-pouvoir.pacte svg{color:#ffd98a}
 #b-pouvoir.clans{--h:#ff8a3c;border-color:#ff9a4a;background:radial-gradient(circle at 22px 50%,#e2542a,#5e1409)}#b-pouvoir.clans svg{color:#ffc65c}
 #b-pouvoir.brumes{--h:#8ff7c6;border-color:#8ff7c6;background:radial-gradient(circle at 22px 50%,#6f57c9,#231a52)}#b-pouvoir.brumes svg{color:#bff9dc}
+#b-pouvoir.orage{--h:#7cc8ff;border-color:#8fd0ff;background:radial-gradient(circle at 22px 50%,#2f7fe0,#0c2350)}#b-pouvoir.orage svg{color:#d6edff}
 #b-pouvoir.allume{animation:appel 1.8s ease-in-out infinite}#b-pouvoir.eteint{filter:grayscale(.85) brightness(.62)}#b-pouvoir.choisi{outline:4px solid var(--jaune)}#b-pouvoir:focus-visible{outline:3px solid #fff}
 @keyframes appel{0%,100%{box-shadow:0 0 4px 0 var(--h)}50%{box-shadow:0 0 16px 4px var(--h)}}.calme #b-pouvoir.allume{animation:none;box-shadow:0 0 12px 2px var(--h)}
 @media(max-width:700px){#b-pouvoir>span{display:none}#b-pouvoir{padding:0 9px 0 7px;border-radius:12px}#b-pouvoir>b{right:-5px;top:0;translate:0 -30%}
