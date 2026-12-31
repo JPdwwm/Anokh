@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=96a61816">
+<link rel="stylesheet" href="style.css?v=a388cc00">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -62,7 +62,7 @@
   </aside>
   <section id="commande" aria-label="Votre main">
     <div id="avis-effets" role="status" hidden><p>Votre appareil demande de réduire les animations, donc les effets visuels sont coupés.</p><button id="b-anim-oui" type="button" class="fort">Activer les effets</button><button id="b-anim-non" type="button">Laisser coupés</button></div>
-    <div id="barre"><p id="info" aria-live="polite"></p><button id="b-fin" type="button" class="fort">Fin du tour <kbd>Espace</kbd></button></div>
+    <div id="barre"><p id="info" aria-live="polite"></p><button id="b-son-jeu" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3 1.9.8L19 3l2.800 2.800-1.700 2.600.8 1.900 3.100.7v4l-3.100.6-.8 1.900 1.700 2.600L19 22.900l-2.500-1.700-1.900.8L14 24h-4l-.6-2-1.900-.8L5 22.900 2.200 20.100l1.700-2.600-.8-1.900L0 15v-4l3.100-.7.8-1.900L2.200 5.800 5 3l2.500 1.800L9.400 4zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/></svg></button><button id="b-fin" type="button" class="fort">Fin du tour <kbd>Espace</kbd></button></div>
     <div id="rangee"><button id="deck" type="button" class="dos"></button><div id="main"></div></div>
   </section>
 </main>
@@ -147,7 +147,7 @@
     <label class="reglage" for="v-effets">Bruitages<input type="range" id="v-effets" min="0" max="100" step="5"><output for="v-effets"></output></label>
     <label class="reglage" for="v-anim">Effets visuels<input type="checkbox" id="v-anim"><output for="v-anim"></output></label>
     <label class="reglage" for="v-leger">Effets allégés<input type="checkbox" id="v-leger" aria-describedby="aide-leger"><output for="v-leger"></output></label>
-    <p class="credit" id="aide-leger">À activer si le jeu saccade ou si votre téléphone chauffe : moins de pluie, de brume et de particules.</p>
+    <p class="credit" id="aide-leger">Moins de pluie, de brume et de particules. Ce réglage s'active tout seul quand le jeu saccade ; cochez-le aussi si votre téléphone chauffe.</p>
     <label class="reglage" for="v-alerte">Alerte de fin de tour<input type="checkbox" id="v-alerte"><output for="v-alerte"></output></label>
     <p class="credit">Musique : « Battle Theme A », de cynicmusic. Bruitages : Kenney, et des auteurs d'OpenGameArt et de Freesound. Tous ceux-là sont libres de droits (CC0). Cri de guerre : universfield (Pixabay). Cloche : universfield (Pixabay). Barrissement, murmure, os, zombie et grognement : dragon-studio (Pixabay). Aigle : iedurodrigues (Pixabay). Coup de tonnerre : u_q2hb2391vb (Pixabay). Bois : freesound_community (Pixabay). Chants : freesound_community (Pixabay). Victoire : universfield (Pixabay). Défaite : olenchic (Pixabay).</p>
     <menu><button id="b-son-ok" class="fort">Retour au jeu</button></menu>
@@ -182,7 +182,7 @@
   </form>
 </dialog>
 
-<script src="mouvement.js?v=508dab28"></script>
+<script src="mouvement.js?v=867382fc"></script>
 <script src="cartes.js?v=85c38b9b"></script>
 <script src="moteur.js?v=566661fe"></script>
 <script src="bulles.js?v=4193d061"></script>
@@ -190,15 +190,15 @@
 <script src="effets.js?v=4b2cf2d5"></script>
 <script src="visee.js?v=efd94e8b"></script>
 <script src="sons-data.js?v=588ff86d"></script>
-<script src="sons.js?v=e3b37db1"></script>
+<script src="sons.js?v=c3183293"></script>
 <script src="scene.js?v=382021ca"></script>
 <script src="largage.js?v=bba54983"></script>
 <script src="pioche.js?v=327ea99a"></script>
-<script src="terrain.js?v=36331360"></script>
+<script src="terrain.js?v=f8cdf960"></script>
 <script src="relief.js?v=33a37652"></script>
 <script src="legende.js?v=e4214d68"></script>
 <script src="chefs.js?v=f7004698"></script>
-<script src="accueil.js?v=e7314454"></script>
-<script src="jeu.js?v=2ad5d104"></script>
+<script src="accueil.js?v=23e707fd"></script>
+<script src="jeu.js?v=8a8626d9"></script>
 </body>
 </html>

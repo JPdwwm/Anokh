@@ -24,15 +24,15 @@ const Accueil = (() => {
   let L = 0, H = 0, P = [], T = 0, avant = 0, foudre = null, dans = 2, flash = 0;
   const VAPEUR = { pacte: ["214,205,185", .5], clans: ["70,40,34", .8], brumes: ["150,215,190", .8], orage: ["120,140,175", .5] };
   function semer() {
-    const n = Mouvement.leger ? .3 : Math.min(1.3, .45 + L / 1500); P = []; foudre = null; const [c, o] = VAPEUR[armee];
+    const n = Mouvement.leger ? .25 : Mouvement.tactile ? .5 : Math.min(1.3, .45 + L / 1500); P = []; foudre = null; const [c, o] = VAPEUR[armee];
     for (let i = 5 + 5 * n; i-- > 0;) P.push({ t: "v", c, o: o * h(.5, 1), x: h(0, L), y: H * h(.55, 1.05), r: H * h(.3, .55), v: h(6, 20) * un([-1, 1]), s: h(0, 9) });
     if (armee === "orage") for (let i = 130 * n; i-- > 0;) P.push({ t: "p", x: h(0, L * 1.2), y: h(0, H), z: h(.4, 1) });
     if (armee === "clans" || armee === "pacte") for (let i = (armee === "clans" ? 90 : 46) * n; i-- > 0;) P.push({ t: "b", x: h(0, L), y: h(0, H), z: h(.35, 1) ** 2, s: h(0, 9) });
     if (armee === "brumes") for (let i = 12 * n; i-- > 0;) P.push({ t: "f", x: h(0, L), y: h(.2, 1) * H, s: h(0, 99), r: h(14, 34) });
   }
-  function mesurer() { const e = Mouvement.leger ? .6 : Math.min(1.25, devicePixelRatio || 1); L = boite.clientWidth; H = boite.clientHeight; toile.width = L * e; toile.height = H * e; g.setTransform(e, 0, 0, e, 0, 0); if (armee) semer(); }
+  function mesurer() { const e = Mouvement.leger ? .5 : Math.min(Mouvement.tactile ? .8 : 1.25, devicePixelRatio || 1); L = boite.clientWidth; H = boite.clientHeight; toile.width = L * e; toile.height = H * e; g.setTransform(e, 0, 0, e, 0, 0); if (armee) semer(); }
   function image(t) {
-    if (!boite.open || Mouvement.matches) { tourne = false; g.clearRect(0, 0, L, H); return; } requestAnimationFrame(image); if (Mouvement.leger && t - avant < 30) return;
+    if (!boite.open || Mouvement.matches) { tourne = false; g.clearRect(0, 0, L, H); return; } requestAnimationFrame(image); Mouvement.juger(t); if ((Mouvement.leger || Mouvement.tactile) && t - avant < 30) return;
     const dt = Math.max(0, Math.min(.05, (t - avant) / 1000)); avant = t; T += dt; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, L, H);
     vue.x += (vue.tx - vue.x) * Math.min(1, dt * 4); vue.y += (vue.ty - vue.y) * Math.min(1, dt * 4); if (!Mouvement.leger) { decorum.style.setProperty("--px", (vue.x + Math.sin(T / 3.1) * .35).toFixed(3)); decorum.style.setProperty("--py", (vue.y + Math.cos(T / 4.3) * .3).toFixed(3)); }
     for (const p of P) if (p.t === "v") { p.x += p.v * dt; const m = p.r * 1.3; if (p.x > L + m) p.x = -m; if (p.x < -m) p.x = L + m; poser(tache(p.c, 0), p.x, p.y + Math.sin(T * .3 + p.s) * 12, p.r * 2.8, p.r * 1.3, p.o * (.8 + .2 * Math.sin(T * .5 + p.s))); }
@@ -51,16 +51,43 @@ const Accueil = (() => {
   boite.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") { vue.tx = ev.clientX / L * 2 - 1; vue.ty = ev.clientY / H * 2 - 1; } }, { passive: true });
   function animer() { if (!boite.open) return; mesurer(); if (Mouvement.matches) { for (const v of ["--px", "--py"]) decorum.style.removeProperty(v); g.clearRect(0, 0, L, H); } else if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(image); } }
 
+  // --- Les images : personnage découpé, décor et flou du fond sont dessinés une seule fois, pour que le téléphone n'ait plus que des images à déplacer ---
+  const haut = matchMedia("(max-width:760px),(max-aspect-ratio:1/1)"), faites = new Map();
+  const charger = src => new Promise((oui, non) => { const i = new Image(); i.onload = () => oui(i); i.onerror = non; i.src = src; });
+  const feuille = (l, k) => { const c = document.createElement("canvas"); c.width = l; c.height = k; return c; };
+  function bords(k, l, ht) { // les bords se fondent dans le noir, et le coin en haut à droite s'efface
+    k.globalCompositeOperation = "destination-in"; const f = haut.matches ? k.createLinearGradient(0, 0, 0, ht) : k.createLinearGradient(0, 0, l, 0); for (const [p, o] of haut.matches ? [[0, 0], [.09, 1], [.74, 1], [1, 0]] : [[.02, 0], [.26, 1]]) f.addColorStop(p, `rgba(0,0,0,${o})`); k.fillStyle = f; k.fillRect(0, 0, l, ht);
+    k.globalCompositeOperation = "destination-out"; k.save(); k.translate(l, 0); k.scale(l * .24, ht * .15); const c = k.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(.72, "#000"); c.addColorStop(1, "#0000"); k.fillStyle = c; k.fillRect(-1, 0, 1, 1); k.restore();
+  }
+  function preparer(f) {
+    const cle = f + haut.matches; if (faites.has(cle)) return faites.get(cle); const a = adresses(f);
+    const p = Promise.all([a.image, a.masque, a.decor].map(charger)).then(([im, ma, de]) => {
+      const l = im.naturalWidth, k = im.naturalHeight, flou = feuille(36, 24), derriere = feuille(de.naturalWidth, de.naturalHeight), heros = feuille(l, k); let g = flou.getContext("2d"); g.drawImage(de, 0, 0, 36, 24); g.fillStyle = "#0008"; g.fillRect(0, 0, 36, 24);
+      const m = feuille(ma.naturalWidth, ma.naturalHeight); let decoupe = true; g = m.getContext("2d", { willReadFrequently: true }); g.drawImage(ma, 0, 0);
+      try { const d = g.getImageData(0, 0, m.width, m.height); for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = d.data[i]; g.putImageData(d, 0, 0); } catch { decoupe = false; } // page ouverte sans serveur : l'image reste entière
+      g = derriere.getContext("2d"); g.drawImage(decoupe ? de : im, 0, 0, derriere.width, derriere.height); if (decoupe) { g.fillStyle = "#0000002e"; g.fillRect(0, 0, derriere.width, derriere.height); } bords(g, derriere.width, derriere.height);
+      if (decoupe) { g = heros.getContext("2d"); g.drawImage(im, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(m, 0, 0, l, k); bords(g, l, k); }
+      flou.className = "fond"; derriere.className = "derriere"; heros.className = "devant"; return [flou, derriere, heros];
+    }); p.catch(() => faites.delete(cle)); faites.set(cle, p); return p;
+  }
+  function monter(f, anime) { // pose le nouveau décor quand il est prêt, et retire l'ancien
+    preparer(f).then(([flou, derriere, heros]) => {
+      if (f !== armee) return; const n = document.createElement("div"), c = document.createElement("div"), pl = [...decorum.querySelectorAll(".plan")]; n.className = "plan"; c.className = "cadre"; c.append(derriere, heros); n.append(flou, c); toile.before(n);
+      if (!anime || !pl.length) return pl.forEach(e => e.remove());
+      n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" }).onfinish = () => pl.forEach(e => e.remove()); if (!Mouvement.leger) heros.animate([{ translate: "7% 0" }, { translate: "0 0" }], { duration: 750, easing: "cubic-bezier(.16,.9,.3,1)" });
+    }, () => {});
+  }
+  haut.addEventListener("change", () => { if (armee) monter(armee, false); });
+
   // --- Le chef choisi ---
   function choisir(f, sec) {
-    if (f === armee) return; const premier = !armee; armee = f; boite.dataset.armee = f; const c = CHEFS[f], a = adresses(f), n = document.createElement("div"), pl = decorum.querySelectorAll(".plan"); n.className = "plan";
-    n.innerHTML = "<i class='fond'></i><div class='cadre'><i class='derriere'></i><i class='heros'></i></div>"; const q = s => n.querySelector(s).style; q(".fond").backgroundImage = q(".derriere").backgroundImage = `url("${a.decor}")`; q(".heros").backgroundImage = `url("${a.image}")`; q(".heros").maskImage = `url("${a.masque}")`;
-    toile.before(n); const anime = !Mouvement.matches && !sec && !premier; if (anime) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" }).onfinish = () => pl.forEach(e => e.remove()); n.querySelector(".heros").animate([{ translate: "7% 0" }, { translate: "0 0" }], { duration: 750, easing: "cubic-bezier(.16,.9,.3,1)" }); } else pl.forEach(e => e.remove());
+    if (f === armee) return; const premier = !armee; armee = f; boite.dataset.armee = f; const c = CHEFS[f], a = adresses(f);
+    const anime = !Mouvement.matches && !sec && !premier; monter(f, anime);
     fiche.innerHTML = `<h3>${c.nom}</h3><p class="armee"><svg aria-hidden="true"><use href="#emb-${f}"/></svg>${c.armee}</p><p>${STYLE[f]}</p><p class="don"><img src="${a.pouvoir}" alt=""><span><b>Pouvoir</b>${c.pouvoir}</span></p>`;
     if (anime) [...fiche.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(-18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 55, fill: "backwards", easing: "ease-out" }));
     if (L) semer();
   }
-  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "choc.ame", orage: "choc.eclair" }[ev.target.value]); } });
+  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "divers.legion", orage: "choc.eclair" }[ev.target.value]); } });
   boite.addEventListener("cancel", ev => { if (boite.dataset.mode === "debut") ev.preventDefault(); });
   addEventListener("mouvement", animer); addEventListener("resize", () => { if (boite.open) animer(); });
   graver();
@@ -73,7 +100,10 @@ const Accueil = (() => {
       choisir(boite.querySelector("input[name=armee]:checked").value, true); boite.showModal(); boite.scrollTop = 0; (rep ? non : oui).focus({ preventScroll: true, focusVisible: false }); animer();
     },
     // L'accueil s'efface en s'approchant du chef, pendant que le jeu démarre dessous
-    quitter() { if (Mouvement.matches || document.hidden) return; const v = decorum.cloneNode(true); v.classList.add("adieu"); v.dataset.armee = armee; document.body.append(v); v.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.16)" }], { duration: 620, easing: "ease-in", fill: "forwards" }).onfinish = () => v.remove(); setTimeout(() => v.remove(), 900); },
+    quitter() {
+      if (Mouvement.matches || document.hidden) return; const v = document.createElement("div"); v.className = "scene-accueil adieu"; v.append(...decorum.querySelectorAll(".plan")); armee = null; document.body.append(v); // le décor sera remonté à la prochaine ouverture
+      v.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.16)" }], { duration: 620, easing: "ease-in", fill: "forwards" }).onfinish = () => v.remove(); setTimeout(() => v.remove(), 900);
+    },
     etat: () => ({ ouvert: boite.open, mode: boite.dataset.mode, armee, tourne, n: P.length, plans: decorum.querySelectorAll(".plan").length }),
   };
 })();

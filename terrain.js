@@ -132,7 +132,7 @@ const Terrain = (() => {
   function semer(c) { c.P = []; c.eclair = null; if (c.f && c.l > 0 && c.h > 0) METEO[c.f].semer(c, niveau().n); c.seme = true; }
   function image(t) {
     if (!actif) return;
-    requestAnimationFrame(image); if (accueil.open) { avant = t; return; } // rien à voir sous l'accueil
+    requestAnimationFrame(image); Mouvement.juger(t); if (accueil.open) { avant = t; return; } // rien à voir sous l'accueil
     const brut = (t - avant) / 1000, N = niveau(); if (brut < 1 / N.ips - .004) return; avant = t;
     // Trop lent pendant plusieurs secondes : moins de particules, sans toucher au réglage du joueur
     if (brut < .4 && !Mouvement.leger && !baisse) { lent = lent * .985 + brut * .015; if (lent > (N.ips === 30 ? .055 : .034)) { baisse = 1; mesurer(); cotes.forEach(c => c.seme = false); return; } }
