@@ -211,22 +211,24 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 .carte.sans .art{place-items:start center;padding-top:6px}.carte.sans .art svg{width:40%;opacity:.8}
 
 /* Barre du chef : ravitaillement en cristaux et bouton de pouvoir */
-.barre-chef{display:flex;gap:8px;flex:0 0 auto;align-items:stretch;height:clamp(44px,6.8dvh,60px)}.barre-chef .chef{flex:1 1 0;min-width:0;height:100%;grid-template-columns:auto minmax(0,1fr) auto auto}
+.barre-chef{display:flex;gap:8px;flex:0 0 auto;align-items:stretch;height:clamp(48px,8dvh,72px)}.barre-chef .chef{flex:1 1 0;min-width:0;height:100%;grid-template-columns:auto minmax(0,1fr) auto}
 .chef>span:not(.pv,.rav){min-width:0}.chef>span:not(.pv,.rav) b,.chef small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rav{display:flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;background:#0009;box-shadow:inset 0 0 0 1px #ffd93b66}
-.chef .rav b{font:700 28px/1 var(--titre);color:#ffe45c;text-shadow:0 0 10px #ffd000,0 0 3px #ffb300;margin-right:5px;min-width:15px;text-align:center}
+.rav b{font:700 28px/1 var(--titre);color:#ffe45c;text-shadow:0 0 10px #ffd000,0 0 3px #ffb300;margin-right:5px;min-width:15px;text-align:center}
 .rav i{width:13px;height:22px;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:#ffffff2e}
 .rav i.plein{background:linear-gradient(135deg,#fffbd6 10%,#ffd93b 45%,#ff9d00)}.rav:has(.plein){filter:drop-shadow(0 0 6px #ffc400cc)}
-#b-pouvoir{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:7px;min-height:0;margin:0;padding:0 34px 0 8px;border:2px solid;border-radius:30px;color:#fff;font:700 18px/1 var(--titre)}
-#b-pouvoir svg{width:34px;height:34px;flex:none}#b-pouvoir>b{position:absolute;right:6px;top:50%;translate:0 -50%;width:23px;height:23px;border-radius:50%;background:var(--jaune);color:var(--encre);font:700 16px/23px var(--titre)}
-#b-pouvoir.pacte{--h:#6fe6f5;border-color:#6fe6f5;background:radial-gradient(circle at 22px 50%,#2ea3b3,#0d4048)}#b-pouvoir.pacte svg{color:#ffd98a}
-#b-pouvoir.clans{--h:#ff8a3c;border-color:#ff9a4a;background:radial-gradient(circle at 22px 50%,#e2542a,#5e1409)}#b-pouvoir.clans svg{color:#ffc65c}
-#b-pouvoir.brumes{--h:#8ff7c6;border-color:#8ff7c6;background:radial-gradient(circle at 22px 50%,#6f57c9,#231a52)}#b-pouvoir.brumes svg{color:#bff9dc}
-#b-pouvoir.orage{--h:#7cc8ff;border-color:#8fd0ff;background:radial-gradient(circle at 22px 50%,#2f7fe0,#0c2350)}#b-pouvoir.orage svg{color:#d6edff}
+/* Pouvoir : l'image entre le cadre du chef et le ravitaillement ; son symbole part vers la cible */
+#b-pouvoir{--h:#6fe6f5;flex:0 0 auto;position:relative;width:clamp(96px,15dvh,132px);min-height:0;margin:0;padding:0;border:2px solid var(--h);border-radius:8px;background:var(--encre);color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#b-pouvoir.clans{--h:#ff9a4a}#b-pouvoir.brumes{--h:#8ff7c6}#b-pouvoir.orage{--h:#8fd0ff}
+#b-pouvoir img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:6px;pointer-events:none}
+#b-pouvoir>span{position:absolute;inset:auto 0 0;padding:9px 0 3px;border-radius:0 0 6px 6px;background:linear-gradient(#0000,#0f150fd9 65%);font:700 16px/1 var(--titre);text-shadow:0 1px 3px #000}
+#b-pouvoir>b{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--jaune);color:var(--encre);font:700 17px/24px var(--titre);box-shadow:0 1px 3px #000a}
+#rav{display:flex;flex:none}#rav .rav{border-radius:8px}#visee.ami .trait{stroke:var(--jaune)}#visee.ami .mire{fill:#ffd93b40;stroke:var(--jaune)}
 #b-pouvoir.allume{animation:appel 1.8s ease-in-out infinite}#b-pouvoir.eteint{filter:grayscale(.85) brightness(.62)}#b-pouvoir.choisi{outline:4px solid var(--jaune)}#b-pouvoir:focus-visible{outline:3px solid #fff}
 @keyframes appel{0%,100%{box-shadow:0 0 4px 0 var(--h)}50%{box-shadow:0 0 16px 4px var(--h)}}.calme #b-pouvoir.allume{animation:none;box-shadow:0 0 12px 2px var(--h)}
-@media(max-width:700px){#b-pouvoir>span{display:none}#b-pouvoir{padding:0 9px 0 7px;border-radius:12px}#b-pouvoir>b{right:-5px;top:0;translate:0 -30%}
-.barre-chef .chef{gap:7px;padding-right:7px}.barre-chef .chef{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr 1fr;row-gap:0}.barre-chef .chef>img{grid-row:1/3}.barre-chef .chef>span:not(.pv,.rav){grid-column:2;grid-row:1}.barre-chef .chef>span:not(.pv) small{display:none}.barre-chef .pv{grid-row:1/3;grid-column:3}.barre-chef .rav{grid-column:2;grid-row:2;justify-self:start;padding:0 7px}.barre-chef .chef .rav b{font-size:19px;margin-right:3px}.barre-chef .rav i{width:9px;height:14px}.barre-chef .chef>span b{font-size:16px}}
+@media(max-width:700px){.barre-chef{gap:7px}#b-pouvoir{width:72px}#b-pouvoir.pacte img{object-position:88% 0}#b-pouvoir>span{font-size:14px}
+.barre-chef .chef{gap:0 7px;padding-right:6px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr 1fr}.barre-chef .chef>img{grid-row:1/3}.barre-chef .chef>span:not(.pv){align-self:end}.barre-chef .chef small{font-size:12px}.barre-chef .chef>span:not(.pv) small{display:none}.barre-chef .chef>span b{font-size:15px}.barre-chef .pv{grid-column:2;grid-row:2;justify-self:start;align-self:start;font-size:22px;line-height:1}
+#rav .rav{flex-wrap:wrap;align-content:center;gap:2px 3px;width:84px;padding:3px 5px}#rav .rav b{font-size:19px;margin:0;min-width:12px}#rav .rav i{width:9px;height:13px}}
 
 /* Deck et cartes jouables */
 #rangee{display:flex;gap:8px;min-width:0}#main{flex:1 1 0;min-width:0}#main.cachee{visibility:hidden}
@@ -245,7 +247,7 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 .case.profite{box-shadow:0 0 0 4px #6dff9a,0 0 20px 5px #35e873b3!important;z-index:3}.gain{position:absolute;right:6px;top:50%;translate:0 -50%;padding:4px 8px;border-radius:5px;background:#0a7a3c;color:#fff;font:700 clamp(13px,24cqh,17px)/1 var(--titre);pointer-events:none;box-shadow:0 0 0 1px #6dff9a}
 @container (max-width:150px){.gain{right:2px;top:auto;bottom:1px;translate:none;padding:2px 4px;font-size:12px}}
 .case.utile[data-plus]:not(.plein)::after{content:"Peut attaquer d'ici" attr(data-plus)}.case.inerte[data-plus]:not(.plein)::after{content:"N'attaque pas d'ici" attr(data-plus)}
-.case.plein.poser.survol::before,.case.plein.utile:hover::before,.case.plein.inerte:hover::before{content:"Revient en main";position:absolute;inset:auto 0 0 0;z-index:2;padding:3px;text-align:center;background:var(--jaune);color:var(--encre);font:700 14px/1.1 var(--titre)}
+.case.plein:is(.utile,.inerte).survol::before,.case.plein.utile:hover::before,.case.plein.inerte:hover::before{content:"Revient en main";position:absolute;inset:auto 0 0 0;z-index:2;padding:3px;text-align:center;background:var(--jaune);color:var(--encre);font:700 14px/1.1 var(--titre)}
 /* Relève */
 .case.se-leve{overflow:hidden;box-shadow:0 0 0 4px #8ff7c6,0 0 34px 10px #4dffaa!important;z-index:4}
 .releve-mot{position:fixed;padding:6px 16px 7px;border-radius:24px;background:#032417d9;box-shadow:0 0 0 2px #8ff7c6,0 0 24px 4px #1cff96;z-index:47;translate:-50% -50%;pointer-events:none;white-space:nowrap;font:700 clamp(22px,3.4dvh,34px)/1 var(--titre);color:#d8ffec;text-shadow:0 0 4px #04331f,0 2px 3px #000,0 0 16px #1cff96,0 0 30px #1cff96;animation:lever 1.5s ease-out both}
