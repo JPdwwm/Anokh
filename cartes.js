@@ -6,6 +6,7 @@
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
 // releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
 // elan : Élan, peut se déplacer et attaquer au même tour ; arc : Arc, son attaque touche aussi une voisine de la cible
+// masque : Masque, l'unité arrive cachée ; l'adversaire ne voit que sa case, et sa première attaque ne subit pas de riposte
 // legende : la créature traverse l'écran quand la carte est jouée (legende.js)
 // cible : "ennemi", "allie" ou "case" (une de vos cases vides)
 // type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
@@ -14,6 +15,7 @@ const CHEFS = {
   clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", arme: "feu", img: 1 },
   brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides", arme: "ame", img: 1 },
   orage: { armee: "Hérauts de l'Orage", nom: "Ylva Haut-Vent", pouvoir: "Un éclair fait 1 dégât à une unité ennemie", arme: "eclair", img: 1 },
+  masques: { armee: "Cour des Masques", nom: "Lysandre Mille-Visages", pouvoir: "Masque une unité alliée : cachée, elle attaque sans riposte", arme: "masque", img: 1 },
 };
 const COUT_POUVOIR = 2, PV_CHEF = 20;
 const CARTES = {
@@ -93,4 +95,23 @@ const CARTES = {
   eclair: { f: "orage", nom: "Éclair", type: "mag", c: 2, cible: "ennemi", txt: "2 dégâts à une unité ennemie", img: 1 },
   chaine: { f: "orage", nom: "Foudre en chaîne", type: "mag", c: 4, cible: "ennemi", txt: "3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante", img: 1 },
   surcharge: { f: "orage", nom: "Surcharge", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Arc", img: 1 },
+
+  mimes: { f: "masques", nom: "Mimes du parvis", type: "inf", c: 1, a: 1, pv: 2, po: 1, arme: "epee", masque: 1, txt: "Masque", img: 1 },
+  spadassins: { f: "masques", nom: "Spadassins", type: "inf", c: 2, a: 2, pv: 3, po: 1, arme: "epee", masque: 1, txt: "Masque", img: 1 },
+  espionnes: { f: "masques", nom: "Espionnes de cour", type: "inf", c: 3, a: 2, pv: 3, po: 1, arme: "epee", txt: "Arrivée : copiez une carte de la main adverse, au hasard", img: 1 },
+  hallebardiers: { f: "masques", nom: "Gardes du palais", type: "inf", c: 3, a: 3, pv: 5, po: 1, arme: "lance", img: 1 },
+  assassins: { f: "masques", nom: "Assassins au stylet", type: "inf", c: 4, a: 4, pv: 2, po: 3, arme: "epee", masque: 1, txt: "Masque", img: 1 },
+  courriers: { f: "masques", nom: "Courriers de minuit", type: "cav", c: 2, a: 2, pv: 2, po: 2, arme: "fleche", masque: 1, txt: "Masque", img: 1 },
+  arlequins: { f: "masques", nom: "Arlequins montés", type: "cav", c: 3, a: 3, pv: 3, po: 1, arme: "lance", masque: 1, txt: "Masque", img: 1 },
+  jumeaux: { f: "masques", nom: "Cavaliers jumeaux", type: "cav", c: 5, a: 3, pv: 3, po: 2, arme: "lance", masque: 1, txt: "Masque. Arrivée : son Reflet apparaît", img: 1 },
+  feux: { f: "masques", nom: "Mortier à feux d'artifice", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "feu", img: 1 },
+  orgue: { f: "masques", nom: "Orgue de barbarie", type: "art", c: 5, a: 5, pv: 4, po: 3, arme: "obus", txt: "Arrivée : vos unités voisines mettent un masque", img: 1 },
+  carrosse: { f: "masques", nom: "Carrosse noir", type: "veh", c: 4, a: 3, pv: 5, po: 1, arme: "epee", txt: "Détruit : des Mimes masqués en sortent", img: 1 },
+  marionnette: { f: "masques", nom: "Grande Marionnette", type: "veh", c: 8, a: 5, pv: 6, po: 2, arme: "griffe", cible: "ennemi", txt: "Arrivée : le Reflet d'une unité ennemie rejoint votre camp", legende: 1, img: 1 },
+  fauxordres: { f: "masques", nom: "Faux ordres", type: "ord", c: 2, cible: "ennemi", txt: "Une unité ennemie change de couloir et ne fera rien à son prochain tour", img: 1 },
+  larcin: { f: "masques", nom: "Vol à la tire", type: "ord", c: 2, txt: "Volez une carte de la main adverse, au hasard", img: 1 },
+  bal: { f: "masques", nom: "Bal masqué", type: "ord", c: 4, txt: "Toutes vos unités mettent un masque", img: 1 },
+  loge: { f: "masques", nom: "Loge secrète", type: "log", c: 3, txt: "Au début de votre tour, votre unité la plus forte met un masque", img: 1 },
+  miroirs: { f: "masques", nom: "Jeu de miroirs", type: "mag", c: 2, cible: "allie", txt: "Un Reflet d'une unité alliée apparaît. Les deux se masquent et se mélangent", img: 1 },
+  baiser: { f: "masques", nom: "Baiser empoisonné", type: "mag", c: 3, cible: "ennemi", txt: "3 dégâts à une unité ennemie, ou 5 si vous avez une unité masquée", img: 1 },
 };

@@ -5,8 +5,13 @@
 <title>Anokh</title>
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="anokh.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#0c130f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=519193d5">
+<link rel="stylesheet" href="style.css?v=809a9d0f">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -31,6 +36,8 @@
   <symbol id="emb-brumes" viewBox="0 0 40 40"><path d="M20 2Q34 2 34 16q0 7-4 10v6q-2 2-4 0-1.500 5-4 6h-4q-2.500-1-4-6-2 2-4 0v-6q-4-3-4-10Q6 2 20 2z" fill="currentColor"/><g fill="#20184a"><ellipse cx="14" cy="17" rx="4" ry="4.800"/><ellipse cx="26" cy="17" rx="4" ry="4.800"/><path d="M20 22l2 5h-4z"/><path d="M16 30v6M20 30v7M24 30v6" stroke="#20184a" stroke-width="1.300"/></g></symbol>
   <symbol id="arme-eclair" viewBox="0 0 84 34"><path d="M1 19L31 3l-4 9 24-7-3 8 35 4-37 12 4-9-24 9 5-10z" fill="#eaf7ff" stroke="#123a75" stroke-width="1.800" stroke-linejoin="round"/><path d="M12 17l16-8-3 8 20-6-2 6 24 1" fill="none" stroke="#5cb8ff" stroke-width="2.200"/></symbol>
   <symbol id="emb-orage" viewBox="0 0 40 40"><path d="M11 23a8 8 0 0 1-1-15.900A11 11 0 0 1 30.500 9 7.200 7.200 0 0 1 31 23z" fill="currentColor"/><path d="M22 15l-9 12h6l-3 11 12-15h-7l4-8z" fill="#fff6b0" stroke="#0d2a5e" stroke-width="1.500" stroke-linejoin="round"/></symbol>
+  <symbol id="arme-masque" viewBox="0 0 84 34"><path d="M12 9q14-7 30 0 16-7 30 0 2 19-15 21-11-1-15-10-4 9-15 10Q10 28 12 9z" fill="#ff7db8" stroke="#3a0820" stroke-width="1.800"/><path d="M20 14q8-4 15 3-8 6-15-3zM64 14q-8-4-15 3 8 6 15-3z" fill="#23040f"/><path d="M14 10q13-5 28 1 15-6 28-1" fill="none" stroke="#ffe3f0" stroke-width="1.800"/><path d="M42 9q-5-5 0-9 5 4 0 9z" fill="url(#laiton)" stroke="#3b2509"/></symbol>
+  <symbol id="emb-masques" viewBox="0 0 40 40"><path d="M2 13q9-6 18 0 9-6 18 0 1 17-10 18-6 0-8-7-2 7-8 7Q1 30 2 13z" fill="currentColor"/><path d="M7 17q5-3 9 2-5 4-9-2zM33 17q-5-3-9 2 5 4 9-2z" fill="#4a0c2c"/><path d="M20 12q-4-6 0-11 4 5 0 11zM14 11Q8 8 7 2q6 2 7 9zM26 11q6-3 7-9-6 2-7 9z" fill="currentColor"/></symbol>
   <symbol id="arme-epee" viewBox="0 0 84 34"><path d="M24 12h44l14 5-14 5H24z" fill="#e8eef0" stroke="#1a2228" stroke-width="1.5"/><path d="M26 17h48" stroke="#8ea0a8" stroke-width="2"/><path d="M19 5h6v24h-6z" fill="url(#laiton)" stroke="#3b2509"/><path d="M5 14h14v6H5z" fill="#4a2c1a" stroke="#20120a"/><circle cx="4.5" cy="17" r="4" fill="url(#laiton)" stroke="#3b2509"/></symbol>
   <symbol id="arme-lance" viewBox="0 0 84 34"><path d="M1 15h56v4H1z" fill="#6b4526" stroke="#20120a"/><path d="M54 17q6-9 13-8l16 8-16 8q-7 1-13-8z" fill="#eef2f0" stroke="#1a2228" stroke-width="1.5"/><path d="M58 17h20" stroke="#8ea0a8" stroke-width="1.5"/><path d="M50 13l-11-8 2 8-9-3 7 7-8 5 10-1-3 7 12-8z" fill="#b5362a" stroke="#3a0f0a"/></symbol>
   <symbol id="arme-fleche" viewBox="0 0 84 34"><path d="M8 15.500h58v3H8z" fill="#8a6238" stroke="#20120a"/><path d="M62 9l21 8-21 8 5-8z" fill="#fff6df" stroke="#1a1208" stroke-width="1.5"/><path d="M2 6h12l9 9H11zM2 28h12l9-9H11z" fill="#ff7a2a" stroke="#4a1406"/></symbol>
@@ -48,11 +55,12 @@
   <section id="table" aria-label="Champ de bataille">
     <div id="chef1" class="chef"></div>
     <div id="camp1" class="camp haut"></div>
+    <button id="b-journal" type="button" aria-expanded="false" aria-controls="tiroir">Menu et journal</button>
     <div id="no-mans-land"><span id="tour"></span></div>
     <div id="camp0" class="camp bas"></div>
     <div class="barre-chef"><div id="chef0" class="chef"></div><button id="b-pouvoir" type="button"></button><div id="rav"></div></div>
   </section>
-  <aside>
+  <aside id="tiroir">
     <header>
       <h1>Anokh</h1>
       <div><button id="b-regles" type="button">Règles</button><button id="b-son" type="button">Réglages</button><button id="b-nouvelle" type="button">Nouvelle partie</button></div>
@@ -63,20 +71,21 @@
   <section id="commande" aria-label="Votre main">
     <div id="avis-effets" role="status" hidden><p>Votre appareil demande de réduire les animations, donc les effets visuels sont coupés.</p><button id="b-anim-oui" type="button" class="fort">Activer les effets</button><button id="b-anim-non" type="button">Laisser coupés</button></div>
     <div id="barre"><p id="info" aria-live="polite"></p><button id="b-son-jeu" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3 1.9.8L19 3l2.800 2.800-1.700 2.600.8 1.900 3.100.7v4l-3.100.6-.8 1.900 1.700 2.600L19 22.900l-2.500-1.700-1.900.8L14 24h-4l-.6-2-1.900-.8L5 22.900 2.200 20.100l1.700-2.600-.8-1.900L0 15v-4l3.100-.7.8-1.900L2.200 5.800 5 3l2.500 1.800L9.400 4zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/></svg></button><button id="b-fin" type="button" class="fort">Fin du tour <kbd>Espace</kbd></button></div>
-    <div id="rangee"><button id="deck" type="button" class="dos"></button><div id="main"></div></div>
+    <div id="rangee"><div id="main"></div><div id="deck" role="img" class="dos"></div></div>
   </section>
 </main>
 
 <dialog id="d-nouvelle" aria-label="Anokh, nouvelle partie">
   <div class="scene-accueil" aria-hidden="true"><canvas></canvas></div>
   <form method="dialog">
-    <header><div class="titre-jeu"></div><p>Quatre armées, un champ de bataille</p></header>
+    <header><div class="titre-jeu"></div></header>
     <div class="fiche-chef" aria-live="polite"></div>
     <div class="armees" role="radiogroup" aria-label="Votre armée">
       <label><input type="radio" name="armee" id="a-pacte" value="pacte" checked><span class="pacte"><img src="images/vignette/chef-pacte.jpg" alt=""><b>Pacte</b></span></label>
       <label><input type="radio" name="armee" id="a-clans" value="clans"><span class="clans"><img src="images/vignette/chef-clans.jpg" alt=""><b>Clans</b></span></label>
       <label><input type="radio" name="armee" id="a-brumes" value="brumes"><span class="brumes"><img src="images/vignette/chef-brumes.jpg" alt=""><b>Légion</b></span></label>
       <label><input type="radio" name="armee" id="a-orage" value="orage"><span class="orage"><img src="images/vignette/chef-orage.jpg" alt=""><b>Orage</b></span></label>
+      <label><input type="radio" name="armee" id="a-masques" value="masques"><span class="masques"><img src="images/vignette/chef-masques.jpg" alt=""><b>Cour</b></span></label>
     </div>
     <div class="choix-partie" role="radiogroup" aria-labelledby="t-contre"><p id="t-contre">Contre</p>
       <label><input type="radio" name="contre" id="c-hasard" value="hasard" checked><span>Au hasard</span></label>
@@ -84,6 +93,7 @@
       <label><input type="radio" name="contre" id="c-clans" value="clans"><span>Clans</span></label>
       <label><input type="radio" name="contre" id="c-brumes" value="brumes"><span>Légion</span></label>
       <label><input type="radio" name="contre" id="c-orage" value="orage"><span>Orage</span></label>
+      <label><input type="radio" name="contre" id="c-masques" value="masques"><span>Cour</span></label>
     </div>
     <div class="choix-partie" role="radiogroup" aria-labelledby="t-n"><p id="t-n">Unités par ligne</p>
       <label><input type="radio" name="n" id="n-1" value="1"><span>1</span></label>
@@ -91,14 +101,13 @@
       <label><input type="radio" name="n" id="n-3" value="3"><span>3</span></label>
     </div>
     <menu><button id="b-lancer" value="oui" class="fort">Lancer la partie</button><button id="b-guide" value="guide">Partie guidée</button><button id="b-annuler" value="non">Retour au jeu</button><span><button id="b-regles-accueil" type="button">Règles</button><button id="b-son-accueil" type="button">Réglages</button></span></menu>
-    <p class="credit accueil-ia">Illustrations créées avec l'IA (Bing Image Creator)</p>
   </form>
 </dialog>
 
 <dialog id="d-regles">
   <form method="dialog">
     <h2>Règles en bref</h2>
-    <p>Réduisez le chef adverse à 0 PV. Une unité peut le frapper si la colonne ennemie en face d'elle est vide.</p>
+    <p>Réduisez le chef adverse à 0 PV. Une unité peut le frapper si le couloir ennemi en face d'elle est vide.</p>
     <p><b>Pour tout comprendre d'une unité :</b> laissez la souris sur son attaque, sa portée, sa défense ou un lien jaune. Au doigt, appuyez longuement sur l'unité.</p>
     <h3>À votre tour</h3>
     <ol>
@@ -108,18 +117,20 @@
       <li>Pour attaquer, choisissez une unité : son arme apparaît. Dirigez-la vers une cible en rouge, puis cliquez, ou glissez directement de l'unité à la cible. Au doigt, touchez la cible.</li>
       <li>Avant de valider, une <b>tête de mort</b> marque chaque unité que l'attaque détruirait, la vôtre comprise. Sur les autres, « reste » indique les PV après le combat. « Se relève » marque une unité qui reviendrait avec 1 PV grâce à la Relève. « Riposte mortelle » marque une cible dont la riposte détruirait votre unité.</li>
       <li>Cartes, attaques et déplacements se font dans l'ordre que vous voulez, tant qu'il vous reste du ravitaillement ou des unités prêtes. Le tour s'arrête quand vous cliquez sur Fin du tour.</li>
-      <li>Au début du tour, touchez votre deck pour piocher. Au clavier, Espace pioche, puis finit le tour.</li>
+      <li>Au début de votre tour, vous piochez une carte automatiquement. Au clavier, Espace finit le tour.</li>
       <li>Une fois par tour, utilisez le pouvoir de votre chef pour 2 ravitaillements : touchez son image, à côté de votre chef, et dirigez le symbole vers sa cible, ou glissez directement jusqu'à elle.</li>
       <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main. Le jeu vous demande de confirmer avant.</li>
     </ol>
-    <p>Avec Charge, une unité peut agir dès le tour où elle arrive, même contre le chef si la colonne en face est vide. Blindage retire 1 dégât à chaque coup reçu.</p>
+    <p>Avec Charge, une unité peut agir dès le tour où elle arrive, même contre le chef si le couloir en face est vide. Blindage retire 1 dégât à chaque coup reçu.</p>
     <p>Relève : l'unité détruite revient une fois sur sa case, avec 1 PV. Vol de vie : l'unité récupère autant de PV qu'elle inflige de dégâts. Le cimetière de la Légion contient ses unités détruites, sauf les Revenants.</p>
     <p>Élan : l'unité peut se déplacer et attaquer au même tour, dans l'ordre que vous voulez. Arc : quand elle attaque une unité, l'éclair fait aussi 1 dégât à une unité voisine de la cible, à celle qui a le moins de PV.</p>
-    <h3>La colonne et la portée</h3>
-    <p>Une unité n'attaque que dans sa propre colonne. Déplacez-la sur le côté pour changer de cible. Les ordres et la magie touchent partout.</p>
+    <p>Masque : l'adversaire ne voit ni le nom ni les chiffres de l'unité, et elle attaque sans subir de riposte. Le masque tombe quand elle attaque ou subit des dégâts. L'ordinateur non plus ne sait pas qui se cache sous vos masques.</p>
+    <p>Reflet : copie d'une unité, avec la même attaque et 1 PV. Détruit ou remplacé, il disparaît.</p>
+    <h3>Le couloir et la portée</h3>
+    <p>Une unité n'attaque que dans son propre couloir, droit devant elle. Déplacez-la dans un autre couloir pour changer de cible. Les ordres et la magie touchent partout.</p>
     <p><b>D'où attaquer :</b> les barres en haut de chaque carte montrent les lignes d'où l'unité peut attaquer. Placée ailleurs, son insigne d'attaque est barré.</p>
-    <p><b>Qui viser :</b> l'épée, la lance ou la cible sous le nom d'une unité donne sa portée, de 1 à 3 : combien d'unités ennemies elle peut viser dans sa colonne, en partant du front. Les cases vides ne comptent pas.</p>
-    <p>Quand cette colonne est entièrement vide, le champ est libre : elle peut frapper le chef, quelle que soit sa portée.</p>
+    <p><b>Qui viser :</b> l'épée, la lance ou la cible sous le nom d'une unité donne sa portée, de 1 à 3 : combien d'unités ennemies elle peut viser dans son couloir, en partant du front. Les cases vides ne comptent pas.</p>
+    <p>Quand ce couloir est entièrement vide, le champ est libre : elle peut frapper le chef, quelle que soit sa portée.</p>
     <h3>Les unités</h3>
     <ul>
       <li><b>Infanterie</b> et <b>véhicule</b> attaquent depuis le front.</li>
@@ -177,29 +188,28 @@
     <h2 id="titre-image"></h2>
     <div id="grande"></div>
     <p id="texte-image"></p>
-    <p class="credit" id="credit-image">Illustration créée avec l'IA (Bing Image Creator)</p>
     <menu><button id="b-fermer" class="fort">Retour au jeu</button></menu>
   </form>
 </dialog>
 
 <script src="mouvement.js?v=867382fc"></script>
-<script src="cartes.js?v=85c38b9b"></script>
-<script src="moteur.js?v=566661fe"></script>
-<script src="bulles.js?v=4193d061"></script>
-<script src="effets2d.js?v=32cd483d"></script>
-<script src="effets.js?v=4b2cf2d5"></script>
+<script src="cartes.js?v=eeee89c0"></script>
+<script src="moteur.js?v=9b970e65"></script>
+<script src="bulles.js?v=df6e2915"></script>
+<script src="effets2d.js?v=9cb76bb0"></script>
+<script src="effets.js?v=4de58588"></script>
 <script src="visee.js?v=efd94e8b"></script>
-<script src="sons-data.js?v=588ff86d"></script>
-<script src="sons.js?v=2559ff19"></script>
-<script src="scene.js?v=382021ca"></script>
-<script src="largage.js?v=bba54983"></script>
-<script src="pioche.js?v=327ea99a"></script>
-<script src="terrain.js?v=f8cdf960"></script>
+<script src="sons-data.js?v=06573548"></script>
+<script src="sons.js?v=64f9666c"></script>
+<script src="scene.js?v=bf0bed7b"></script>
+<script src="largage.js?v=798e9c9d"></script>
+<script src="pioche.js?v=a1bf80e0"></script>
+<script src="terrain.js?v=52aa9d02"></script>
 <script src="relief.js?v=33a37652"></script>
-<script src="legende.js?v=e4214d68"></script>
-<script src="chefs.js?v=b6e06e52"></script>
-<script src="guide.js?v=0a02c4c7"></script>
-<script src="accueil.js?v=6e6609a4"></script>
-<script src="jeu.js?v=c900694a"></script>
+<script src="legende.js?v=b9936f0b"></script>
+<script src="chefs.js?v=9d17f52c"></script>
+<script src="guide.js?v=557a11d8"></script>
+<script src="accueil.js?v=924eaaa8"></script>
+<script src="jeu.js?v=d2486a90"></script>
 </body>
 </html>

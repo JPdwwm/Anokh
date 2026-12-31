@@ -3,7 +3,7 @@
 const Chefs = (() => {
   const PLEIN = 20, TAU = Math.PI * 2, h = (a, b) => a + Math.random() * (b - a), borne = x => Math.max(0, Math.min(1, x)), doux = x => { x = borne(x); return x * x * (3 - 2 * x); };
   // creux : la fissure ; bord : son arête éclairée ; feu : la lueur qui en sort
-  const TON = { pacte: { creux: "#120c04", bord: "#ffe2a0", feu: "#ffb53d", rgb: "255,190,90" }, clans: { creux: "#140402", bord: "#ffb35c", feu: "#ff5a14", rgb: "255,110,30" }, brumes: { creux: "#06140f", bord: "#c9ffe6", feu: "#4dffaa", rgb: "120,255,190" }, orage: { creux: "#04102a", bord: "#f2faff", feu: "#4d9dff", rgb: "150,205,255" } };
+  const TON = { pacte: { creux: "#120c04", bord: "#ffe2a0", feu: "#ffb53d", rgb: "255,190,90" }, clans: { creux: "#140402", bord: "#ffb35c", feu: "#ff5a14", rgb: "255,110,30" }, brumes: { creux: "#06140f", bord: "#c9ffe6", feu: "#4dffaa", rgb: "120,255,190" }, orage: { creux: "#04102a", bord: "#f2faff", feu: "#4d9dff", rgb: "150,205,255" }, masques: { creux: "#14020c", bord: "#ffe3f0", feu: "#ff3f97", rgb: "255,95,168" } };
   const hasard = g => () => { g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const memo = new Map();
   // Fissures dans un cadre de rapport r (largeur / hauteur), hauteur 1. n points d'impact ; un impact naît quand les dégâts passent « seuil »
@@ -84,7 +84,7 @@ const Chefs = (() => {
     const H = Math.round(Math.min(VH * .66, VL * .94 / 1.5)), L = Math.round(H * 1.5), X = (VL - L) / 2, Y = (VH - H) / 2 - VH * .03; dit.style.top = Y + H + 10 + "px"; dit.style.fontSize = Math.min(64, H * .17) + "px";
     let finir; const promesse = new Promise(r => { finir = r; }), scene = { oter() { if (chute !== scene) return; chute = null; clearTimeout(garde); boite.remove(); finir(); } }; chute = scene; document.body.append(boite); boite.addEventListener("click", scene.oter);
     const ZOOM = 480, FELER = 1050, CASSE = ZOOM + FELER, FIN = CASSE + 1500, garde = setTimeout(scene.oter, FIN + 1200);
-    const fait = (l, k) => { const c = document.createElement("canvas"); c.width = l; c.height = k; return c; }, plein = fait(L * e, H * e), gp = plein.getContext("2d"), eclats = armee === "pacte" || armee === "orage", P = [];
+    const fait = (l, k) => { const c = document.createElement("canvas"); c.width = l; c.height = k; return c; }, plein = fait(L * e, H * e), gp = plein.getContext("2d"), eclats = ["pacte", "orage", "masques"].includes(armee), P = [];
     const composer = d => { gp.setTransform(e, 0, 0, e, 0, 0); gp.globalAlpha = 1; gp.drawImage(img, 0, 0, L, H); abimer(gp, armee, d, L, H, Math.max(1.3, H / 260), 9); };
     // Éclats : une grille de points déplacés, coupée en triangles
     const morceaux = []; if (eclats) { const nx = leger ? 6 : 9, ny = leger ? 4 : 6, pt = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => { const x = i % (nx + 1), y = i / (nx + 1) | 0; return [(x + (x && x < nx ? h(-.38, .38) : 0)) * L / nx, (y + (y && y < ny ? h(-.38, .38) : 0)) * H / ny]; });
@@ -104,7 +104,7 @@ const Chefs = (() => {
         if (f > 0) { composer(depuis + (1.12 - depuis) * (cran + doux(f * 4 - cran) * .999) / 4); if (cran !== dernier) { dernier = cran; secousse = 1; Sons.jouer(cran % 2 ? "divers.sol1" : "divers.ruine"); semer(12, X, X + L, Y, Y + H); } }
         secousse *= Math.exp(-dt * 9); g.drawImage(plein, x + h(-1, 1) * 12 * secousse, y + h(-1, 1) * 9 * secousse, l, k);
       } else {
-        const q = (m - CASSE) / 1000; if (!casse) { casse = true; composer(1.12); semer(eclats ? 70 : 40, X, X + L, Y, Y + H); Sons.jouer("divers.ruine"); Sons.jouer({ pacte: "divers.sol2", orage: "divers.eclair", clans: "divers.deroute", brumes: "divers.releve" }[armee]); boite.classList.add("part"); dit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 350, fill: "both" }); }
+        const q = (m - CASSE) / 1000; if (!casse) { casse = true; composer(1.12); semer(eclats ? 70 : 40, X, X + L, Y, Y + H); Sons.jouer("divers.ruine"); Sons.jouer({ pacte: "divers.sol2", orage: "divers.eclair", clans: "divers.deroute", brumes: "divers.releve", masques: "divers.bris" }[armee]); boite.classList.add("part"); dit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 350, fill: "both" }); }
         if (eclats) for (const s of morceaux) {
           const a = Math.max(0, q - s.dans), o = 1 - borne((a - .55) / .6); if (o <= 0) continue; g.save(); g.globalAlpha = o; g.translate(X + s.cx + s.vx * a, Y + s.cy + s.vy * a + (armee === "orage" ? 260 : 900) * a * a); g.rotate(s.va * a); const z = 1 - a * .25; g.scale(z, z);
           g.beginPath(); s.t.forEach(([x, y], i) => i ? g.lineTo(x - s.cx, y - s.cy) : g.moveTo(x - s.cx, y - s.cy)); g.closePath(); g.save(); g.clip(); g.drawImage(plein, -s.cx, -s.cy, L, H); g.restore(); if (a > 0) { g.strokeStyle = T.feu; g.lineWidth = 1.5; g.stroke(); } g.restore();

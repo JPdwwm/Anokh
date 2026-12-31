@@ -1,15 +1,17 @@
 // Infobulles : d'où viennent l'attaque, la portée et les PV d'une unité, et ce que fait chaque lien.
 // Les calculs reprennent ceux du moteur ; bulles-test.js vérifie que les deux donnent toujours le même total.
 const MOTS = {
-  Charge: "peut agir dès le tour où elle arrive, même contre le chef si la colonne en face est vide",
+  Charge: "peut agir dès le tour où elle arrive, même contre le chef si le couloir en face est vide",
   Blindage: "subit 1 dégât de moins à chaque coup",
   Relève: "détruite, elle revient une fois sur sa case, avec 1 PV",
   "Vol de vie": "récupère autant de PV qu'elle inflige de dégâts en attaquant",
   Élan: "peut se déplacer et attaquer au même tour, dans l'ordre voulu",
   Arc: "quand elle attaque une unité, l'éclair fait aussi 1 dégât à une voisine de la cible, celle qui a le moins de PV",
+  Masque: "l'adversaire ne voit ni son nom ni ses chiffres, et elle attaque sans subir de riposte. Le masque tombe quand elle attaque ou subit des dégâts",
+  Reflet: "copie d'une unité, avec la même attaque et 1 PV. Détruit ou remplacé, il disparaît",
   Ricochet: "si son attaque détruit une unité, les dégâts en trop touchent le chef adverse",
 };
-const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.type === "veh" && "Ricochet"].filter(Boolean);
+const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.type === "veh" && "Ricochet"].filter(Boolean);
 const Bulles = (() => {
   const LES = { inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "les véhicules" };
   const DE = { inf: "le front", veh: "le front", cav: "le front ou le soutien", art: "le soutien ou les lignes arrières" };
@@ -18,7 +20,7 @@ const Bulles = (() => {
   const L = (n, t) => ({ n, v: signe(n), t }), T = t => ({ n: 0, v: "", t });
   const noms = (s, k, pos, type) => [...new Set(voisins(s.n, pos).map(v => s.j[k].plateau[v]).filter(u => u && CARTES[u.id].type === type).map(u => CARTES[u.id].nom))].join(" et ");
   const origine = (s, k, de) => de === "pouvoir" ? `pouvoir de ${CHEFS[s.j[k].f].nom}` : CARTES[de].nom;
-  const visees = n => n === 1 ? "Vise la première unité ennemie de sa colonne, en partant du front." : `Vise l'une des ${n} premières unités ennemies de sa colonne, en partant du front.`;
+  const visees = n => n === 1 ? "Vise la première unité ennemie de son couloir, en partant du front." : `Vise l'une des ${n} premières unités ennemies de son couloir, en partant du front.`;
 
   function att(s, k, pos) {
     const p = s.j[k], u = p.plateau[pos], c = CARTES[u.id], t = c.type, l = [], cas = [];
@@ -37,16 +39,19 @@ const Bulles = (() => {
     if (aArc(u)) cas.push(T(`Arc${c.arc ? "" : `, de ${CARTES.surcharge.nom}`} : ${MOTS.Arc}.`));
     if (aElan(u)) cas.push(T(`Élan${c.elan ? "" : `, de ${CARTES.vent.nom}, pour ce tour`} : ${MOTS["Élan"]}.`));
     if (t === "art") cas.push(T("Ne subit pas de riposte quand elle attaque."));
+    if (u.masque) cas.push(T(`Masque : ${MOTS.Masque}.`));
+    if (u.trompe || u.egare) cas.push({ n: -1, v: "", t: `Trompée par ${CARTES.fauxordres.nom} : ne fait rien ${u.trompe ? "à son prochain tour" : "ce tour-ci"}.` });
     if (!PORTEE[t].includes(Math.floor(pos / s.n))) cas.push({ n: -1, v: "", t: `Ne peut pas attaquer d'ici : seulement depuis ${DE[t]}.` });
     return { titre: "Attaque", total: n, base: c.a, l, cas };
   }
   function po(s, k, pos) {
     const c = CARTES[s.j[k].plateau[pos].id], n = s.j[k].brume ? 1 : c.po, l = n < c.po ? [L(n - c.po, CARTES.brouillard.nom + ", jusqu'à la fin de son tour")] : [];
-    return { titre: "Portée", total: n, base: c.po, l, cas: [T(visees(n)), T("Si la colonne est vide, elle vise le chef."), T(`Attaque depuis ${DE[c.type]}.`)] };
+    return { titre: "Portée", total: n, base: c.po, l, cas: [T(visees(n)), T("Si le couloir est vide, elle vise le chef."), T(`Attaque depuis ${DE[c.type]}.`)] };
   }
   function pv(s, k, pos) {
     const p = s.j[k], u = p.plateau[pos], c = CARTES[u.id], t = c.type, l = [], cas = [];
     let connu = 0; for (const e of u.effets || []) if (e.pv) { l.push(L(e.pv, origine(s, k, e.de))); connu += e.pv; }
+    if (u.reflet) { l.push(L(1 - c.pv, "Reflet, toujours 1 PV")); connu += 1 - c.pv; }
     if (u.max - c.pv - connu) l.push(L(u.max - c.pv - connu, "effets de cartes"));
     if (u.pv < u.max) l.push(L(u.pv - u.max, "PV perdus"));
     if (c.blindage) cas.push(L(-c.blindage, "Blindage"));
@@ -70,7 +75,7 @@ const Bulles = (() => {
   function carte(id, q) {
     const c = CARTES[id], t = c.type;
     if (q === "att") return { titre: "Attaque", total: c.a, l: [], cas: [AVANTAGE[t] && L(1, `contre ${LES[AVANTAGE[t]]}, avantage de type`), t === "veh" && T(`Ricochet : ${MOTS.Ricochet}.`), t === "art" && T("Ne subit pas de riposte quand elle attaque.")].filter(Boolean) };
-    if (q === "po") return { titre: "Portée", total: c.po, l: [], cas: [T(visees(c.po)), T("Si la colonne est vide, elle vise le chef."), T(`Attaque depuis ${DE[t]}.`)] };
+    if (q === "po") return { titre: "Portée", total: c.po, l: [], cas: [T(visees(c.po)), T("Si le couloir est vide, elle vise le chef."), T(`Attaque depuis ${DE[t]}.`)] };
     if (q === "pv") return { titre: "Défense", total: c.pv, unite: " PV", l: [], cas: [c.blindage && Object.assign(L(-1, "dégât à chaque coup reçu, Blindage"), { bien: 1 }), CRAINT[t] && { n: -1, v: "+1", t: `dégât reçu de ${LES[CRAINT[t]]}, avantage de type` }, t === "art" && T("Ne riposte pas quand on l'attaque.")].filter(Boolean) };
     const m = motsDe(c).filter(x => q !== "reste" || !["Ricochet", "Blindage"].includes(x)); return m.length ? { titre: "", texte: m.map(x => `<b>${x}</b> : ${MOTS[x]}.`).join("<br>") } : null;
   }

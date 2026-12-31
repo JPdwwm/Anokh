@@ -1,4 +1,6 @@
 // Cartes qui volent (pioche, retour en main) et tirage au sort du premier joueur. Le jeu n'attend jamais ces animations pour rester juste.
+// Dos des cartes : une illustration par armée, images/dos/, faite par dos.py
+const dessinDos = f => `<img class="motif" src="images/dos/${f}.jpg" alt="" decoding="sync">`;
 const Pioche = (() => {
   const enVol = new Set(); let fermer = null;
   const poser = (el, b) => Object.assign(el.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" });
@@ -8,7 +10,7 @@ const Pioche = (() => {
     const boite = document.createElement("div"), dos = document.createElement("div"); boite.className = "vol"; boite.setAttribute("aria-hidden", "true");
     const L = petit ? 46 : vers.width, H = petit ? 64 : vers.height, cx = vers.left + vers.width / 2, cy = vers.top + vers.height / 2;
     poser(boite, { left: cx - L / 2, top: cy - H / 2, width: L, height: H });
-    dos.className = "dos " + armee; dos.innerHTML = `<svg><use href="#emb-${armee}"/></svg>`;
+    dos.className = "dos " + armee; dos.innerHTML = dessinDos(armee);
     if (carte) { const c = carte.cloneNode(true); c.removeAttribute("data-i"); c.tabIndex = -1; c.classList.add("face"); boite.append(c); carte.style.visibility = "hidden"; }
     if (!ouverte) boite.append(dos); else if (petit) boite.append(dos);
     document.body.append(boite);
@@ -17,6 +19,27 @@ const Pioche = (() => {
     const a = boite.animate(pas, { duration: duree, delay: dans, fill: "both" }), fin = () => { clearTimeout(t); boite.remove(); enVol.delete(fin); if (carte) carte.style.visibility = ""; };
     if (tourne) setTimeout(() => dos.remove(), dans + duree / 2);
     const t = setTimeout(fin, dans + duree + 30); a.onfinish = fin; enVol.add(fin);
+  }
+  // Début du tour : le mot « Votre tour » ; la carte sort du deck, se montre au milieu de l'écran, puis va se ranger dans la main.
+  // Rien n'est bloqué : un clic ou une touche envoie tout de suite la carte dans la main
+  function annoncer({ de, carte, armee, texte, sous = "" }) {
+    if (Mouvement.matches || document.hidden) return;
+    const mot = document.createElement("div"); mot.className = "votre-tour " + armee; mot.innerHTML = `<b>${texte}</b><small>${sous}</small>`; mot.setAttribute("aria-hidden", "true");
+    const vers = carte?.getBoundingClientRect(), L = innerWidth, H = innerHeight, duree = vers ? 2000 : 1300, anims = []; let boite = null;
+    if (vers?.width) {
+      const cx = vers.left + vers.width / 2, cy = vers.top + vers.height / 2, S = Math.min(2.3, H * .46 / vers.height, L * .62 / vers.width), mx = L / 2 - cx, my = H * .5 - cy, dx = de.left + de.width / 2 - cx, dy = de.top + de.height / 2 - cy;
+      boite = document.createElement("div"); boite.className = "vol montre"; boite.setAttribute("aria-hidden", "true"); poser(boite, vers);
+      const face = carte.cloneNode(true), dos = document.createElement("div"); face.removeAttribute("data-i"); face.tabIndex = -1; face.style.visibility = ""; dos.className = "dos " + armee; dos.innerHTML = dessinDos(armee); boite.append(face, dos); carte.style.visibility = "hidden";
+      const T = (x, y, e, z = 0) => `perspective(1100px) translate(${x}px,${y}px) scale(${e}) rotateY(${z}deg)`, e0 = de.height / vers.height, doux = "cubic-bezier(.3,.1,.2,1)", mi = .5;
+      anims.push(boite.animate([{ offset: 0, transform: T(dx, dy, e0), easing: "ease-in" }, { offset: .15, transform: T(dx + (mx - dx) * mi, dy + (my - dy) * mi - 20, e0 + (S - e0) * mi, 90), easing: "steps(1,start)" }, { offset: .1501, transform: T(dx + (mx - dx) * mi, dy + (my - dy) * mi - 20, e0 + (S - e0) * mi, -90), easing: "ease-out" }, { offset: .32, transform: T(mx, my, S), easing: "linear" }, { offset: .7, transform: T(mx, my, S * 1.04), easing: doux }, { offset: 1, transform: T(0, 0, 1) }], { duration: duree, fill: "both" }),
+        dos.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: duree * .15, fill: "both" }));
+      mot.style.top = Math.max(8, H * .5 - vers.height * S / 2 - 100) + "px"; document.body.append(boite);
+    }
+    document.body.append(mot);
+    anims.push(mot.animate([{ opacity: 0, transform: "scale(1.5)" }, { offset: .14, opacity: 1, transform: "none" }, { offset: .68, opacity: 1, transform: "none" }, { offset: .82, opacity: 0, transform: "translateY(-14px)" }, { opacity: 0 }], { duration: duree, easing: "ease-out", fill: "both" }));
+    const presser = () => { for (const a of anims) if (a.effect.getTiming().duration > 1 && a.currentTime < duree * .7) a.currentTime = duree * .7; };
+    const fin = () => { clearTimeout(t); removeEventListener("pointerdown", presser, true); removeEventListener("keydown", presser, true); boite?.remove(); mot.remove(); enVol.delete(fin); if (carte) carte.style.visibility = ""; };
+    const t = setTimeout(fin, duree + 60); anims[0].onfinish = fin; enVol.add(fin); addEventListener("pointerdown", presser, true); addEventListener("keydown", presser, true);
   }
   // Pièce lancée : une face par chef. Un clic abrège
   function tirage({ moi, lui, gagne, texte }) {
@@ -30,5 +53,5 @@ const Pioche = (() => {
       minuteurs.push(setTimeout(() => { b.classList.add("tombe"); b.lastElementChild.textContent = texte; }, 1550), setTimeout(clore, 2900)); b.addEventListener("click", clore);
     });
   }
-  return { voler, tirage, vider: () => { for (const f of [...enVol]) f(); fermer?.(); } };
+  return { voler, annoncer, tirage, vider: () => { for (const f of [...enVol]) f(); fermer?.(); } };
 })();

@@ -122,9 +122,9 @@ const Effets = (() => {
   function secouer(force, dans = 0) { document.getElementById("table").animate([0, 7, -6, 4, -3, 1, 0].map((y, i) => ({ transform: `translate(${(i % 2 ? 3 : -3) * force}px,${y * force}px)` })), { duration: 260 + 120 * force, delay: dans * 1000 }); }
 
   // --- Briques ---
-  const OR = [1, .72, .25], BLANC = [1, .95, .8], BRAISE = [1, .38, .08], ROUGE = [1, .12, .06], BLEU = [.35, .75, 1], VERT = [.45, 1, .5], SPECTRE = [.4, 1, .72], VIOLET = [.6, .42, 1], ELEC = [.5, .78, 1];
+  const OR = [1, .72, .25], BLANC = [1, .95, .8], BRAISE = [1, .38, .08], ROUGE = [1, .12, .06], BLEU = [.35, .75, 1], VERT = [.45, 1, .5], SPECTRE = [.4, 1, .72], VIOLET = [.6, .42, 1], ELEC = [.5, .78, 1], ROSE = [1, .32, .62];
   const teinte = (c, f = 1) => [c[0], c[1], c[2], f];
-  const ARMEE = { pacte: { vif: [OR, BLANC, [1, .55, .15]], fumee: [[.62, .66, .7], [.42, .47, .53]], onde: [.75, .85, 1] }, clans: { vif: [BRAISE, OR, ROUGE], fumee: [[.2, .17, .16], [.34, .27, .24]], onde: [1, .45, .12] }, brumes: { vif: [SPECTRE, VIOLET, [.85, 1, .95]], fumee: [[.6, .78, .72], [.5, .44, .68]], onde: [.5, 1, .8] }, orage: { vif: [ELEC, BLANC, [.35, .6, 1]], fumee: [[.42, .5, .64], [.26, .32, .46]], onde: [.55, .8, 1] } };
+  const ARMEE = { pacte: { vif: [OR, BLANC, [1, .55, .15]], fumee: [[.62, .66, .7], [.42, .47, .53]], onde: [.75, .85, 1] }, clans: { vif: [BRAISE, OR, ROUGE], fumee: [[.2, .17, .16], [.34, .27, .24]], onde: [1, .45, .12] }, brumes: { vif: [SPECTRE, VIOLET, [.85, 1, .95]], fumee: [[.6, .78, .72], [.5, .44, .68]], onde: [.5, 1, .8] }, orage: { vif: [ELEC, BLANC, [.35, .6, 1]], fumee: [[.42, .5, .64], [.26, .32, .46]], onde: [.55, .8, 1] }, masques: { vif: [ROSE, [1, .85, .93], [.95, .15, .45]], fumee: [[.42, .1, .28], [.16, .05, .12]], onde: [1, .45, .7] } };
   const etincelles = (x, y, n, v, coul, o = {}) => { for (let i = 0; i < nb(n); i++) { const a = o.a === undefined ? h(0, 6.283) : o.a + h(-1, 1) * (o.cone ?? .5), w = v * h(.25, 1); ajouter("trait", { x, y, vx: Math.cos(a) * w, vy: Math.sin(a) * w, g: 620, f: 1.6, r: [1, h(1.3, 3)], c: teinte(un(coul), 1.3), vie: h(.3, .85), ...o.p }); } };
   const fumer = (x, y, n, o = {}) => { for (let i = 0; i < nb(n); i++) { const a = h(0, 6.283), v = h(.1, 1) * (o.v ?? 90); ajouter("fumee", { x: x + h(-1, 1) * (o.l ?? 10), y: y + h(-1, 1) * (o.ht ?? 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6, g: o.g ?? -50, f: 1.8, r: h(.6, 1.2) * (o.r ?? 34), r2: 2.1, a: h(0, 6), va: h(-.6, .6), c: teinte(un(o.c), h(.35, .75) * (o.o ?? 1)), vie: h(.7, 1.5) * (o.vie ?? 1), dans: (o.dans || 0) + h(0, .06) }); } };
   const bruler = (x, y, n, o = {}) => { for (let i = 0; i < nb(n); i++) { const a = h(0, 6.283), v = h(0, 1) * (o.v ?? 70); ajouter("feu", { x: x + h(-1, 1) * (o.l ?? 8), y: y + h(-1, 1) * (o.ht ?? 5), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.monte ?? 30), g: o.g ?? -90, f: 1.7, r: h(.6, 1.2) * (o.r ?? 30), r2: 1.6, a: h(0, 6), va: h(-1.4, 1.4), c: teinte(o.c || OR, o.o ?? 1), vie: h(.35, .8) * (o.vie ?? 1), dans: (o.dans || 0) + h(0, o.etale ?? .06) }); } };
@@ -156,6 +156,11 @@ const Effets = (() => {
     etincelles(b.x, b.y, 26 * f, 480, [ELEC, BLANC], { p: { dans } }); onde(b.x, b.bas - 8, b.l * .45, ELEC, .9, .4, .3, dans); fumer(b.x, b.y, 4, { c: ARMEE.orage.fumee, r: 26, dans: dans + .08 });
   }
   function arc(elA, elB, dans = 0) { const a = cadre(elA), b = cadre(elB); voile(b, .55, .55, dans); zigzag(a.x, a.y, b.x, b.y, .85, dans); flash(b.x, b.y, 110, ELEC, 1.2, .26, dans + .04); etincelles(b.x, b.y, 14, 340, [ELEC, BLANC], { p: { dans: dans + .04 } }); }
+  // Confettis et pétales : ils jaillissent, puis retombent en tournant
+  const PETALES = [[1, .37, .66], [1, .62, .8], [.9, .16, .48], [1, .88, .94], [.12, .04, .08]];
+  const petales = (x, y, n, v, o = {}) => { for (let i = 0; i < nb(n); i++) { const a = h(0, 6.283), w = v * h(.25, 1); ajouter("debris", { x: x + h(-1, 1) * (o.l ?? 8), y: y + h(-1, 1) * (o.ht ?? 6), vx: Math.cos(a) * w, vy: Math.sin(a) * w - (o.monte ?? 60), g: 210, f: 2.2, r: h(3, 7), a: h(0, 6), va: h(-9, 9), c: teinte(un(o.c || PETALES)), vie: h(.7, 1.5), dans: (o.dans || 0) + h(0, o.etale ?? .05) }); } };
+  function masque(el, dans = 0) { const b = cadre(el); voile(b, .6, .6, dans); flash(b.x, b.y, b.l * .5, ROSE, .8, .4, dans); fumer(b.x, b.y, 9, { c: ARMEE.masques.fumee, r: 30, l: b.l * .36, ht: b.h * .25, dans }); petales(b.x, b.y, 16, 220, { l: b.l * .35, dans }); }
+  function visage(el) { const b = cadre(el); flash(b.x, b.y, b.l * .55, [1, .8, .9], 1, .3); onde(b.x, b.y, b.l * .4, ROSE, .9, .4, .6); petales(b.x, b.y, 24, 380, { l: b.l * .3 }); etincelles(b.x, b.y, 12, 380, [ROSE, BLANC]); }
   function explosion(x, y, z, sol, dans = 0) { // z : taille, 1 pour un obus
     flash(x, y, 190 * z, [1, .75, .4], 1.5, .3, dans); flash(x, y, 60 * z, BLANC, 2, .16, dans); onde(x, y, 125 * z, [1, .7, .35], 1, .45, .55, dans);
     bruler(x, y, 15 * z, { r: 34 * z, v: 150 * z, l: 12, dans, etale: .05 }); fumer(x, y - 6, 9 * z, { r: 34 * z, v: 100 * z, c: [[.16, .14, .13], [.3, .26, .23]], dans: dans + .08, vie: 1.15, g: -70 });
@@ -169,6 +174,7 @@ const Effets = (() => {
     else if (arme === "balle") { flash(b.x, y, 80, BLANC, 1.4, .13); etincelles(b.x, y, 10, 520, [BLANC, OR], { a, cone: .25 }); fumer(b.x, y, 4, { c: ARMEE.pacte.fumee, r: 18, v: 60 }); }
     else if (arme === "ame") { flash(b.x, y, 110, SPECTRE, 1, .35); fumer(b.x, y, 5, { c: ARMEE.brumes.fumee, r: 20, v: 50 }); }
     else if (arme === "eclair") { flash(b.x, y, 120, ELEC, 1.2, .2); etincelles(b.x, y, 14, 380, [ELEC, BLANC], { a, cone: .8 }); }
+    else if (arme === "masque") { flash(b.x, y, 100, ROSE, 1, .3); petales(b.x, y, 8, 160); }
     else if (arme === "feu") { flash(b.x, y, 110, BRAISE, 1.1, .3); bruler(b.x, y, 8, { r: 24, v: 60 }); }
   }
   function trainee(arme, [x, y], [dx, dy]) {
@@ -177,6 +183,7 @@ const Effets = (() => {
     else if (arme === "ame") { fumer(bx, by, 1, { c: ARMEE.brumes.fumee, r: 15, v: 16, l: 4, vie: .6 }); for (let i = 0; i < 2; i++) ajouter("braise", { x: bx + h(-8, 8), y: by + h(-8, 8), vx: h(-40, 40), vy: h(-40, 40), onde: 60, r: h(3, 6), c: teinte(un([SPECTRE, VIOLET]), 1.4), vie: h(.3, .6) }); flash(x, y, 60, SPECTRE, .3, .12); }
     else if (arme === "feu") { bruler(bx, by, 3, { r: 20, v: 34, l: 6 }); etincelles(bx, by, 1, 120, [BRAISE, OR], { p: { g: -40 } }); flash(x, y, 70, BRAISE, .35, .12); }
     else if (arme === "eclair") { zigzag(bx - ux * 34, by - uy * 34, x, y, .55, 0, false); flash(x, y, 70, ELEC, .4, .12); }
+    else if (arme === "masque") { petales(bx, by, 2, 50, { monte: 0 }); flash(x, y, 60, ROSE, .35, .12); }
     else if (arme === "balle") ajouter("trait", { x, y, vx: ux * 900, vy: uy * 900, f: 6, r: [1, 3], traine: .09, c: teinte(BLANC, 1.4), vie: .12 });
     else ajouter("trait", { x: bx, y: by, vx: ux * 260, vy: uy * 260, f: 7, r: [1, arme === "fleche" ? 2 : 4], traine: .16, c: teinte(arme === "griffe" ? ROUGE : BLANC, .35), vie: .16 });
   }
@@ -203,6 +210,8 @@ const Effets = (() => {
     if (armee === "clans") monter(b, 14 * z, [BRAISE, OR], { etale: .2 });
     if (armee === "brumes") { brume(b, 14 * z); monter(b, 16 * z, [SPECTRE, VIOLET], { etale: .4 }); }
     if (armee === "orage") { for (let i = 0; i < (force > 1.3 ? 4 : 2); i++) zigzag(b.x, bas, b.x + (i % 2 ? 1 : -1) * b.l * h(.3, .5), bas - h(0, .8) * b.h, .55, .03 + i * .04); if (["foudriers", "baliste", "carillon", "griffons", "leviathan"].includes(id)) foudroyer(b, .08, force); if (["faucons", "nuees", "griffons", "nef", "lames"].includes(id)) for (let i = 0; i < nb(16); i++) ajouter("trait", { x: b.gauche - 20, y: h(b.haut, b.bas), vx: h(500, 900), vy: h(-30, 30), f: 1.2, r: [1, h(2, 4)], traine: .12, c: teinte([.8, .9, 1], .5), vie: h(.3, .6), dans: h(0, .25) }); }
+    if (armee === "masques") { petales(b.x, bas, 26 * z, 330 * force, { l: b.l * .42, monte: 190 }); if (id === "feux") for (let i = 0; i < 3; i++) { const x = b.x + (i - 1) * b.l * .32, y = b.y - h(.5, .9) * b.h, c = un([ROSE, OR, [.7, .5, 1]]); flash(x, y, 90, c, 1, .35, .15 + i * .14); etincelles(x, y, 20, 300, [c, BLANC], { p: { g: 160, dans: .15 + i * .14 } }); } }
+    if (id === "marionnette") { ajouter("ombre", { x: b.x, y: b.y, r: Math.max(innerWidth, innerHeight) * .8, c: [.05, 0, .03, .6], vie: 1.6 }); for (const s of [-.4, -.15, .15, .4]) ajouter("trait", { x: b.x + s * b.l, y: b.y - 200, vx: 0, vy: 1, r: [1, 2.5], traine: 260, c: teinte([1, .8, .9], .8), vie: 1.1 }); }
     if (id === "leviathan") ajouter("ombre", { x: b.x, y: b.y, r: Math.max(innerWidth, innerHeight) * .8, c: [.01, .02, .07, .6], vie: 1.5 });
     if (["necromants", "sanstete", "vaisseau", "lanterne"].includes(id)) { voile(b, .5, .9); ajouter("rayon", { x: b.x, y: b.y - b.h * .3, r: [b.l * .4, b.h * 1.2], c: teinte(id === "lanterne" ? OR : SPECTRE, .6), vie: 1 }); }
     if (id === "vaisseau") { ajouter("ombre", { x: b.x, y: b.y, r: Math.max(innerWidth, innerHeight) * .8, c: [.02, .04, .06, .55], vie: 1.7 }); for (let i = 0; i < nb(40); i++) fumer(h(0, innerWidth), b.bas + h(-20, 30), 1, { c: S.fumee, r: 60, v: 60, g: -10, vie: 1.6, dans: h(0, .5) }); }
@@ -229,6 +238,12 @@ const Effets = (() => {
     if (id === "maree" || id === "levee" || id === "pouvoir-brumes") { flash(chefB.x, chefB.y, 220, SPECTRE, .7, .5); brume(chefB, 8); return 0; }
     if (id === "moisson") { voile(C, .7, .6); taillade(C.x, C.y, 120, -.5, SPECTRE, 1.6); ames(C, chefB, 26, .1); return .12; }
     if (id === "drain") { voile(C, .7, 1); flash(C.x, C.y, 150, VIOLET, 1.1, .5); onde(C.x, C.y, 100, SPECTRE, 1, .5, .8); ames(C, chefB, 44); flash(chefB.x, chefB.y, 200, SPECTRE, .9, .5, .6); return .12; }
+    if (id === "pouvoir-masques") { petales(C.x, C.y, 14, 260, { l: C.l * .3 }); return 0; }
+    if (id === "baiser") { voile(C, .75, 1); flash(C.x, C.y, 160, ROSE, 1.2, .5); fumer(C.x, C.y, 16, { c: [[.5, .08, .3], [.2, .32, .1], [.24, .04, .16]], r: 36, l: C.l * .36, vie: 1.3 }); monter(C, 22, [ROSE, [.6, .9, .3]]); petales(C.x, C.y, 14, 240); return .14; }
+    if (id === "miroirs") { voile(C, .5, .8); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ajouter("taille", { x: C.x + s * C.l * .3, y: C.y, r: [C.h * .7, C.h * .5], a: 1.57 + s * .16, c: [1, .85, .95, .7], vie: .4, dans: i * .07 }); etincelles(C.x, C.y, 30, 420, [[1, .9, .97], ROSE]); return .1; }
+    if (id === "bal") { const b = cadre(camp); petales(b.x, b.haut + 20, 70, 260, { l: b.l * .48, ht: 20, etale: .6 }); flash(b.x, b.y, b.l * .5, ROSE, .5, .7); return .12; }
+    if (id === "fauxordres") { voile(C, .5, .7); fumer(C.x, C.y, 14, { c: ARMEE.masques.fumee, r: 34, v: 190, l: C.l * .4 }); petales(C.x, C.y, 12, 260); return .1; }
+    if (id === "larcin" || id === "loge") { flash(chefB.x, chefB.y, 200, ROSE, .7, .5); fumer(chefB.x, chefB.y, 10, { c: ARMEE.masques.fumee, r: 30, l: chefB.l * .4 }); petales(chefB.x, chefB.y, 20, 260, { l: chefB.l * .3 }); return .1; }
     if (id === "malediction") { voile(C, .75, 1.2); ajouter("rune", { x: C.x, y: C.y, r: [C.h * .9, C.h * .9], r2: .8, c: teinte(VIOLET, 1.3), vie: 1.2 }); fumer(C.x, C.y, 14, { c: [[.3, .2, .45], [.18, .12, .28]], r: 36, l: C.l * .4 }); monter(C, 18, [VIOLET, SPECTRE]); return .1; }
     if (id === "serment") { aura(cible, SPECTRE, true); brume(C, 8); return 0; }
     if (id === "embuscade") { voile(C, .7, .5); taillade(C.x - 12, C.y, 96, .7, [1, .5, .2], 1.4); taillade(C.x + 12, C.y, 96, -.8, [1, .8, .5], 1.4, .09); fumer(C.x, C.y, 12, { c: ARMEE.clans.fumee, r: 34, l: C.l * .4 }); etincelles(C.x, C.y, 26, 480, ARMEE.clans.vif); secouer(.7); return 0; }
@@ -255,6 +270,9 @@ const Effets = (() => {
       const y = r.y + r.h * p;
       if (Math.random() < dt * 13) { const c = un([-1, 1]); zigzag(x + c * h(.3, .6) * r.l, r.y + h(-.1, .3) * r.h, x - c * h(0, .4) * r.l, r.y + h(.5, 1) * r.h, .8, 0); flash(x, r.y + r.h * h(.3, .7), r.h * .6, ELEC, .5, .18); }
       for (let i = combien(60); i--;) ajouter("trait", { x: r.x + h(0, 1) * r.l, y: r.y + h(0, 1) * r.h, vx: h(-240, 240), vy: h(-260, 60), g: 420, f: 1.4, r: [1, h(1.3, 3)], c: teinte(un([ELEC, BLANC]), 1.3), vie: h(.3, .7) });
+    } else if (armee === "masques") {
+      for (let i = combien(70); i--;) petales(r.x + h(0, 1) * r.l, r.y + h(0, 1) * r.h, 1, 190, { monte: 20 });
+      for (let i = combien(26); i--;) ajouter("braise", { x: r.x + h(0, 1) * r.l, y: r.y + h(0, 1) * r.h, vx: h(-40, 40), vy: h(-110, -20), f: .6, onde: 45, r: h(2, 5), c: teinte(un([ROSE, BLANC]), 1.4), vie: h(.6, 1.3) });
     } else if (armee === "brumes") {
       for (let i = combien(34); i--;) ajouter("fumee", { x: r.x + h(0, 1) * r.l, y: r.y + h(.05, 1) * r.h, vx: h(-70, 70), vy: h(-30, 10), g: -12, f: .8, r: h(24, 52), r2: 2, a: h(0, 6), va: h(-.4, .4), c: teinte(un(ARMEE.brumes.fumee), h(.25, .5) * Math.min(1, .3 + p)), vie: h(.7, 1.5) });
       for (let i = combien(34); i--;) ajouter("braise", { x: r.x + h(0, 1) * r.l, y: r.y + h(0, 1) * r.h, vx: h(-30, 30), vy: h(-90, -20), f: .6, onde: 55, r: h(2, 5), c: teinte(un([SPECTRE, VIOLET]), 1.4), vie: h(.7, 1.5) });
@@ -270,7 +288,7 @@ const Effets = (() => {
   }
   function detruite(el, armee) {
     const b = cadre(el), S = ARMEE[armee]; voile(b, .6, .7); flash(b.x, b.y, b.l * .6, S.vif[0], .9, .35);
-    for (let i = 0; i < nb(34); i++) ajouter("debris", { x: b.x + h(-.48, .48) * b.l, y: h(b.haut, b.bas), vx: h(-150, 150), vy: h(-300, -40), g: 820, f: .5, r: h(3, 9), a: h(0, 6), va: h(-10, 10), c: teinte(armee === "pacte" ? un([[.6, .43, .18], [.3, .34, .38], [.75, .75, .7]]) : un(armee === "orage" ? [[.62, .7, .8], [.25, .35, .55], [.8, .72, .45]] : armee === "brumes" ? [[.82, .84, .74], [.55, .6, .54], [.3, .26, .4]] : [[.78, .7, .55], [.3, .14, .08], [.2, .17, .15]])), vie: h(.6, 1.2), sol: b.bas + 8 });
+    for (let i = 0; i < nb(34); i++) ajouter("debris", { x: b.x + h(-.48, .48) * b.l, y: h(b.haut, b.bas), vx: h(-150, 150), vy: h(-300, -40), g: 820, f: .5, r: h(3, 9), a: h(0, 6), va: h(-10, 10), c: teinte(armee === "pacte" ? un([[.6, .43, .18], [.3, .34, .38], [.75, .75, .7]]) : un(armee === "masques" ? PETALES : armee === "orage" ? [[.62, .7, .8], [.25, .35, .55], [.8, .72, .45]] : armee === "brumes" ? [[.82, .84, .74], [.55, .6, .54], [.3, .26, .4]] : [[.78, .7, .55], [.3, .14, .08], [.2, .17, .15]])), vie: h(.6, 1.2), sol: b.bas + 8 });
     fumer(b.x, b.y, 14, { c: S.fumee, r: 32, l: b.l * .42, ht: b.h * .3 }); monter(b, 22, S.vif); if (armee === "clans") bruler(b.x, b.y, 10, { r: 26, l: b.l * .36 });
   }
   function finale(gagne) {
@@ -282,5 +300,5 @@ const Effets = (() => {
   for (const e of ["load", "mouvement"]) addEventListener(e, () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!calme.matches && ouvrir()) dimensionner(); }));
   const sur = (f, f2) => (...a) => { if (calme.matches || !a[0] || document.hidden) return 0; if (!ouvrir()) return f2?.(...a) || 0; try { const r = f(...a); demarrer(); return r || 0; } catch (e) { console.warn("Effets :", e.message); return 0; } };
   const fin = sur((_, g) => finale(g));
-  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), releve: sur(releve), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
+  return { arrivee: sur(arrivee, (el, f, z) => secours.arrivee(el, f, z)), impact: sur(choc, (el, f) => secours.impact(el, f)), depart: sur(depart), trainee: sur(trainee), sort: sur(sort), carte: sur(carte), detruite: sur(detruite), arc: sur(arc), foudre: sur(el => foudroyer(cadre(el))), releve: sur(releve), masque: sur(masque), visage: sur(visage), fin: g => fin(1, g), nombre: () => P.length + secours.nombre(), etat: () => ({ webgl: !!G, niveau: q, n: P.length }), _: { T, forcer: n => { q = n; }, couper: () => { mort = true; G = null; } } };
 })();

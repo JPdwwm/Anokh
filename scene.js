@@ -1,9 +1,9 @@
 // Mise en scène d'un ordre, d'un sort ou d'une carte de logistique : la carte se montre au centre de l'écran,
-// puis se consume (Clans de Cendre), se défait en runes (Pacte d'Airain) se dissipe en brume (Légion des Brumes) ou est foudroyée (Hérauts de l'Orage). Tout est dessiné sur un canvas 2D ;
+// puis se consume (Clans de Cendre), se défait en runes (Pacte d'Airain) se dissipe en brume (Légion des Brumes) est foudroyée (Hérauts de l'Orage) ou s'effeuille en losanges (Cour des Masques). Tout est dessiné sur un canvas 2D ;
 // Effets y ajoute flammes et lumière. montrer() rend une promesse tenue quand la carte a à moitié disparu.
 const Scene = (() => {
   const h = (a, b) => a + Math.random() * (b - a), borne = x => Math.max(0, Math.min(1, x)), titre = '"Saira Condensed","Arial Narrow",sans-serif', PAS = 3, DUREE = 1000;
-  const COULEUR = { pacte: { bord: "#d9a441", fond: "#17626b" }, clans: { bord: "#ff7a2a", fond: "#b5362a" }, brumes: { bord: "#a6f2cd", fond: "#4a3d7a" }, orage: { bord: "#8fd0ff", fond: "#1d4a8c" } };
+  const COULEUR = { pacte: { bord: "#d9a441", fond: "#17626b" }, clans: { bord: "#ff7a2a", fond: "#b5362a" }, brumes: { bord: "#a6f2cd", fond: "#4a3d7a" }, orage: { bord: "#8fd0ff", fond: "#1d4a8c" }, masques: { bord: "#ff8fc2", fond: "#7a1248" } };
   // Runes : traits dans un carré de 0 à 1
   const RUNES = ["M.3 0V1M.3 .1L.8 .35M.3 .4L.8 .65", "M.25 1V0L.75 .3V1", "M.3 0V1M.3 .2L.75 .5 .3 .8", "M.5 0V1M.2 .3L.8 .7", "M.5 0V1M.15 .3L.5 0 .85 .3", "M.25 0V1M.75 0V1M.25 .35L.75 .65", "M.7 0L.3 .35 .7 .65 .3 1", "M.5 0L.85 .35 .15 1M.5 0L.15 .35 .85 1", "M.5 0V1M.15 0L.5 .4 .85 0", "M.2 0V1L.8 0V1"].map(d => new Path2D(d));
   const actives = new Set();
@@ -17,7 +17,7 @@ const Scene = (() => {
     // Orage : la carte se fend le long d'un éclair, du haut vers le bas, puis chaque moitié s'efface depuis la fente
     const fente = []; if (armee === "orage") { let x = l * .5, d = 1; for (let y = 0; y < H; y++) { if (y % Math.ceil(H / 9) === 0) d = -d * (.6 + Math.random() * .8); x += d * l / H * 1.6; fente.push(x = Math.max(l * .22, Math.min(l * .78, x))); } }
     for (let y = 0; y < H; y++) for (let x = 0; x < l; x++) {
-      const bord = Math.min(x, l - x) / l, v = armee === "orage" ? .95 * Math.abs(x - fente[y]) / l + .16 * y / H + .22 * n(x, y) : armee === "brumes" ? .7 * n(x, y) + .45 * bord + .2 * (1 - y / H) : armee === "clans" ? .62 * (1 - y / H) + .55 * n(x, y) + .3 * Math.min(.3, bord) : .6 * ((y / B | 0) * B / H) + .4 * blocs[(y / B | 0) * (l / B + 2 | 0) + (x / B | 0)];
+      const bord = Math.min(x, l - x) / l, v = armee === "masques" ? (() => { const a = Math.floor((x + y * .62) / 9), b = Math.floor((x - y * .62) / 9); return .5 * (a - b) / 14 + .5 * Math.abs(Math.sin(a * 12.99 + b * 78.23) * 43758.5 % 1); })() : armee === "orage" ? .95 * Math.abs(x - fente[y]) / l + .16 * y / H + .22 * n(x, y) : armee === "brumes" ? .7 * n(x, y) + .45 * bord + .2 * (1 - y / H) : armee === "clans" ? .62 * (1 - y / H) + .55 * n(x, y) + .3 * Math.min(.3, bord) : .6 * ((y / B | 0) * B / H) + .4 * blocs[(y / B | 0) * (l / B + 2 | 0) + (x / B | 0)];
       f[y * l + x] = v; a = Math.min(a, v); b = Math.max(b, v);
     }
     return f.map(v => (v - a) / (b - a));
@@ -39,7 +39,7 @@ const Scene = (() => {
   }
   function montrer(carte) { // { armee, nom, type, cout, txt, src, legende, de: {x, y}, pause }
     if (document.hidden) return Promise.resolve();
-    const calme = Mouvement.matches, H = Math.round(Math.min(innerHeight * .56, 440, innerWidth * .95)), l = Math.round(H * .72), M = Math.round(l * .4), e = Math.min(2, devicePixelRatio || 1), feu = carte.armee === "clans", brume = carte.armee === "brumes", foudre = carte.armee === "orage";
+    const calme = Mouvement.matches, H = Math.round(Math.min(innerHeight * .56, 440, innerWidth * .95)), l = Math.round(H * .72), M = Math.round(l * .4), e = Math.min(2, devicePixelRatio || 1), feu = carte.armee === "clans", brume = carte.armee === "brumes", foudre = carte.armee === "orage", rose = carte.armee === "masques";
     const boite = document.createElement("div"), toile = document.createElement("canvas"), dit = document.createElement("p"), g = toile.getContext("2d");
     boite.className = "scene " + carte.armee; boite.setAttribute("aria-hidden", "true"); dit.textContent = carte.legende; boite.append(toile, dit);
     toile.width = (l + 2 * M) * e; toile.height = (H + 2 * M) * e; Object.assign(toile.style, { width: l + 2 * M + "px", height: H + 2 * M + "px", left: `calc(50% - ${l / 2 + M}px)`, top: `calc(50% - ${H / 2 + M}px)` }); dit.style.bottom = `calc(50% + ${H / 2 + 12}px)`;
@@ -73,6 +73,7 @@ const Scene = (() => {
             if (feu) { if (r > 0 && r < .035) { R = 255; V = 235 - r * 3600; B = 120 - r * 3400; A = 255; } else if (r < .075 && r > 0) { R = 230 - (r - .035) * 4500; V = 70 - (r - .035) * 1700; A = 245; } else if (r > 0 && r < .2) { R = 18; V = 10; B = 6; A = 235 * (1 - (r - .075) / .125); } }
             else if (brume) { if (r > 0 && r < .4) { const q = 1 - r / .4; R = 190; V = 245; B = 222; A = 235 * q; } }
             else if (foudre) { if (r > 0 && r < .16) { const q = 1 - r / .16; R = 120 + 135 * q; V = 200 + 55 * q; B = 255; A = 255 * Math.min(1, q * 1.6) * (Math.sin(t * .09 + i * .001) > -.5 ? 1 : .55); } }
+            else if (rose) { if (r > 0 && r < .12) { const q = 1 - r / .12; R = 255; V = 90 + 130 * q; B = 160 + 60 * q; A = 235 * q; } }
             else if (r > 0 && r < .22) { const q = 1 - r / .22; R = 120 * q + 60; V = 215; B = 255; A = 255 * q * q; }
             db.data[j] = R; db.data[j + 1] = V; db.data[j + 2] = B; db.data[j + 3] = A;
           }
@@ -87,6 +88,7 @@ const Scene = (() => {
           if (feu) { g.rotate(q.a + q.va * q.age); g.fillStyle = o > .6 ? "#ff8a32" : "#2a1c16"; g.fillRect(-q.t / 2, -q.t / 3, q.t, q.t * .66); }
           else if (brume) { const z = q.t * (1 + q.age * 1.3), d = g.createRadialGradient(0, 0, 0, 0, 0, z); d.addColorStop(0, "#d3f5e6"); d.addColorStop(1, "#b9a9ea00"); g.globalAlpha = o * .3; g.fillStyle = d; g.fillRect(-z, -z, 2 * z, 2 * z); }
           else if (foudre) { g.rotate(q.a * 9); g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(-q.t * .7, -q.t * .2); g.lineTo(-q.t * .1, q.t * .16); g.lineTo(q.t * .05, -q.t * .14); g.lineTo(q.t * .7, q.t * .2); g.strokeStyle = "#4da6ff"; g.globalAlpha = o * .5; g.lineWidth = 5; g.stroke(); g.globalAlpha = o; g.strokeStyle = "#f2fbff"; g.lineWidth = 1.8; g.stroke(); }
+          else if (rose) { g.rotate(q.a * 9 + q.age * 3); g.scale(1, .3 + .7 * Math.abs(Math.sin(q.age * 5 + q.x))); g.fillStyle = q.t > 21 ? "#ff5fa8" : q.t > 16 ? "#ffd9ea" : "#2a0a1b"; g.beginPath(); g.moveTo(0, -q.t * .55); g.lineTo(q.t * .36, 0); g.lineTo(0, q.t * .55); g.lineTo(-q.t * .36, 0); g.fill(); }
           else { g.rotate(q.a); g.scale(q.t, q.t); g.translate(-.5, -.5); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#37b8ff"; g.globalAlpha = o * .35; g.lineWidth = .3; g.stroke(q.r); g.globalAlpha = o; g.strokeStyle = "#e4faff"; g.lineWidth = .09; g.stroke(q.r); }
         }
         const b = toile.getBoundingClientRect(); if (p < 1) Effets.carte({ x: b.left + M, y: b.top + M, l, h: H }, carte.armee, Math.max(0, p), dt);
