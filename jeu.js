@@ -673,7 +673,7 @@ $("v-leger").addEventListener("change", ev => Mouvement.alleger(ev.target.checke
 $("b-anim-oui").addEventListener("click", () => { Mouvement.choisir(true); essaiEffet(); });
 $("b-anim-non").addEventListener("click", () => Mouvement.choisir(false));
 $("b-son").addEventListener("click", () => { animAvant = !Mouvement.matches; });
-$("b-son-accueil").addEventListener("click", () => $("b-son").click());
+for (const b of ["b-son-accueil", "b-son-jeu"]) $(b).addEventListener("click", () => $("b-son").click());
 $("d-son").addEventListener("close", () => { if (!animAvant) essaiEffet(); }); // on vient de les activer : une explosion le montre
 addEventListener("mouvement", direAnim); direAnim();
 $("b-regles").addEventListener("click", () => $("d-regles").showModal());
