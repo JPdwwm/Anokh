@@ -147,6 +147,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
+  Terrain.suivre(s);
   Destin.oublier(); viser(); eclairer(); Bulle.cacher();
   ecrireJournal();
 }
@@ -636,10 +637,11 @@ for (const q of ["musique", "effets"]) {
   if (q === "effets") c.addEventListener("change", () => Sons.jouer("choc.epee"));
 }
 // Effets visuels : réglage, et proposition quand l'appareil les coupe de lui-même
-const direAnim = () => { const non = Mouvement.matches; $("v-anim").checked = !non; $("v-anim").nextElementSibling.textContent = non ? "Coupés" : "Activés"; $("avis-effets").hidden = !Mouvement.aProposer; };
+const direAnim = () => { const non = Mouvement.matches; $("v-anim").checked = !non; $("v-anim").nextElementSibling.textContent = non ? "Coupés" : "Activés"; $("avis-effets").hidden = !Mouvement.aProposer; $("v-leger").checked = Mouvement.leger; $("v-leger").disabled = non; $("v-leger").nextElementSibling.textContent = Mouvement.leger ? "Oui" : "Non"; };
 const essaiEffet = () => { if (!Mouvement.matches) { Effets.impact($("no-mans-land"), "pacte", "obus"); Sons.jouer("choc.obus"); } };
 let animAvant = true;
 $("v-anim").addEventListener("change", ev => Mouvement.choisir(ev.target.checked));
+$("v-leger").addEventListener("change", ev => Mouvement.alleger(ev.target.checked));
 $("b-anim-oui").addEventListener("click", () => { Mouvement.choisir(true); essaiEffet(); });
 $("b-anim-non").addEventListener("click", () => Mouvement.choisir(false));
 $("b-son").addEventListener("click", () => { animAvant = !Mouvement.matches; });

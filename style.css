@@ -13,7 +13,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:au
 .ligne{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px}
 .ligne>span{font:600 14px/1.1 var(--titre)}
 .cases{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px}
-.case{position:relative;height:66px;border-radius:7px;border:2px dashed #1c241c55;background:#ffffff1c;padding:0;min-height:0;display:block;width:100%;color:var(--encre);text-align:left;container-type:inline-size}
+.case{position:relative;z-index:2;height:66px;border-radius:7px;border:2px dashed #1c241c55;background:#ffffff1c;padding:0;min-height:0;display:block;width:100%;color:var(--encre);text-align:left;container-type:inline-size}
 .case.plein{border:0;background:var(--carte);box-shadow:0 3px 0 #1c241c66}
 .case.poser{border:2px dashed var(--jaune);background:#ffd93b55}
 .case.plein.poser,.case.plein.bouger{box-shadow:0 0 0 3px var(--jaune)}
@@ -299,3 +299,11 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 /* Menu : quatre armées sur deux colonnes, boutons toujours visibles */
 #d-nouvelle menu{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:14px 20px 20px;background:var(--carte);z-index:2}
 @media(min-width:700px){#d-nouvelle{width:min(740px,calc(100vw - 24px))}#d-nouvelle fieldset:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}#d-nouvelle fieldset:first-of-type label,#d-nouvelle fieldset:first-of-type .choix{margin:0;height:100%}}
+
+/* Terrain vivant : la météo passe sous les cases (fond) et très légèrement par-dessus (devant) */
+#table,.camp{position:relative}.ligne>span{position:relative;z-index:2}
+.terrain{position:absolute;pointer-events:none;z-index:1}.terrain.devant{z-index:5}.terrain[hidden]{display:none}
+/* Le camp d'un chef presque mort s'assombrit */
+.camp::after{content:"";position:absolute;inset:0;z-index:1;border-radius:8px;pointer-events:none;opacity:var(--peril,0);background:radial-gradient(ellipse,#08040666,#080406bf);box-shadow:inset 0 0 50px #7a120c;transition:opacity 1.5s}
+.calme .camp::after{transition:none}
+.case:not(.plein):not(.poser,.bouger,.couloir,.survol){background:#0a0d0b2e}
