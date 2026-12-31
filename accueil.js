@@ -4,7 +4,7 @@
 const Accueil = (() => {
   const TAU = Math.PI * 2, h = (a, b) => a + Math.random() * (b - a), un = l => l[Math.random() * l.length | 0];
   const boite = document.getElementById("d-nouvelle"), decorum = boite.querySelector(".scene-accueil"), toile = boite.querySelector("canvas"), g = toile.getContext("2d"), fiche = boite.querySelector(".fiche-chef");
-  const STYLE = { pacte: "Tient le front, bombarde, écrase avec ses machines.", clans: "Frappent vite et contournent le front.", brumes: "Ses morts se relèvent et volent la vie.", orage: "Leurs éclairs sautent d'une unité à l'autre, et ils attaquent en mouvement." };
+  const STYLE = { pacte: "Tient le front, bombarde, écrase avec ses machines.", clans: "Frappent vite et contournent le front.", brumes: "Ses morts se relèvent et volent la vie.", orage: "Leurs éclairs sautent d'une unité à l'autre, et ils attaquent en mouvement.", masques: "Avance masquée, trompe et vole les cartes." };
   let adresses = null, armee = null, tourne = false;
 
   // --- Le titre : chaque trait est une lame biseautée, une face au jour et une face à l'ombre ---
@@ -22,12 +22,13 @@ const Accueil = (() => {
     for (let i = dur ? 1 : 26; i--;) { const a = h(0, TAU), d = dur ? 0 : h(0, 34), r = dur ? 64 : h(14, 28), x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, f = k.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, `rgba(${c},${dur ? 1 : .13})`); if (dur) f.addColorStop(.25, `rgba(${c},.45)`); f.addColorStop(1, `rgba(${c},0)`); k.fillStyle = f; k.fillRect(0, 0, 128, 128); } return taches[cle] = t; }
   const poser = (t, x, y, l, k, o) => { if (o <= .004) return; g.globalAlpha = Math.min(1, o); g.drawImage(t, x - l / 2, y - k / 2, l, k); };
   let L = 0, H = 0, P = [], T = 0, avant = 0, foudre = null, dans = 2, flash = 0;
-  const VAPEUR = { pacte: ["214,205,185", .5], clans: ["70,40,34", .8], brumes: ["150,215,190", .8], orage: ["120,140,175", .5] };
+  const VAPEUR = { pacte: ["214,205,185", .5], clans: ["70,40,34", .8], brumes: ["150,215,190", .8], orage: ["120,140,175", .5], masques: ["120,24,74", .75] };
   function semer() {
     const n = Mouvement.leger ? .25 : Mouvement.tactile ? .5 : Math.min(1.3, .45 + L / 1500); P = []; foudre = null; const [c, o] = VAPEUR[armee];
     for (let i = 5 + 5 * n; i-- > 0;) P.push({ t: "v", c, o: o * h(.5, 1), x: h(0, L), y: H * h(.55, 1.05), r: H * h(.3, .55), v: h(6, 20) * un([-1, 1]), s: h(0, 9) });
     if (armee === "orage") for (let i = 130 * n; i-- > 0;) P.push({ t: "p", x: h(0, L * 1.2), y: h(0, H), z: h(.4, 1) });
     if (armee === "clans" || armee === "pacte") for (let i = (armee === "clans" ? 90 : 46) * n; i-- > 0;) P.push({ t: "b", x: h(0, L), y: h(0, H), z: h(.35, 1) ** 2, s: h(0, 9) });
+    if (armee === "masques") for (let i = 64 * n; i-- > 0;) P.push({ t: "c", x: h(0, L), y: h(0, H), z: h(.4, 1), s: h(0, 9), c: un(["#ff5fa8", "#ff9cc9", "#e8307f", "#ffd9ea", "#d9a441"]) });
     if (armee === "brumes") for (let i = 12 * n; i-- > 0;) P.push({ t: "f", x: h(0, L), y: h(.2, 1) * H, s: h(0, 99), r: h(14, 34) });
   }
   function mesurer() { const e = Mouvement.leger ? .5 : Math.min(Mouvement.tactile ? .8 : 1.25, devicePixelRatio || 1); L = boite.clientWidth; H = boite.clientHeight; toile.width = L * e; toile.height = H * e; g.setTransform(e, 0, 0, e, 0, 0); if (armee) semer(); }
@@ -40,6 +41,10 @@ const Accueil = (() => {
     for (const p of P) {
       if (p.t === "b") { const d = armee === "clans"; p.y -= (d ? 120 : 34) * p.z * dt; p.x += ((d ? 34 : 6) + Math.sin(T * 1.4 + p.s) * 26) * p.z * dt; if (p.y < -9) { p.y = H + 9; p.x = h(-.1, 1) * L; } const r = p.z * (d ? 15 : 13) + 3; poser(tache(d ? "255,130,40" : "255,200,105", 1), p.x, p.y, r, r, .35 + .65 * Math.abs(Math.sin(T * 2 + p.s * 3))); }
       if (p.t === "f") { const x = p.x + Math.sin(T * .21 + p.s) * 130, y = p.y + Math.sin(T * .34 + p.s * 2) * 60; poser(tache("110,255,176", 1), x, y, p.r * 2, p.r * 2, .45 + .4 * Math.sin(T * 1.5 + p.s)); }
+    }
+    if (armee === "masques") { // pétales et confettis qui tournent en tombant
+      g.globalCompositeOperation = "source-over";
+      for (const p of P) if (p.t === "c") { p.y += 62 * p.z * dt; p.x += Math.sin(T * .8 + p.s) * 34 * p.z * dt; if (p.y > H + 12) { p.y = -12; p.x = h(0, L); } const a = 9 * p.z; g.save(); g.translate(p.x, p.y); g.rotate(T * .7 + p.s); g.scale(1, .25 + .75 * Math.abs(Math.sin(T * 1.7 + p.s * 2))); g.globalAlpha = .35 + .55 * p.z; g.fillStyle = p.c; g.beginPath(); g.ellipse(0, 0, a, a * .6, 0, 0, TAU); g.fill(); g.restore(); }
     }
     if (armee === "orage") {
       g.globalCompositeOperation = "source-over"; g.strokeStyle = "#cfe2ff"; g.lineWidth = 1; for (const c of [0, 1]) { g.globalAlpha = c ? .38 : .2; g.beginPath(); for (const p of P) if (p.t === "p" && (p.z > .7) == c) { p.y += 1150 * p.z * dt; p.x -= 210 * p.z * dt; if (p.y > H) { p.y = -30; p.x = h(0, L * 1.2); } g.moveTo(p.x, p.y); g.lineTo(p.x + 5 * p.z, p.y - 27 * p.z); } g.stroke(); }
@@ -87,7 +92,7 @@ const Accueil = (() => {
     if (anime) [...fiche.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(-18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 55, fill: "backwards", easing: "ease-out" }));
     if (L) semer();
   }
-  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "divers.legion", orage: "choc.eclair" }[ev.target.value]); } });
+  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "divers.legion", orage: "choc.eclair", masques: "divers.visage" }[ev.target.value]); } });
   boite.addEventListener("cancel", ev => { if (boite.dataset.mode === "debut") ev.preventDefault(); });
   addEventListener("mouvement", animer); addEventListener("resize", () => { if (boite.open) animer(); });
   graver();

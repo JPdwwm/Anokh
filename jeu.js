@@ -37,6 +37,15 @@ DESSINS.orage = {
   leviathan: svg(`<path d="M3 15q13-14 33-9 17 3 25 17-12-3-17 4-10 11-24 5-5 8-13 9 4-7 2-13Q3 24 3 15z"/><path d="M22 7q4-7 13-6-1 5-4 7zM26 31q2 9 12 10-1-7-5-11z"/><circle cx="50" cy="16" r="2" fill="#0009"/>`),
   carillon: svg(`<path d="M8 40V8h48v32h-4V12H12v28z"/><path d="M18 14h4v5q5 2 5 13H13q0-11 5-13zM41 14h4v5q5 2 5 13H36q0-11 5-13z"/><path d="M33 3l-6 11h4l-2 9 8-12h-5z"/>`),
 };
+DESSINS.masques = {
+  inf: svg([9, 37].map(x => `<path d="M${x - 3} 8q10-9 20 0l3 3H${x - 6}z"/><path d="M${x + 1} 12h12v4q-1 6-6 6t-6-6z"/><path d="M${x + 7} 23q9 1 11 20H${x - 4}q2-19 11-20z"/><path d="M${x + 17} 14l2-1 3 20-2 .5z"/><path d="M${x + 2} 14h4v2h-4zM${x + 8} 14h4v2H${x + 8}z" fill="#0009"/>`).join("")),
+  cav: svg(`<path d="M10 24q6-6 18-5l10-8 9-3 7 7-3 5-8-1-3 8 5 14h-4l-6-10H21l-3 11h-4l1-13-7 5z"/><path d="M40 9l2-8 4 7z"/><path d="M20 4q7-5 14 0l2 2H18z"/><circle cx="27" cy="9" r="4"/><path d="M23 13h8l6 10-20-2z"/><path d="M31 15l28-9-27 12z"/>`),
+  art: svg(`<path d="M15 26L46 6l7 9-32 18z"/>` + roue(24, 34, 9) + `<path d="M56 2l1.500 4L62 7.500 57.500 9 56 13l-1.500-4L50 7.500 54.500 6zM60 16l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1zM44 1l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>`),
+  veh: svg(`<path d="M12 10q20-10 40 0l-2 4 4 14q-22 8-44 0l4-14z"/><path d="M20 14h9v9h-9zM35 14h9v9h-9z" fill="#0009"/><path d="M6 27h52v3H6z"/>` + roue(17, 34, 8) + roue(47, 34, 8) + `<path d="M29 2h6v4h-6z"/>`),
+  marionnette: svg(`<path d="M12 1h40v3H12z"/><path d="M17 4v14M47 4v14M32 4v5" stroke="currentColor" stroke-width="1"/><path d="M25 9h14v6q-2 7-7 7t-7-7z"/><path d="M27 13h4v2h-4zM33 13h4v2h-4z" fill="#0009"/><path d="M24 23h16l3 12H21zM14 18l4-2 7 8-3 4zM50 18l-4-2-7 8 3 4zM24 36h6l-1 8h-5zM34 36h6v8h-5z"/>`),
+};
+// Ce que l'on voit d'une unité ennemie masquée, à la place de son image
+const MASQUE = svg(`<path d="M8 14q12-9 24-2 12-7 24 2 0 20-14 21-8-1-10-9-2 8-10 9Q8 34 8 14z"/><path d="M15 19q6-4 12 2-5 5-12-2zM49 19q-6-4-12 2 5 5 12-2z" fill="#16060f"/><path d="M32 12q-3-7 0-12 3 5 0 12zM27 11Q20 7 19 1q7 2 8 10zM37 11q7-4 8-10-7 2-8 10z"/>`);
 const EFFETS = {
   ord: svg(`<path d="M16 4h3v38h-3zM20 6q10-5 18 0t16 0v18q-8 5-16 0t-18 0z"/>`),
   log: svg(`<path d="M6 12h30v19H6zM39 18h12l8 8v5H39z"/>` + roue(16, 34, 6) + roue(48, 34, 6)),
@@ -54,6 +63,7 @@ const PORTRAITS = {
   brumes: `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M5 17q17-13 34 0l-6 1Q22 12 11 18z"/><path d="M12 19q10-6 20 0v7l-3 3v4H15v-4l-3-3z"/><g fill="#2b2350"><circle cx="18" cy="23.500" r="2.800"/><circle cx="26" cy="23.500" r="2.800"/><path d="M21 28h2v2h-2z"/></g><path d="M4 44q2-10 11-11l7 5 7-5q9 1 11 11z"/></svg>`,
 };
 PORTRAITS.orage = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M10 22Q7 6 22 5t12 17q5 3 6 10-6-1-8-6-2 9-10 9t-10-9q-2 5-8 6 1-7 6-10z"/><path d="M15 19q7-4 14 0l-1 7q-2 5-6 5t-6-5z" fill="#235aa6"/><path d="M5 44q3-8 17-8t17 8z"/><path d="M37 2h5l-3 5h4l-8 10 2-7h-4z"/></svg>`;
+PORTRAITS.masques = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M5 12q17-12 34 0l3 3H2z"/><path d="M12 17h20v7q-2 10-10 12-8-2-10-12z"/><path d="M15 21h5v3h-5zM24 21h5v3h-5z" fill="#4a1030"/></svg>`;
 const image = (f, alt = "") => `<img src="images/${f}.jpg" alt="${alt}">`;
 const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id; // le Revenant emprunte l'image de la Marée
 // Calques d'une carte en relief
@@ -71,7 +81,11 @@ const sauver = () => { if (!Guide.actif) try { localStorage.setItem(CLE, JSON.st
 window.claude?.hot?.snapshot?.(() => Guide.actif ? {} : { s, journal, aPiocher });
 // Journal : [texte, genre, joueur]. Genre : 0 action, 1 titre, 2 conséquence de l'action. [[id]] ou [[id|nom]] ouvre la carte
 const noter = (t, genre = 0, k) => { journal.push([t, genre, k]); if (journal.length > 120) journal.shift(); };
-const nomU = (k, pos) => pos === "chef" ? `[[chef-${s.j[k].f}|${k === MOI ? "votre chef" : "le chef adverse"}]]` : `[[${s.j[k].plateau[pos].id}]]`;
+// Une unité ennemie masquée : tout ce qui la décrirait doit passer par ici
+const cache = (k, pos) => k === LUI && s.gagnant === null && !!s.j[k].plateau[pos]?.masque;
+const SOUS_MASQUE = "Vous saurez qui elle est quand elle attaquera ou subira des dégâts. Tant qu'elle est masquée, son attaque ne subit pas de riposte.";
+const majuscule = t => t[0] === "[" ? t.replace(/\|(.)/, (_, l) => "|" + l.toUpperCase()) : t[0].toUpperCase() + t.slice(1);
+const nomU = (k, pos) => cache(k, pos) ? "une unité masquée" : pos === "chef" ? `[[chef-${s.j[k].f}|${k === MOI ? "votre chef" : "le chef adverse"}]]` : `[[${s.j[k].plateau[pos].id}]]`;
 const fiche = id => CARTES[id] || (id.startsWith("chef-") ? CHEFS[id.slice(5)] : null);
 const LIEN = /\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, sansLien = t => t.replace(LIEN, (_, id, nom) => nom || fiche(id)?.nom || "");
 const avecLiens = t => t.replace(LIEN, (_, id, nom) => fiche(id) ? `<button type="button" class="lien-carte ${fiche(id).f || id.slice(5)}" data-id="${id}">${nom || fiche(id).nom}</button>` : nom || "");
@@ -87,7 +101,7 @@ const peutViser = pos => peutAttaquer(s, pos) && (!Guide.actif || actionsMoi().s
 const HORS_ETAPE = "Suivez d'abord l'étape en cours.";
 // Actions possibles pour la sélection en cours
 function options() {
-  if (occupe || !sel || sel.refus && sel.t === "pouvoir" || s.cur !== MOI) return [];
+  if (occupe || !sel || sel.t === "voir" || sel.refus && sel.t === "pouvoir" || s.cur !== MOI) return [];
   return actionsMoi().filter(x =>
     sel.t === "carte" ? x.t === "carte" && x.i === sel.i && (sel.pos === undefined || x.pos === sel.pos)
     : sel.t === "pouvoir" ? x.t === "pouvoir"
@@ -116,6 +130,9 @@ function bonus(k, pos) {
   if (CARTES[u.id].elan || u.vent) b.push(["Élan", "att"]);
   if (aArc(u)) b.push(["Arc", "att"]);
   if (t === "veh") b.push(["Ricochet", "att"]);
+  if (u.reflet) b.push(["Reflet", "pv"]);
+  if (u.masque) b.push(["Masque", "att"]);
+  if (u.trompe || u.egare) b.push(["Trompée", "att"]);
   return b;
 }
 const vue = (k, id) => s.j[k].brume ? 1 : CARTES[id].po; // portée réelle, réduite par Brume épaisse
@@ -130,10 +147,11 @@ function dessiner() {
       const pos = l * n + c, u = p.plateau[pos], cl = classe(k, pos, opts) + (k === LUI && c === colonneVisee ? " couloir" : "");
       const lab = `${k === MOI ? "Votre" : "Ennemi,"} ${LIGNES[l].toLowerCase()}, case ${c + 1}`;
       if (!u) return `<button type="button" class="case ${cl}" data-k="${k}" data-pos="${pos}" aria-label="${lab}, vide"></button>`;
+      if (cache(k, pos)) return `<button type="button" class="case plein ${p.f} masquee ${cl} ${Largage.enAir.has(u.uid) ? "chute" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, unité masquée"><span class="u"><span class="art">${MASQUE}</span><span class="t"><span class="nom">Masquée</span><span class="st"><b class="inconnue">?</b>${u.trompe ? "<i>Trompée</i>" : ""}</span></span></span></button>`;
       const d = CARTES[u.id], a = attaque(s, k, pos, null, false), pret = libres.some(x => x.t === "att" && k === MOI && x.pos === pos), choisi = sel?.t === "unite" && k === MOI && sel.pos === pos;
-      const lie = v => v < 3 * n && p.plateau[v] && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
-      return `<button type="button" class="case plein ${p.f} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
-        <span class="u"><span class="art">${dessin(u.id, "vignette")}</span><span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
+      const lie = v => v < 3 * n && p.plateau[v] && !cache(k, v) && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
+      return `<button type="button" class="case plein ${p.f} ${u.masque ? "porte-masque" : ""} ${u.reflet ? "reflet-de" : ""} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
+        <span class="u"><span class="art">${dessin(u.id, "vignette")}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span><span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
         ${k === LUI && u0 && cl.includes("viser") && AVANTAGE[typeDe(u0)] === d.type ? '<span class="atout">+1</span>' : ""}${c < n - 1 && lie(pos + 1) ? `<span class="lien d" data-lien="${k},${pos},${pos + 1}"></span>` : ""}${lie(pos + n) ? `<span class="lien b" data-lien="${k},${pos},${pos + n}"></span>` : ""}</button>`;
     }).join("")}</div></div>`);
     $("camp" + k).innerHTML = (k === LUI ? lignes.reverse() : lignes).join("");
@@ -157,7 +175,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && s.j.some(p => p.f === CARTES[id].f)));
+  Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && CARTES[id].img && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher(); Guide.suivre({ s, sel, occupe, aPiocher });
   ecrireJournal();
 }
@@ -168,7 +186,7 @@ function empechementPouvoir() {
   if (s.cur !== MOI) return "Attendez votre tour.";
   if (p.pouvoir) return "Déjà utilisé ce tour-ci.";
   if (p.rav < COUT_POUVOIR) return `Il faut ${COUT_POUVOIR} ravitaillements.`;
-  if (!actions(s).some(x => x.t === "pouvoir")) return { pacte: "Aucune de vos unités n'est blessée.", clans: "Il faut une unité sur le terrain.", brumes: "Il faut une case vide.", orage: "Il n'y a aucune unité ennemie." }[p.f];
+  if (!actions(s).some(x => x.t === "pouvoir")) return { pacte: "Aucune de vos unités n'est blessée.", clans: "Il faut une unité sur le terrain.", brumes: "Il faut une case vide.", orage: "Il n'y a aucune unité ennemie.", masques: s.j[MOI].plateau.some(Boolean) ? "Toutes vos unités portent déjà un masque." : "Il faut une unité sur le terrain." }[p.f];
   if (!actionsMoi().some(x => x.t === "pouvoir")) return HORS_ETAPE;
   return "";
 }
@@ -202,6 +220,7 @@ function empechement(pos) {
   const place = `${{ inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "un véhicule" }[t]} attaque seulement depuis ${DEPUIS[t][1]}`;
   if (peutAttaquer(s, pos)) return "";
   if (ligne && !u.frais && !u.att && aElan(u)) return `Ne peut pas attaquer d'ici : ${place}.`;
+  if (u.egare) return "Trompée par de Faux ordres, cette unité ne fait rien ce tour-ci.";
   if (u.att) return "Ne peut plus attaquer : cette unité a déjà attaqué ce tour-ci.";
   if (u.bouge) return "Ne peut pas attaquer : cette unité s'est déjà déplacée ce tour-ci." + (ligne ? ` De plus, ${place}.` : "");
   if (u.frais) return `Ne peut pas encore attaquer : cette unité vient d'arriver.${ligne ? ` De plus, ${place}.` : ""}`;
@@ -233,28 +252,31 @@ function informer(opts, libres) {
       : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
     t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${suite}`;
   }
-  const id = sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
+  const id = sel?.t === "voir" && cache(sel.k, sel.pos) ? null : sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
   $("info").innerHTML = (id && CARTES[id].img ? `<button type="button" id="b-image" data-id="${id}" aria-label="Agrandir l'illustration">${image("carte/" + fichier(id))}</button>` : "") + `<span>${t}</span>`;
 }
 const cimetiere = k => { const t = s.j[k].tombes || []; return t.length ? `Cimetière : ${t.length} unité${t.length > 1 ? "s" : ""}, la dernière est ${CARTES[t[t.length - 1]].nom}. ` : "Votre cimetière est vide. "; };
 const detail = c => motsDe(c).map(m => `${m} : ${MOTS[m]}. `).join("") + (c.txt && !c.txt.split(". ").every(m => motsDe(c).includes(m)) ? c.txt + ". " : "");
 function decrire(k, pos) {
-  const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => !["Ricochet", "Élan", "Arc"].includes(x));
-  return `<b>${c.nom}</b> (${NOMS[c.type]}, portée ${vue(k, u.id)}). ${FORT[c.type] ? `+1 attaque contre ${FORT[c.type]}. ` : ""}${detail(c)}${u.id === "charrette" ? cimetiere(k).replace("Votre", k === MOI ? "Votre" : "Son") : ""}${b.length ? "Bonus : " + b.join(", ").replace(/\.$/, "") + "." : ""}`;
+  if (cache(k, pos)) return `<b>Unité masquée.</b> ${SOUS_MASQUE}`;
+  const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => !["Ricochet", "Élan", "Arc", "Reflet", "Masque"].includes(x));
+  return `<b>${c.nom}</b> (${NOMS[c.type]}, portée ${vue(k, u.id)}). ${FORT[c.type] ? `+1 attaque contre ${FORT[c.type]}. ` : ""}${detail(c)}${u.masque && !c.masque ? `Masque : ${MOTS.Masque}. ` : ""}${u.reflet ? `Reflet : ${MOTS.Reflet}. ` : ""}${u.id === "charrette" ? cimetiere(k).replace("Votre", k === MOI ? "Votre" : "Son") : ""}${b.length ? "Bonus : " + b.join(", ").replace(/\.$/, "") + "." : ""}`;
 }
 function raconter(x) {
   const k = s.cur, qui = k === MOI ? "Vous" : "L'adversaire", e = 1 - k, p = s.j[k];
   if (x.t === "carte") {
     const id = p.main[x.i], c = CARTES[id], cible = x.cible === undefined ? "" : c.cible === "case" ? `, ${LIGNES[Math.floor(x.cible / s.n)].toLowerCase()}` : ` sur ${nomU(c.cible === "allie" ? k : e, x.cible)}`, ou = estUnite(id) ? `, ${LIGNES[Math.floor(x.pos / s.n)].toLowerCase()}` : "";
+    if (k === LUI && c.masque) return `${qui} joue une unité masquée${ou}`;
     return `${qui} ${k === MOI ? "jouez" : "joue"} [[${id}]]${ou}${cible}`;
   }
   if (x.t === "pouvoir") return `${qui} ${k === MOI ? "utilisez" : "utilise"} le pouvoir du chef ${p.f === "orage" ? "sur " + nomU(e, x.cible) : p.plateau[x.cible] ? "sur " + nomU(k, x.cible) : `: [[revenant]], ${LIGNES[Math.floor(x.cible / s.n)].toLowerCase()}`}`;
   if (x.t === "man") { const [a, b] = p.plateau[x.a] ? [x.a, x.b] : [x.b, x.a], v = p.plateau[b]; return `${qui} ${k === MOI ? "déplacez" : "déplace"} ${nomU(k, a)}${v ? " en échange avec " + nomU(k, b) : ""}`; }
-  if (x.t === "att") return `${nomU(k, x.pos)} ${k === MOI ? "(vous) attaque" : "(ennemi) attaque"} ${nomU(e, x.cible)}`;
+  if (x.t === "att") return `${majuscule(nomU(k, x.pos))} ${k === MOI ? "(vous) attaque" : "(ennemi) attaque"} ${nomU(e, x.cible)}`;
 }
 function faire(x) {
   const k = s.cur, fin = x.t === "fin", pose = x.t === "carte" ? x.pos : undefined;
   if (!fin) noter(raconter(x), 0, k);
+  const secret = k === LUI && (pose !== undefined ? !!CARTES[s.j[k].main[x.i]].masque : x.t === "man" && [x.a, x.b].every(i => !s.j[k].plateau[i] || cache(k, i)));
   const quiEst = {}; for (const q of [0, 1]) { quiEst[q + "|chef"] = nomU(q, "chef"); s.j[q].plateau.forEach((u, i) => { if (u) quiEst[q + "|" + i] = nomU(q, i); }); }
   const idJoue = x.t === "carte" ? s.j[k].main[x.i] : null, joue = idJoue && CARTES[idJoue], bouge = x.t === "man" ? CARTES[(s.j[k].plateau[x.a] || s.j[k].plateau[x.b]).id] : null;
   const occ = q => s.j[q].plateau.map((u, i) => u ? i : -1).filter(i => i >= 0), eux = occ(1 - k), miens = occ(k);
@@ -266,9 +288,12 @@ function faire(x) {
   }
   if (fin && s.gagnant === null) noter(s.cur === MOI ? `Votre tour ${s.j[MOI].tours}` : "Tour adverse", 1);
   // Ce que l'action a changé, unité par unité
-  const bilan = {}; for (const ev of s.ev) { const b = bilan[ev.k + "|" + ev.pos] ||= { d: 0 }; b.d += ev.d || 0; if (ev.d > 0) b.plus = (b.plus || 0) + ev.d; b.mort ||= ev.mort; b.releve ||= ev.releve; b.ricochet ||= ev.ricochet; if (ev.inv && !(x.t === "pouvoir")) noter(`[[${ev.inv}]] arrive, ${LIGNES[Math.floor(ev.pos / s.n)].toLowerCase()}`, 2); if (ev.retour) noter(`[[${ev.retour}]] revient en main`, 2); if (ev.repris) noter(`[[${ev.repris}]] revient en main`, 2); }
+  const bilan = {}; for (const ev of s.ev) { const b = bilan[ev.k + "|" + ev.pos] ||= { d: 0 }; b.d += ev.d || 0; if (ev.d > 0) b.plus = (b.plus || 0) + ev.d; b.mort ||= ev.mort; b.releve ||= ev.releve; b.ricochet ||= ev.ricochet; if (ev.inv && !(x.t === "pouvoir")) noter(`${cache(ev.k, ev.pos) ? "Une unité masquée" : `[[${ev.inv}]]`} arrive, ${LIGNES[Math.floor(ev.pos / s.n)].toLowerCase()}`, 2); if (ev.retour) noter(ev.cache && ev.k === LUI ? "Une unité masquée revient en main" : `[[${ev.retour}]] revient en main`, 2); if (ev.repris) noter(`[[${ev.repris}]] revient en main`, 2);
+    if (ev.masque && quiEst[ev.k + "|" + ev.pos]) noter(`${majuscule(quiEst[ev.k + "|" + ev.pos])} met un masque`, 2); if (ev.visage && ev.k === LUI) { noter(`Sous le masque : [[${ev.visage}]]`, 2); quiEst[ev.k + "|" + ev.pos] &&= `[[${ev.visage}]]`; }
+    if (ev.reflet) noter(ev.k === LUI ? "Une autre unité masquée apparaît" : `Un Reflet de [[${ev.reflet}]] apparaît`, 2); if (ev.trompe) noter("Elle ne fera rien à son prochain tour", 2);
+    if (ev.vole) noter(`Carte volée : [[${ev.vole}]]`, 2); if (ev.copie) noter(ev.k === LUI ? "Il copie une carte de votre main" : `Carte copiée : [[${ev.copie}]]`, 2); }
   if (fin && s.ev.length && s.gagnant !== null) noter("Fin du tour", 0, k);
-  for (const c in bilan) { const { d, mort, releve, plus, ricochet } = bilan[c]; if (!d && !plus && !mort && !releve) continue; const nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${nom[0] === "[" ? nom.replace(/\|(.)/, (_, l) => "|" + l.toUpperCase()) : nom} : ${[d - (plus || 0) ? `−${(plus || 0) - d} PV` : "", plus ? `+${plus} PV` : "", ricochet ? "dégâts en trop par Ricochet" : mort ? "unité détruite" : releve ? "se relève avec 1 PV" : ""].filter(Boolean).join(", ")}`, 2); }
+  for (const c in bilan) { const { d, mort, releve, plus, ricochet } = bilan[c]; if (!d && !plus && !mort && !releve) continue; const nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${majuscule(nom)} : ${[d - (plus || 0) ? `−${(plus || 0) - d} PV` : "", plus ? `+${plus} PV` : "", ricochet ? "dégâts en trop par Ricochet" : mort ? "unité détruite" : releve ? "se relève avec 1 PV" : ""].filter(Boolean).join(", ")}`, 2); }
   if (s.gagnant !== null) noter(s.gagnant === MOI ? "Victoire !" : "Défaite", 1);
   sel = null; sauver(); dessiner();
   if (fin && s.cur === LUI && s.gagnant === null && s.j[LUI].main.length > mainAvant) Pioche.voler({ de: $("chef1").querySelector(".pv").getBoundingClientRect(), vers: $("chef1").querySelector("img,svg").getBoundingClientRect(), armee: s.j[LUI].f, petit: true });
@@ -279,20 +304,20 @@ function faire(x) {
   // Une unité posée tombe d'abord : son bruit, ses effets et les dégâts de son arrivée attendent le choc
   const place = pose !== undefined && document.querySelector(`.case.plein[data-k="${k}"][data-pos="${pose}"]`), evs = s.ev, d0 = depart; depart = null;
   if (place && Largage.actif()) {
-    const q = jeton, id = s.j[k].plateau[pose].id, poids = joue.c >= 8 ? 2 : joue.c >= 5 ? 1.5 : 1;
+    const q = jeton, id = secret ? "masque" : idJoue, poids = secret ? 1 : joue.c >= 8 ? 2 : joue.c >= 5 ? 1.5 : 1;
     Sons.jouer("divers.chute");
     Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); if (!Legende.dejaCriee(id)) Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); consequences(evs); });
     return;
   }
   if (d0?.carte) partir(d0.carte);
-  if (place) Sons.jouer("arrivee." + s.j[k].plateau[pose].id);
+  if (place) Sons.jouer("arrivee." + (secret ? "masque" : idJoue));
   else if (joue) Sons.jouer("carte." + idJoue) || Sons.jouer("divers." + joue.type);
-  else if (x.t === "pouvoir") Sons.jouer({ clans: "divers.mag", pacte: "divers.ord", brumes: "divers.releve", orage: "divers.eclair" }[s.j[k].f]);
-  else if (bouge) Sons.jouer(`pas-${bouge.f}.${bouge.type}`);
+  else if (x.t === "pouvoir") Sons.jouer({ clans: "divers.mag", pacte: "divers.ord", brumes: "divers.releve", orage: "divers.eclair", masques: "divers.masque" }[s.j[k].f]);
+  else if (bouge) Sons.jouer(`pas-${bouge.f}.${secret ? "inf" : bouge.type}`);
   let retard = 0;
   if ((joue && !place) || x.t === "pouvoir") {
     const el = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`);
-    retard = Effets.sort(idJoue || "pouvoir-" + s.j[k].f, { cibles: eux.map(p => el(1 - k, p)), allies: miens.map(p => el(k, p)), cible: x.cible === undefined ? null : el(joue?.cible === "ennemi" || (!joue && s.j[k].f === "orage") ? 1 - k : k, x.cible), chef: el(k, "chef"), camp: $("camp" + (["ligne", "cri", "maree"].includes(idJoue) ? k : 1 - k)) });
+    retard = Effets.sort(idJoue || "pouvoir-" + s.j[k].f, { cibles: eux.map(p => el(1 - k, p)), allies: miens.map(p => el(k, p)), cible: x.cible === undefined ? null : el(joue?.cible === "ennemi" || (!joue && s.j[k].f === "orage") ? 1 - k : k, x.cible), chef: el(k, "chef"), camp: $("camp" + (["ligne", "cri", "maree", "bal"].includes(idJoue) ? k : 1 - k)) });
   }
   const jt = jeton; if (retard) setTimeout(() => { if (jt === jeton) consequences(evs); }, retard * 1000); else consequences(evs);
   if (x.t === "att") { const el = document.querySelector(`[data-k="${k}"][data-pos="${x.pos}"]`); if (el) { el.style.setProperty("--elan", k === MOI ? "-10px" : "10px"); el.classList.add("agit"); setTimeout(() => el.classList.remove("agit"), 180); } }
@@ -305,6 +330,13 @@ function consequences(evs) {
   if (sauts.length) Sons.jouer("divers.eclair", .05);
   if (evs.some(ev => ev.mort)) Sons.jouer("divers.ruine", .08);
   for (const ev of evs) if (ev.mort) Effets.detruite(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), CARTES[ev.mort].f);
+  // Masques mis ou tombés, Reflets, cartes volées
+  const case_ = ev => document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), mis = evs.filter(ev => ev.masque || ev.reflet), tombes = evs.filter(ev => ev.visage);
+  if (mis.length) Sons.jouer("divers.masque", .05); if (tombes.length) Sons.jouer("divers.visage", .05);
+  mis.forEach(ev => { const el = case_(ev); if (el) Effets.masque(el); });
+  for (const ev of tombes) { const el = case_(ev); if (!el) continue; Effets.visage(el); if (ev.k === LUI) annoncer(el, CARTES[ev.visage].nom, "visage"); if (!Mouvement.matches) el.querySelector(".u")?.animate([{ transform: "perspective(500px) rotateY(90deg)", filter: "brightness(2)" }, { transform: "none", filter: "none" }], { duration: 420, easing: "ease-out" }); }
+  for (const ev of evs) if (ev.trompe) { const el = case_(ev); if (el) annoncer(el, "Trompée !", "visage"); }
+  const prise = evs.find(ev => ev.vole || ev.copie); if (prise) { const moi = prise.k === MOI, el = moi ? $("main").lastElementChild : null, bord = $("chef1").querySelector("img,svg").getBoundingClientRect(); el?.scrollIntoView({ block: "nearest", inline: "nearest" }); Pioche.voler({ de: moi ? bord : $("main").getBoundingClientRect(), vers: (el || $("chef1").querySelector("img,svg")).getBoundingClientRect(), armee: s.j[1 - prise.k].f, carte: el, petit: !moi }); }
   const debout = evs.filter(ev => ev.releve || ev.inv);
   if (debout.length) Sons.jouer("divers.releve", .1);
   debout.forEach((ev, i) => setTimeout(() => lever(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), ev), i * 260));
@@ -340,7 +372,7 @@ function annoncer(el, texte, cl = "") {
 // Une unité tombée se redresse, ou sort de terre : elle s'efface, puis remonte dans une lueur verte
 function lever(el, ev) {
   if (!el) return; Effets.releve(el);
-  annoncer(el, ev.releve ? "Relève !" : ev.inv === "revenant" ? "Un Revenant se lève" : `Retour : ${CARTES[ev.inv].nom}`);
+  annoncer(el, ev.releve ? "Relève !" : cache(ev.k, ev.pos) ? "Une unité masquée" : ev.inv === "revenant" ? "Un Revenant se lève" : `Retour : ${CARTES[ev.inv].nom}`);
   if (Mouvement.matches) return;
   const u = el.querySelector(".u"); el.classList.add("se-leve"); setTimeout(() => el.classList.remove("se-leve"), 1500);
   u?.animate(ev.releve ? [{ transform: "none", filter: "none" }, { transform: "translateY(35%) rotate(-3deg) scale(.94)", filter: "grayscale(1) brightness(.15)", offset: .22 }, { transform: "translateY(35%) rotate(-3deg) scale(.94)", filter: "grayscale(1) brightness(.15)", offset: .42 }, { transform: "translateY(-7%) scale(1.04)", filter: "brightness(1.7) sepia(.5) hue-rotate(80deg)", offset: .78 }, { transform: "none", filter: "none" }]
@@ -375,7 +407,7 @@ function lancerArme(x) {
 // Un ordre, un sort ou une carte de logistique se montre au centre avant d'agir
 function presenter(x) {
   const k = s.cur, id = x.t === "carte" ? s.j[k].main[x.i] : null, c = id && CARTES[id];
-  if (c?.legende && !Mouvement.matches) {
+  if (c?.legende && c.img && !Mouvement.matches) {
     if (depart) { depart.carte?.remove(); depart = null; } // la carte tenue s'efface : sa créature arrive par le bord, puis tombe sur sa case
     if (k === MOI) { sel = null; occupe = true; dessiner(); document.querySelector(`#main [data-i="${x.i}"]`).style.visibility = "hidden"; }
     return Legende.montrer({ id, nom: c.nom, armee: c.f, sous: CHEFS[c.f].armee, sens: k === MOI ? 1 : -1 });
@@ -386,7 +418,7 @@ function presenter(x) {
   if (k === MOI) { sel = null; occupe = true; dessiner(); document.querySelector(`#main [data-i="${x.i}"]`).style.visibility = "hidden"; }
   if (sur) document.querySelector(`#table [data-k="${sur[0]}"][data-pos="${sur[1]}"]`)?.classList.add("vise-sort");
   Sons.jouer("divers.prise");
-  return Scene.montrer({ armee: c.f, nom: c.nom, type: NOMS[c.type], cout: c.c, txt: c.txt, src: c.img ? `images/carte/${id}.jpg` : silhouette(EFFETS[c.type]), dessin: !c.img, de, pause: k === MOI ? 600 : 1300, legende: `${k === MOI ? "Vous jouez" : "L'adversaire joue"} ${c.nom}` + (sur ? " sur " + CARTES[s.j[sur[0]].plateau[sur[1]].id].nom : "") });
+  return Scene.montrer({ armee: c.f, nom: c.nom, type: NOMS[c.type], cout: c.c, txt: c.txt, src: c.img ? `images/carte/${id}.jpg` : silhouette(EFFETS[c.type]), dessin: !c.img, de, pause: k === MOI ? 600 : 1300, legende: `${k === MOI ? "Vous jouez" : "L'adversaire joue"} ${c.nom}` + (sur ? " sur " + (cache(...sur) ? "une unité masquée" : CARTES[s.j[sur[0]].plateau[sur[1]].id].nom) : "") });
 }
 function agir(x) {
   if (aPiocher) piocherCarte();
@@ -427,16 +459,16 @@ function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightn
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
   const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.${FORT[c.type] ? ` +1 attaque contre ${FORT[c.type]}.` : ""}` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
-  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
+  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img || !!c.dessin; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
 }
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
 // Poser une unité sur une case occupée renvoie l'ancienne en main : on le demande d'abord, pour qu'un clic de travers ne coûte rien
 let remplacer = null, demande = null;
 function demanderRemplacement(i, pos) {
-  const u = CARTES[s.j[MOI].plateau[pos].id], c = CARTES[s.j[MOI].main[i]]; demande = { i, pos, jeton };
+  const v = s.j[MOI].plateau[pos], u = CARTES[v.id], c = CARTES[s.j[MOI].main[i]]; demande = { i, pos, jeton };
   $("titre-remplacer").textContent = `Remplacer ${u.nom} ?`;
-  $("texte-remplacer").textContent = u.jeton ? `${c.nom} prendra sa place. ${u.nom} disparaîtra.` : `${c.nom} prendra sa place. ${u.nom} reviendra dans votre main ; la rejouer coûtera ${u.c} ravitaillement${u.c > 1 ? "s" : ""}.`;
+  $("texte-remplacer").textContent = estJeton(v) ? `${c.nom} prendra sa place. ${v.reflet ? "Le Reflet" : u.nom} disparaîtra.` : `${c.nom} prendra sa place. ${u.nom} reviendra dans votre main ; la rejouer coûtera ${u.c} ravitaillement${u.c > 1 ? "s" : ""}.`;
   sel = { t: "carte", i }; dessiner(); $("d-remplacer").returnValue = ""; $("d-remplacer").showModal(); $("b-garder").focus();
 }
 $("d-remplacer").addEventListener("close", () => {
@@ -495,23 +527,29 @@ function viserArme() {
 // et celui de l'attaquant s'il est le même partout ; quand il varie, les cibles dangereuses portent « Riposte mortelle ».
 const Destin = (() => {
   let cle = null;
-  const MOT = { releve: "Se relève", riposte: "Riposte mortelle" };
+  const MOT = { inconnu: "?", releve: "Se relève", riposte: "Riposte mortelle" };
   const poser = (k, pos, genre, pv) => {
     const el = document.querySelector(`#table [data-k="${k}"][data-pos="${pos}"]`); if (!el || el.querySelector(".destin." + genre)) return;
     el.insertAdjacentHTML("beforeend", genre === "mort" ? '<span class="destin mort"><svg aria-hidden="true"><use href="#crane"/></svg></span>' : genre === "reste" ? `<span class="destin reste"><small>reste</small><b>${pv}</b></span>` : `<span class="destin ${genre}">${MOT[genre]}</span>`);
   };
   const effacer = () => { document.querySelectorAll("#table .destin").forEach(e => e.remove()); };
+  // Un combat contre une unité masquée ne dévoile rien d'avance : ni son sort, ni sa riposte
+  const deviner = x => {
+    const l = prevoir(s, x), k = s.cur, voit = l.filter(d => d.pos === "chef" || !cache(d.k, d.pos)); if (x.cible === "chef" || !cache(1 - k, x.cible)) return voit;
+    const u = s.j[k].plateau[x.pos], sur = u.masque || typeDe(u) === "art"; // pas de riposte : le sort de l'attaquant est connu
+    return [{ k: 1 - k, pos: x.cible, genre: "inconnu" }, ...(sur ? voit.filter(d => d.k === k && d.pos === x.pos) : [{ k, pos: x.pos, genre: "inconnu" }])];
+  };
   const tout = l => l.forEach(d => poser(d.k, d.pos, d.genre, d.pv));
   function montrer(cible) {
     const c = cible === undefined ? "" : [sel.pos, cible].join(); if (c === cle) return; cle = c; effacer(); if (!c) return;
-    const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi).filter(x => Guide.permet(s, { t: "att", pos: moi, cible: x })), de = x => prevoir(s, { t: "att", pos: moi, cible: x });
+    const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi).filter(x => Guide.permet(s, { t: "att", pos: moi, cible: x })), de = x => deviner({ t: "att", pos: moi, cible: x });
     if (cible !== null || l.length === 1) return tout(de(cible ?? l[0]));
     const sorts = l.map(x => ({ x, d: de(x) })), mien = d => d.find(e => e.k === k && e.pos === moi), id = d => `${mien(d)?.genre} ${mien(d)?.pv}`;
     for (const { x, d } of sorts) tout(d.filter(e => e.k !== k && e.pos === x));
     if (sorts.every(o => id(o.d) === id(sorts[0].d))) tout([mien(sorts[0].d)].filter(Boolean));
     else for (const { x, d } of sorts) if (mien(d)?.genre === "mort") poser(1 - k, x, "riposte");
   }
-  return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = prevoir(s, x); tout(l); return l.some(d => d.genre !== "reste"); }, oublier: () => { cle = null; } };
+  return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = deviner(x); tout(l); return l.some(d => !["reste", "inconnu"].includes(d.genre)); }, oublier: () => { cle = null; } };
 })();
 for (const t of ["pointermove", "pointerdown"]) addEventListener(t, ev => { pointeur.x = ev.clientX; pointeur.y = ev.clientY; pointeur.type = ev.pointerType; if ((sel?.t === "unite" || sel?.t === "pouvoir") && !pointeur.tenu) viser(); }, true);
 for (const t of ["scroll", "resize"]) addEventListener(t, () => { if (sel?.t === "unite" || sel?.t === "pouvoir") viser(); }, { passive: true });
@@ -607,10 +645,12 @@ const Bulle = (() => {
     const l = ev.target.closest?.("#table") && lienSous(ev.clientX, ev.clientY);
     if (l) { const [k, a, b] = l.dataset.lien.split(",").map(Number); return { cle: "lien" + l.dataset.lien, html: () => Bulles.html(Bulles.lien(s, k, a, b)), el: l }; }
     const q = ev.target.closest?.("[data-q]"), u = unite(q); if (u && q) return { cle: u.k + "|" + u.pos + q.dataset.q, html: () => Bulles.html(Bulles[q.dataset.q](s, u.k, u.pos)), el: q };
+    if (u && cache(u.k, u.pos)) return null; const v = unite(ev.target); if (v && cache(v.k, v.pos)) return { cle: "masque" + v.pos, html: () => `<h4>Unité masquée</h4><p>${SOUS_MASQUE}</p>`, el: v.el };
     const t = q || ev.target.closest?.(".carte .t"), c = deCarte(t); return c && { cle: "main" + c.el.dataset.i + (q?.dataset.q || "mots"), html: () => Bulles.html(Bulles.carte(c.id, q?.dataset.q)), el: t };
   }
   function entiere(el) { // l'unité ou la carte au complet
     const u = unite(el), c = deCarte(el), nom = x => `<h3>${CARTES[x].nom}</h3>`;
+    if (u && cache(u.k, u.pos)) return montrer(`<h3>Unité masquée</h3><p>${SOUS_MASQUE}</p>`, u.el.getBoundingClientRect());
     if (u) {
       const id = s.j[u.k].plateau[u.pos].id, liens = [...document.querySelectorAll("#table .lien")].map(l => l.dataset.lien.split(",").map(Number)).filter(([k, a, b]) => k === u.k && (a === u.pos || b === u.pos) && Bulles.lien(s, k, a, b).gagne !== u.pos); // ce que l'unité gagne est déjà dans ses chiffres : reste ce qu'elle donne
       return montrer(nom(id) + ["att", "po", "pv"].map(q => Bulles.html(Bulles[q](s, u.k, u.pos))).join("") + liens.map(([k, a, b]) => Bulles.html({ ...Bulles.lien(s, k, a, b), titre: "" }).replace(" Le lien dure tant que les deux unités restent côte à côte.", "").replace("<p>", `<p class="un-lien">Lien avec ${CARTES[s.j[k].plateau[a === u.pos ? b : a].id].nom}. `)).join(""), u.el.getBoundingClientRect());
@@ -733,9 +773,9 @@ window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }
 // Adresse terminée par #legendes : montre les entrées de légende l'une après l'autre, pour les voir sans attendre le tour 8
 if (location.hash === "#legendes") addEventListener("load", async () => {
-  let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await new Promise(r => setTimeout(r, 500)); }
+  let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende && CARTES[i].img)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await new Promise(r => setTimeout(r, 500)); }
 });
-// Adresse terminée par #chefs : abîme les deux chefs par étapes, puis montre les quatre chutes, sans toucher à la partie
+// Adresse terminée par #chefs : abîme les deux chefs par étapes, puis montre les chutes, sans toucher à la partie
 if (location.hash === "#chefs") addEventListener("load", async () => {
   const pause = ms => new Promise(r => setTimeout(r, ms)); await pause(2600); const avant = Chefs.etat(); for (const d of [.25, .5, .75, .9]) { avant.forEach((c, k) => Chefs.regler(k, c.f, d)); await pause(1300); }
   for (const f of Object.keys(CHEFS)) { await Chefs.tomber({ armee: f, nom: CHEFS[f].nom, depuis: .5 }); await pause(500); } Chefs.etat().forEach((c, k) => Chefs.regler(k, c.f, c.f === avant[k].f ? avant[k].d : 0));

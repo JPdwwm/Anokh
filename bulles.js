@@ -7,9 +7,11 @@ const MOTS = {
   "Vol de vie": "récupère autant de PV qu'elle inflige de dégâts en attaquant",
   Élan: "peut se déplacer et attaquer au même tour, dans l'ordre voulu",
   Arc: "quand elle attaque une unité, l'éclair fait aussi 1 dégât à une voisine de la cible, celle qui a le moins de PV",
+  Masque: "l'adversaire ne voit ni son nom ni ses chiffres, et elle attaque sans subir de riposte. Le masque tombe quand elle attaque ou subit des dégâts",
+  Reflet: "copie d'une unité, avec la même attaque et 1 PV. Détruit ou remplacé, il disparaît",
   Ricochet: "si son attaque détruit une unité, les dégâts en trop touchent le chef adverse",
 };
-const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.type === "veh" && "Ricochet"].filter(Boolean);
+const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.type === "veh" && "Ricochet"].filter(Boolean);
 const Bulles = (() => {
   const LES = { inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "les véhicules" };
   const DE = { inf: "le front", veh: "le front", cav: "le front ou le soutien", art: "le soutien ou les lignes arrières" };
@@ -37,6 +39,8 @@ const Bulles = (() => {
     if (aArc(u)) cas.push(T(`Arc${c.arc ? "" : `, de ${CARTES.surcharge.nom}`} : ${MOTS.Arc}.`));
     if (aElan(u)) cas.push(T(`Élan${c.elan ? "" : `, de ${CARTES.vent.nom}, pour ce tour`} : ${MOTS["Élan"]}.`));
     if (t === "art") cas.push(T("Ne subit pas de riposte quand elle attaque."));
+    if (u.masque) cas.push(T(`Masque : ${MOTS.Masque}.`));
+    if (u.trompe || u.egare) cas.push({ n: -1, v: "", t: `Trompée par ${CARTES.fauxordres.nom} : ne fait rien ${u.trompe ? "à son prochain tour" : "ce tour-ci"}.` });
     if (!PORTEE[t].includes(Math.floor(pos / s.n))) cas.push({ n: -1, v: "", t: `Ne peut pas attaquer d'ici : seulement depuis ${DE[t]}.` });
     return { titre: "Attaque", total: n, base: c.a, l, cas };
   }
@@ -47,6 +51,7 @@ const Bulles = (() => {
   function pv(s, k, pos) {
     const p = s.j[k], u = p.plateau[pos], c = CARTES[u.id], t = c.type, l = [], cas = [];
     let connu = 0; for (const e of u.effets || []) if (e.pv) { l.push(L(e.pv, origine(s, k, e.de))); connu += e.pv; }
+    if (u.reflet) { l.push(L(1 - c.pv, "Reflet, toujours 1 PV")); connu += 1 - c.pv; }
     if (u.max - c.pv - connu) l.push(L(u.max - c.pv - connu, "effets de cartes"));
     if (u.pv < u.max) l.push(L(u.pv - u.max, "PV perdus"));
     if (c.blindage) cas.push(L(-c.blindage, "Blindage"));

@@ -1,5 +1,5 @@
 // Terrain vivant : chaque camp a la météo de son armée. Pluie et éclairs lointains (Orage), braises et cendres (Clans),
-// brume rampante et feux follets (Légion), jets de vapeur (Pacte). Deux canvas 2D : « fond » passe sous les cases,
+// brume rampante et feux follets (Légion), jets de vapeur (Pacte), pétales et lampions (Cour). Deux canvas 2D : « fond » passe sous les cases,
 // « devant » passe très légèrement par-dessus. Le camp d'un chef presque mort s'assombrit et sa météo s'emballe.
 const Terrain = (() => {
   const h = (a, b) => a + Math.random() * (b - a), un = l => l[Math.random() * l.length | 0], TAU = Math.PI * 2;
@@ -96,6 +96,24 @@ const Terrain = (() => {
         for (const p of c.P) {
           if (p.t === "brume") { p.x += p.v * d * dt; const m = p.r * 2.4; if (p.x > c.l + m) p.x = -m; if (p.x < -m) p.x = c.l + m; poser(p.dev ? D : F, volute(p.c), p.x, p.y + Math.sin(T * .4 + p.s) * 7, p.r * 4.6, p.r * 1.7, (p.dev ? .26 : 1) * (.7 + .3 * Math.sin(T * .5 + p.s)) * (d > 1.5 ? 1.25 : 1)); }
           else { const x = c.l * (.5 + .52 * Math.sin(T * .071 * d + p.s) * Math.cos(T * .043 + p.s * 2)), y = c.h * (.5 + .46 * Math.sin(T * .13 + p.s * 3)), o = .65 + .35 * Math.sin(T * 1.6 + p.s); F.globalCompositeOperation = "lighter"; poser(F, lueur("110,255,176"), x, y, p.r * 2.6, p.r * 2.6, o); F.globalCompositeOperation = "source-over"; }
+        }
+      },
+    },
+    masques: {
+      semer(c, n) {
+        for (let i = 6 * n + 2; i-- > 0;) c.P.push({ t: "ombre", x: h(0, c.l), y: h(0, c.h), r: h(.35, .6) * c.h, v: h(5, 13), s: h(0, 9) });
+        for (let i = 5 * n + 3; i-- > 0;) c.P.push({ t: "lampion", x: h(.04, .96) * c.l, y: h(.05, .95) * c.h, r: h(26, 54), s: h(0, 9), c: un(["255,95,168", "255,170,110", "255,120,200"]) });
+        for (let i = c.l * c.h / 3600 * n; i-- > 0;) c.P.push({ t: "petale", dev: Math.random() < .12, x: h(0, c.l), y: h(0, c.h), r: h(3, 6.5), v: h(14, 34), s: h(0, 9), peril: Math.random(), c: un(["#ff5fa8", "#ff9cc9", "#e8307f", "#ffd9ea", "#1c0a14"]) });
+      },
+      peindre(c, dt, d) {
+        const T = c.T;
+        for (const p of c.P) {
+          if (p.t === "ombre") { p.x += p.v * d * dt; if (p.x > c.l + p.r * 1.6) p.x = -p.r * 1.6; poser(F, volute("52,8,34"), p.x, p.y, p.r * 3, p.r * 1.4, .7); }
+          else if (p.t === "lampion") { F.globalCompositeOperation = "lighter"; poser(F, lueur(p.c), p.x + Math.sin(T * .5 + p.s) * 5, p.y + Math.sin(T * .8 + p.s) * 4, p.r * 2, p.r * 2, (.3 + .1 * Math.sin(T * 1.3 + p.s)) * d); F.globalCompositeOperation = "source-over"; }
+          else {
+            if (d < 1.5 && p.peril > .65) continue; p.y += p.v * d * dt; p.x += Math.sin(T * .9 + p.s) * 20 * dt; if (p.y > c.h + 8) { p.y = -8; p.x = h(0, c.l); }
+            const g = p.dev ? D : F; g.save(); g.translate(p.x, p.y); g.rotate(T * .6 + p.s); g.scale(1, .25 + .75 * Math.abs(Math.sin(T * 1.6 + p.s * 2))); g.globalAlpha = p.dev ? .5 : .85; g.fillStyle = p.c; g.beginPath(); g.ellipse(0, 0, p.r, p.r * .6, 0, 0, TAU); g.fill(); g.restore();
+          }
         }
       },
     },

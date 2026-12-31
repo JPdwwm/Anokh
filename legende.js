@@ -2,7 +2,7 @@
 // montrer() rend une promesse tenue à la fin ; un clic ou une touche passe la scène. Utilise le décor et le masque d'images/relief/grand/.
 const Legende = (() => {
   const h = (a, b) => a + Math.random() * (b - a), charges = new Map(); let adresses = null, active = null, criee = null;
-  const COULEUR = { pacte: ["#ffcf6b", "#17626b", "255,200,110"], clans: ["#ff8a3c", "#8c1d0c", "255,120,40"], brumes: ["#8ff7c6", "#3b2a78", "130,255,190"], orage: ["#a5d8ff", "#1b4a9a", "170,215,255"] };
+  const COULEUR = { pacte: ["#ffcf6b", "#17626b", "255,200,110"], clans: ["#ff8a3c", "#8c1d0c", "255,120,40"], brumes: ["#8ff7c6", "#3b2a78", "130,255,190"], orage: ["#a5d8ff", "#1b4a9a", "170,215,255"], masques: ["#ff8fc2", "#7a1248", "255,130,185"] };
   function charger(id) {
     if (!charges.has(id)) charges.set(id, Promise.all(Object.values(adresses(id, true)).map(src => { const i = new Image(); i.src = src; return i.decode(); })).then(() => true, () => { charges.delete(id); return false; }));
     return charges.get(id);
