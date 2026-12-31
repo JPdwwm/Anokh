@@ -56,6 +56,8 @@ const PORTRAITS = {
 PORTRAITS.orage = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden="true"><path d="M10 22Q7 6 22 5t12 17q5 3 6 10-6-1-8-6-2 9-10 9t-10-9q-2 5-8 6 1-7 6-10z"/><path d="M15 19q7-4 14 0l-1 7q-2 5-6 5t-6-5z" fill="#235aa6"/><path d="M5 44q3-8 17-8t17 8z"/><path d="M37 2h5l-3 5h4l-8 10 2-7h-4z"/></svg>`;
 const image = (f, alt = "") => `<img src="images/${f}.jpg" alt="${alt}">`;
 const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id; // le Revenant emprunte l'image de la Marée
+// Calques d'une carte en relief
+Relief.brancher((n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` });
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
 const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" color="#fff" '));
 
@@ -142,12 +144,12 @@ function dessiner() {
   const gauche = $("main").scrollLeft;
   $("main").innerHTML = p.main.slice(0, p.main.length - aPiocher).map((id, i) => {
     const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i);
-    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${c.c > p.rav ? "cher" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}"><span class="art">${dessin(id)}</span><span class="cout">${c.c}</span>${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
+    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${c.c > p.rav ? "cher" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout">${c.c}</span>${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
   }).join("");
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  Terrain.suivre(s);
+  Terrain.suivre(s); Relief.reprendre();
   Destin.oublier(); viser(); eclairer(); Bulle.cacher();
   ecrireJournal();
 }
@@ -402,7 +404,7 @@ function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightn
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
   const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.${FORT[c.type] ? ` +1 attaque contre ${FORT[c.type]}.` : ""}` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
-  $("grande").innerHTML = c.img ? image(fichier(id), c.nom) : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal();
+  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) Relief.bercer($("grande").firstChild);
 }
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
@@ -497,11 +499,11 @@ const glisse = (() => {
   // La carte pend sous le pointeur : elle traîne un peu et se balance selon la vitesse
   function balancer(t) {
     if (!d?.fantome) return;
-    const dt = Math.min(.04, Math.max(.001, (t - d.t) / 1000)), k = 1 - Math.exp(-dt * 24), ax = d.px; d.t = t;
+    const dt = Math.min(.04, Math.max(.001, (t - d.t) / 1000)), k = 1 - Math.exp(-dt * 24), ax = d.px, ay = d.py; d.t = t;
     d.px += (d.tx - d.px) * k; d.py += (d.ty - d.py) * k;
     const penche = Math.max(-20, Math.min(20, (d.px - ax) / dt * .02));
     d.vr += ((penche - d.rot) * 170 - d.vr * 13) * dt; d.rot += d.vr * dt;
-    d.fantome.style.transform = `translate(${d.px}px,${d.py}px) rotate(${d.rot}deg) scale(1.07)`;
+    d.fantome.style.transform = `translate(${d.px}px,${d.py}px) rotate(${d.rot}deg)${Relief.porter(d.fantome, (d.px - ax) / dt, (d.py - ay) / dt)} scale(1.07)`;
     d.image = requestAnimationFrame(balancer);
   }
   function marquer() {
