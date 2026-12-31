@@ -268,11 +268,21 @@ function choisirAction(s) {
   }
   return m || meilleureAttaque(s) || { t: "fin" };
 }
-// Ce qu'une attaque détruirait, sans la jouer : le vrai moteur sur une copie. genre : mort, ou releve si l'unité revient aussitôt
+// Le résultat d'une attaque sans la jouer : le vrai moteur sur une copie. genre : mort, releve si l'unité revient aussitôt,
+// ou reste avec les pv qui restent, pour l'attaquant, sa cible et tout ce que le combat a blessé
 function prevoir(s, x) {
-  const c = JSON.parse(JSON.stringify(s)); jouer(c, x);
-  const r = c.ev.filter(e => e.mort || e.releve).map(e => ({ k: e.k, pos: e.pos, genre: e.mort ? "mort" : "releve" }));
-  for (const k of [0, 1]) if (c.j[k].pv <= 0) r.push({ k, pos: "chef", genre: "mort" });
-  return r.filter(e => e.genre === "mort" || !r.some(f => f.genre === "mort" && f.k === e.k && f.pos === e.pos));
+  const c = JSON.parse(JSON.stringify(s)), k = s.cur, r = []; jouer(c, x);
+  for (const j of [0, 1]) {
+    s.j[j].plateau.forEach((u, pos) => {
+      if (!u) return;
+      const v = c.j[j].plateau[pos], engage = pos === (j === k ? x.pos : x.cible);
+      if (!v || v.uid !== u.uid) r.push({ k: j, pos, genre: "mort" });
+      else if (v.revenu && !u.revenu) r.push({ k: j, pos, genre: "releve" });
+      else if (engage || v.pv !== u.pv) r.push({ k: j, pos, genre: "reste", pv: v.pv });
+    });
+    if (c.j[j].pv <= 0) r.push({ k: j, pos: "chef", genre: "mort" });
+    else if (c.j[j].pv !== s.j[j].pv) r.push({ k: j, pos: "chef", genre: "reste", pv: c.j[j].pv });
+  }
+  return r;
 }
 if (typeof module !== "undefined") module.exports = { prevoir, nouvellePartie, jouer, actions, choisirAction, CARTES, attaque, reduction };

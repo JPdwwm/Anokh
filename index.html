@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prototype jouable d'un jeu de cartes de stratégie militaire et fantastique, en français, contre l'ordinateur. On pose infanterie, cavalerie, artillerie et véhicules sur le front, le soutien et les lignes arrières, puis on attaque le chef adverse. On glisse les cartes sur un champ de bataille illustré, cartes de fantasy militaire illustrées par des images créées avec l'IA. Rappelle Hearthstone ou Yu-Gi-Oh.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=05e73a04">
+<link rel="stylesheet" href="style.css?v=bb215121">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -98,10 +98,10 @@
       <li>Chaque unité fait une seule chose par tour : arriver, attaquer ou se déplacer d'une case, dans toutes les directions, diagonale comprise.</li>
       <li>Deux unités voisines peuvent échanger leur place, si aucune n'a encore agi.</li>
       <li>Pour attaquer, choisissez une unité : son arme apparaît. Dirigez-la vers une cible en rouge, puis cliquez, ou glissez directement de l'unité à la cible. Au doigt, touchez la cible.</li>
-      <li>Avant de valider, une <b>tête de mort</b> marque chaque unité que l'attaque détruirait, la vôtre comprise. « Se relève » marque une unité qui reviendrait avec 1 PV grâce à la Relève. « Riposte mortelle » marque une cible dont la riposte détruirait votre unité.</li>
+      <li>Avant de valider, une <b>tête de mort</b> marque chaque unité que l'attaque détruirait, la vôtre comprise. Sur les autres, « reste » indique les PV après le combat. « Se relève » marque une unité qui reviendrait avec 1 PV grâce à la Relève. « Riposte mortelle » marque une cible dont la riposte détruirait votre unité.</li>
       <li>Cartes, attaques et déplacements se font dans l'ordre que vous voulez, tant qu'il vous reste du ravitaillement ou des unités prêtes. Le tour s'arrête quand vous cliquez sur Fin du tour.</li>
       <li>Au début du tour, touchez votre deck pour piocher. Au clavier, Espace pioche, puis finit le tour.</li>
-      <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main.</li>
+      <li>Une unité posée sur une case occupée renvoie l'ancienne dans votre main. Le jeu vous demande de confirmer avant.</li>
     </ol>
     <p>Avec Charge, une unité peut agir dès le tour où elle arrive, même contre le chef si la colonne en face est vide. Blindage retire 1 dégât à chaque coup reçu.</p>
     <p>Relève : l'unité détruite revient une fois sur sa case, avec 1 PV. Vol de vie : l'unité récupère autant de PV qu'elle inflige de dégâts. Le cimetière de la Légion contient ses unités détruites, sauf les Revenants.</p>
@@ -153,6 +153,13 @@
   </form>
 </dialog>
 
+<dialog id="d-remplacer" aria-labelledby="titre-remplacer">
+  <form method="dialog">
+    <h2 id="titre-remplacer"></h2>
+    <p id="texte-remplacer"></p>
+    <menu><button id="b-garder" value="non">Annuler</button><button value="oui" class="fort">Remplacer</button></menu>
+  </form>
+</dialog>
 <dialog id="d-image">
   <form method="dialog">
     <h2 id="titre-image"></h2>
@@ -165,7 +172,7 @@
 
 <script src="mouvement.js?v=63417bba"></script>
 <script src="cartes.js?v=83d61617"></script>
-<script src="moteur.js?v=e28a456f"></script>
+<script src="moteur.js?v=a2270cac"></script>
 <script src="bulles.js?v=2c946e64"></script>
 <script src="effets2d.js?v=41a5a6ec"></script>
 <script src="effets.js?v=9326059b"></script>
@@ -175,6 +182,6 @@
 <script src="scene.js?v=e4f02588"></script>
 <script src="largage.js?v=790674b5"></script>
 <script src="pioche.js?v=327ea99a"></script>
-<script src="jeu.js?v=d5e0d607"></script>
+<script src="jeu.js?v=faca4ea6"></script>
 </body>
 </html>

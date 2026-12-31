@@ -389,6 +389,19 @@ function agrandir(id) {
 }
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
+// Poser une unité sur une case occupée renvoie l'ancienne en main : on le demande d'abord, pour qu'un clic de travers ne coûte rien
+let remplacer = null, demande = null;
+function demanderRemplacement(i, pos) {
+  const u = CARTES[s.j[MOI].plateau[pos].id], c = CARTES[s.j[MOI].main[i]]; demande = { i, pos, jeton };
+  $("titre-remplacer").textContent = `Remplacer ${u.nom} ?`;
+  $("texte-remplacer").textContent = u.jeton ? `${c.nom} prendra sa place. ${u.nom} disparaîtra.` : `${c.nom} prendra sa place. ${u.nom} reviendra dans votre main ; la rejouer coûtera ${u.c} ravitaillement${u.c > 1 ? "s" : ""}.`;
+  sel = { t: "carte", i }; dessiner(); $("d-remplacer").returnValue = ""; $("d-remplacer").showModal(); $("b-garder").focus();
+}
+$("d-remplacer").addEventListener("close", () => {
+  const d = demande; demande = null; if (!d || d.jeton !== jeton || occupe || s.cur !== MOI) return;
+  if ($("d-remplacer").returnValue !== "oui") return; // la carte reste choisie, il suffit de désigner une autre case
+  sel = { t: "carte", i: d.i }; remplacer = d.pos; toucher(document.querySelector(`#table [data-k="0"][data-pos="${d.pos}"]`)); remplacer = null;
+});
 function toucher(el) {
   if (el.dataset.pos === "chef" && !sel) { const f = s.j[+el.dataset.k].f; agrandir("chef-" + f); return; }
   if (occupe) return;
@@ -396,6 +409,8 @@ function toucher(el) {
   if (sel && opts.length && classe(k, pos, opts)) {
     if (sel.t === "carte" && sel.pos === undefined && k === MOI && opts[0].pos !== undefined) {
       const ici = opts.filter(x => x.pos === pos);
+      if (s.j[MOI].plateau[pos] && remplacer !== pos) return demanderRemplacement(sel.i, pos);
+      remplacer = null;
       if (ici[0].cible === undefined) return agir(ici[0]);
       sel.pos = pos; return dessiner();
     }
@@ -425,26 +440,27 @@ function viserArme() {
   const c = document.querySelector("#table .viser"); if (c) Visee.montrer(a, Visee.centre(c), arme, "attente"); else Visee.cacher();
   return null;
 }
-// Tête de mort sur ce que l'attaque détruirait. Cible précise : le résultat complet. Sinon : le sort de chaque cible possible,
+// Tête de mort sur ce que l'attaque détruirait, PV restants sur le reste. Cible précise : le résultat complet. Sinon : le sort de chaque cible possible,
 // et celui de l'attaquant s'il est le même partout ; quand il varie, les cibles dangereuses portent « Riposte mortelle ».
 const Destin = (() => {
   let cle = null;
-  const poser = (k, pos, genre) => {
+  const MOT = { releve: "Se relève", riposte: "Riposte mortelle" };
+  const poser = (k, pos, genre, pv) => {
     const el = document.querySelector(`#table [data-k="${k}"][data-pos="${pos}"]`); if (!el || el.querySelector(".destin." + genre)) return;
-    el.insertAdjacentHTML("beforeend", genre === "mort" ? '<span class="destin mort"><svg aria-hidden="true"><use href="#crane"/></svg></span>' : `<span class="destin ${genre}">${genre === "releve" ? "Se relève" : "Riposte mortelle"}</span>`);
+    el.insertAdjacentHTML("beforeend", genre === "mort" ? '<span class="destin mort"><svg aria-hidden="true"><use href="#crane"/></svg></span>' : genre === "reste" ? `<span class="destin reste"><small>reste</small><b>${pv}</b></span>` : `<span class="destin ${genre}">${MOT[genre]}</span>`);
   };
   const effacer = () => { document.querySelectorAll("#table .destin").forEach(e => e.remove()); };
-  const tout = l => l.forEach(d => poser(d.k, d.pos, d.genre));
+  const tout = l => l.forEach(d => poser(d.k, d.pos, d.genre, d.pv));
   function montrer(cible) {
     const c = cible === undefined ? "" : [sel.pos, cible].join(); if (c === cle) return; cle = c; effacer(); if (!c) return;
     const k = s.cur, moi = sel.pos, l = ciblesDe(s, moi), de = x => prevoir(s, { t: "att", pos: moi, cible: x });
     if (cible !== null || l.length === 1) return tout(de(cible ?? l[0]));
-    const sorts = l.map(x => ({ x, d: de(x) })), mien = d => d.find(e => e.k === k && e.pos === moi)?.genre;
+    const sorts = l.map(x => ({ x, d: de(x) })), mien = d => d.find(e => e.k === k && e.pos === moi), id = d => `${mien(d)?.genre} ${mien(d)?.pv}`;
     for (const { x, d } of sorts) tout(d.filter(e => e.k !== k && e.pos === x));
-    if (sorts.every(o => mien(o.d) === mien(sorts[0].d))) { if (mien(sorts[0].d)) poser(k, moi, mien(sorts[0].d)); }
-    else for (const { x, d } of sorts) if (mien(d) === "mort") poser(1 - k, x, "riposte");
+    if (sorts.every(o => id(o.d) === id(sorts[0].d))) tout([mien(sorts[0].d)].filter(Boolean));
+    else for (const { x, d } of sorts) if (mien(d)?.genre === "mort") poser(1 - k, x, "riposte");
   }
-  return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = prevoir(s, x); tout(l); return l.length > 0; }, oublier: () => { cle = null; } };
+  return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = prevoir(s, x); tout(l); return l.some(d => d.genre !== "reste"); }, oublier: () => { cle = null; } };
 })();
 for (const t of ["pointermove", "pointerdown"]) addEventListener(t, ev => { pointeur.x = ev.clientX; pointeur.y = ev.clientY; pointeur.type = ev.pointerType; if (sel?.t === "unite" && !pointeur.tenu) viser(); }, true);
 for (const t of ["scroll", "resize"]) addEventListener(t, () => { if (sel?.t === "unite") viser(); }, { passive: true });
@@ -552,8 +568,8 @@ const Bulle = (() => {
     if (ev.pointerType === "touch") { if (Math.hypot(ev.clientX - px, ev.clientY - py) > 8) { clearTimeout(appui); } return; }
     if (glisse.enCours() || ev.buttons) return cle !== null || !boite.hidden ? cacher() : undefined;
     const x = sujet(ev); if (!x) { if (cle !== null) cacher(); return; }
-    if (x.cle === cle) return; const vite = !boite.hidden; clearTimeout(attente); cle = x.cle;
-    attente = setTimeout(() => { if (cle === x.cle && x.el.isConnected) montrer(x.html(), x.el.getBoundingClientRect()); }, vite ? 40 : 220);
+    if (x.cle === cle) return; const vite = !boite.hidden; clearTimeout(attente); if (ev.target.closest(".viser")) boite.hidden = true; cle = x.cle;
+    attente = setTimeout(() => { if (cle === x.cle && x.el.isConnected) montrer(x.html(), x.el.getBoundingClientRect()); }, ev.target.closest(".viser") ? 1100 : vite ? 40 : 220); // sur une cible, le résultat du combat passe d'abord
   });
   addEventListener("pointerdown", ev => {
     cacher(); tenu = false; px = ev.clientX; py = ev.clientY; if (ev.pointerType !== "touch" || !ev.isPrimary) return;
