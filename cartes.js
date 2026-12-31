@@ -15,7 +15,7 @@ const CHEFS = {
   clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", arme: "feu", img: 1 },
   brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides", arme: "ame", img: 1 },
   orage: { armee: "Hérauts de l'Orage", nom: "Ylva Haut-Vent", pouvoir: "Un éclair fait 1 dégât à une unité ennemie", arme: "eclair", img: 1 },
-  masques: { armee: "Cour des Masques", nom: "Lysandre Mille-Visages", pouvoir: "Une unité alliée met un masque", arme: "masque", img: 1 },
+  masques: { armee: "Cour des Masques", nom: "Lysandre Mille-Visages", pouvoir: "Masque une unité alliée : cachée, elle attaque sans riposte", arme: "masque", img: 1 },
 };
 const COUT_POUVOIR = 2, PV_CHEF = 20;
 const CARTES = {
