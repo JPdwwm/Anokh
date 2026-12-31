@@ -164,8 +164,8 @@ function dessiner() {
   $("b-pouvoir").className = `${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
   $("b-pouvoir").setAttribute("aria-label", `Pouvoir du chef, ${COUT_POUVOIR} ravitaillements : ${CHEFS[p.f].pouvoir}${pouvoir ? ". " + pouvoir : ""}`);
   $("b-pouvoir").innerHTML = `${image("pouvoir/" + p.f)}<span>${p.pouvoir ? "Utilisé" : "Pouvoir"}</span><b>${COUT_POUVOIR}</b>`;
-  const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${aPiocher ? "a-piocher" : ""} ${reste ? "" : "vide"}`;
-  $("deck").innerHTML = `<svg aria-hidden="true"><use href="#emb-${p.f}"/></svg><b>${reste}</b><span>${aPiocher ? "Piocher" : "Deck"}</span>`; $("deck").setAttribute("aria-label", aPiocher ? "Piocher une carte" : `Deck : ${reste} cartes`);
+  const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${reste ? "" : "vide"}`;
+  $("deck").innerHTML = `${dessinDos(p.f)}<b>${reste}</b>`; $("deck").setAttribute("aria-label", `Deck : ${reste} cartes`); $("deck").title = `${reste} carte${reste > 1 ? "s" : ""} dans votre deck`;
   $("tour").textContent = s.gagnant !== null ? "Partie terminée" : s.cur === MOI ? `Votre tour ${p.tours}` : "Tour adverse";
   const gauche = $("main").scrollLeft;
   $("main").innerHTML = p.main.slice(0, p.main.length - aPiocher).map((id, i) => {
@@ -177,7 +177,7 @@ function dessiner() {
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
   Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && CARTES[id].img && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher(); Guide.suivre({ s, sel, occupe, aPiocher });
-  ecrireJournal();
+  ecrireJournal(); if (aPiocher) queueMicrotask(piocheAuto);
 }
 // Pourquoi le pouvoir du chef n'est pas utilisable ; vide s'il l'est
 function empechementPouvoir() {
@@ -239,7 +239,7 @@ function informer(opts, libres) {
   let t;
   if (s.gagnant !== null) t = s.gagnant === MOI ? "<b>Victoire !</b> Le chef adverse est tombé." : "<b>Défaite.</b> Votre chef est tombé.";
   else if (s.cur !== MOI) { const d = journal[journal.length - 1]; t = d && d[1] !== 1 ? sansLien(journal.findLast(j => !j[1])?.[0] || d[0]) + "." : "L'adversaire réfléchit."; }
-  else if (aPiocher && !sel) t = `<b>À vous de jouer.</b> Piochez une carte : touchez votre deck${clavier ? " ou appuyez sur Espace" : ""}.`;
+  else if (aPiocher && !sel) t = "<b>À vous de jouer.</b>";
   else if (!sel) t = "Glissez une carte sur le terrain, ou touchez une de vos unités." + (clavier ? "" : " Appui long : détails.");
   else if (sel.t === "voir") t = decrire(sel.k, sel.pos);
   else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. Dirigez le symbole vers ${{ brumes: "une de vos cases vides", orage: "une unité ennemie" }[s.j[MOI].f] || "une de vos unités"}.`;
@@ -388,7 +388,7 @@ async function tourAdverse() {
     if (vol) { await vol; if (moi !== jeton) return; }
     faire(x);
   }
-  occupe = false; dessiner();
+  occupe = false; if (s.cur === MOI && s.gagnant === null && !aPiocher) annoncerTour(); dessiner();
 }
 // L'arme vole vers sa cible avant que les dégâts s'appliquent
 function lancerArme(x) {
@@ -426,12 +426,15 @@ function agir(x) {
   occupe = true; $("b-fin").disabled = true;
   vol.then(() => { if (q !== jeton) return; occupe = false; conclure(x); });
 }
-// Montre la carte piochée au début du tour : elle vole du deck jusqu'à la main
+// La pioche est automatique : dès que la main est au joueur et que rien ne recouvre le terrain
+function piocheAuto() { if (aPiocher && s && !occupe && s.cur === MOI && s.gagnant === null && !document.querySelector("dialog[open]")) piocherCarte(); }
+const annoncerTour = (carte = null) => Pioche.annoncer({ de: $("deck").getBoundingClientRect(), carte, armee: s.j[MOI].f, texte: "Votre tour", sous: `Tour ${s.j[MOI].tours}` });
+// Montre la carte piochée au début du tour : elle sort du deck, passe au milieu de l'écran et rejoint la main
 function piocherCarte() {
   if (!aPiocher || !s || s.cur !== MOI) return false;
   aPiocher = 0; Guide.apres({ t: "pioche" }); sauver(); const c = sel; dessiner(); sel = c; const el = $("main").lastElementChild; if (!el) return true;
   el.scrollIntoView({ block: "nearest", inline: "nearest" }); Sons.jouer("divers.pioche");
-  Pioche.voler({ de: $("deck").getBoundingClientRect(), vers: el.getBoundingClientRect(), armee: s.j[MOI].f, carte: el }); return true;
+  annoncerTour(el); return true;
 }
 // Ce que le joueur peut encore faire d'utile ce tour-ci, hors déplacements
 function oublis() {
@@ -688,18 +691,17 @@ $("info").addEventListener("click", ev => {
   if (b) return agrandir(b.dataset.id);
 });
 $("b-pouvoir").addEventListener("click", () => { if (occupe || glisse.fini()) return; const non = empechementPouvoir(); sel = sel?.t === "pouvoir" ? null : { t: "pouvoir", refus: non }; dessiner(); });
-$("deck").addEventListener("click", () => { if (!occupe) piocherCarte(); });
 $("b-fin").addEventListener("click", finirTour);
-// Espace : piocher, puis finir le tour. Seul un bouton choisi avec Tab garde son usage normal.
+// Espace : finir le tour. Seul un bouton choisi avec Tab garde son usage normal.
 // Une fenêtre qui se ferme rend le focus au bouton qui l'a ouverte : on le lui retire, sinon Espace la rouvrirait.
 let parTab = false;
 addEventListener("keydown", ev => { if (ev.key === "Tab") parTab = true; }, true);
 addEventListener("pointerdown", () => { parTab = false; }, true);
-document.addEventListener("close", ev => { if (ev.target.matches?.("dialog")) { parTab = false; if (!document.querySelector("dialog[open]")) document.activeElement?.blur(); } }, true);
+document.addEventListener("close", ev => { if (ev.target.matches?.("dialog")) { parTab = false; if (!document.querySelector("dialog[open]")) document.activeElement?.blur(); setTimeout(piocheAuto); } }, true);
 for (const t of ["keydown", "keyup"]) addEventListener(t, ev => {
   if (ev.key !== " " || document.querySelector("dialog[open]") || ev.target.matches?.("input") || (parTab && ev.target.matches?.("button:not(#b-fin,#deck)"))) return;
   ev.preventDefault(); if (t === "keyup" || ev.repeat || occupe || s.cur !== MOI) return;
-  piocherCarte() || finirTour();
+  finirTour();
 });
 $("main").addEventListener("pointerover", ev => { const c = ev.target.closest(".carte"), i = c && ev.pointerType === "mouse" ? +c.dataset.i : null; if (i !== survolee) { survolee = i; if (!sel) eclairer(); } });
 $("main").addEventListener("pointerleave", () => { if (survolee !== null) { survolee = null; if (!sel) eclairer(); } });
@@ -746,7 +748,7 @@ function lancerGuide() {
   vider(); s = Guide.preparer(); aPiocher = 1; noter(`Partie guidée contre ${CHEFS.clans.nom}`, 1); dessiner();
 }
 function quitterGuide() { Guide.arreter(); vider(); demarrer({}, true); }
-Guide.brancher(quitterGuide);
+Guide.brancher(quitterGuide, () => dessiner());
 // Tirage au sort, puis distribution de la main
 async function ouvrir() {
   const q = jeton, moi = s.j[MOI].f, lui = s.j[LUI].f, portrait = f => CHEFS[f].img ? image("vignette/chef-" + f) : PORTRAITS[f];
