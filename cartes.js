@@ -1,7 +1,7 @@
 // Toutes les cartes. Pour ajuster l'équilibre, modifier les chiffres ici.
 // img: 1 affiche l'illustration à la place de la silhouette. Trois fichiers par carte : images/<identifiant>.jpg
 // (entière), images/carte/ (portrait) et images/vignette/ (carré, unités et chefs). Chefs : chef-<armée>.jpg
-// Pouvoirs des chefs : images/carte/pouvoir-<armée>.jpg ; bref : texte de la carte du pouvoir
+// Pouvoirs des chefs : images/pouvoir/<armée>.jpg ; arme : symbole qui part du pouvoir vers sa cible
 // po : portée, nombre de lignes ennemies occupées que l'unité peut frapper (1 à 3)
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
 // releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
@@ -9,10 +9,10 @@
 // cible : "ennemi", "allie" ou "case" (une de vos cases vides)
 // type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
 const CHEFS = {
-  pacte: { armee: "Pacte d'Airain", nom: "Odrane Voss", pouvoir: "Une unité alliée récupère 2 PV", bref: "+2 PV", img: 1 },
-  clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", bref: "+1 attaque", img: 1 },
-  brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides", bref: "Revenant", img: 1 },
-  orage: { armee: "Hérauts de l'Orage", nom: "Ylva Haut-Vent", pouvoir: "Un éclair fait 1 dégât à une unité ennemie", bref: "1 dégât", img: 1 },
+  pacte: { armee: "Pacte d'Airain", nom: "Odrane Voss", pouvoir: "Une unité alliée récupère 2 PV", arme: "cle", img: 1 },
+  clans: { armee: "Clans de Cendre", nom: "Sarka l'Embrasée", pouvoir: "Une unité alliée gagne +1 attaque pour ce tour", arme: "feu", img: 1 },
+  brumes: { armee: "Légion des Brumes", nom: "Morvan le Noyé", pouvoir: "Un Revenant (1 attaque, 1 PV) se lève sur une de vos cases vides", arme: "ame", img: 1 },
+  orage: { armee: "Hérauts de l'Orage", nom: "Ylva Haut-Vent", pouvoir: "Un éclair fait 1 dégât à une unité ennemie", arme: "eclair", img: 1 },
 };
 const COUT_POUVOIR = 2, PV_CHEF = 20;
 const CARTES = {

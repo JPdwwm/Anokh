@@ -132,12 +132,13 @@ function dessiner() {
     $("camp" + k).innerHTML = (k === LUI ? lignes.reverse() : lignes).join("");
     const c = CHEFS[p.f], vise = k === LUI && opts.some(x => x.t === "att" && x.cible === "chef");
     const cristaux = k ? "" : `<span class="rav" role="img" aria-label="Ravitaillement : ${p.rav} sur ${Math.max(p.rav, p.ravMax || 0)}"><b>${p.rav}</b>${Array.from({ length: Math.max(p.rav, p.ravMax || 0) }, (_, i) => `<i class="${i < p.rav ? "plein" : ""}"></i>`).join("")}</span>`;
-    $("chef" + k).outerHTML = `<button type="button" id="chef${k}" class="chef ${p.f} ${vise ? "viser" : ""}" data-k="${k}" data-pos="chef">${c.img ? image("vignette/chef-" + p.f) : PORTRAITS[p.f]}<span><b>${c.nom}${k ? "" : " (vous)"}</b><small>${k ? `${p.main.length} carte${p.main.length > 1 ? "s" : ""} en main, ${p.deck.length} dans le deck` : CHEFS[p.f].armee}${p.log ? `, ${CARTES[p.log].nom}` : ""}${p.ligne ? ", Ligne de fer" : ""}${p.brume ? ", dans la brume" : ""}${p.f === "brumes" ? `, cimetière : ${p.tombes?.length || 0}` : ""}</small></span>${cristaux}<span class="pv">${Math.max(0, p.pv)} <small>PV</small></span></button>`;
+    if (!k) $("rav").innerHTML = cristaux;
+    $("chef" + k).outerHTML = `<button type="button" id="chef${k}" class="chef ${p.f} ${vise ? "viser" : ""}" data-k="${k}" data-pos="chef">${c.img ? image("vignette/chef-" + p.f) : PORTRAITS[p.f]}<span><b>${c.nom}${k ? "" : " (vous)"}</b><small>${k ? `${p.main.length} carte${p.main.length > 1 ? "s" : ""} en main, ${p.deck.length} dans le deck` : CHEFS[p.f].armee}${p.log ? `, ${CARTES[p.log].nom}` : ""}${p.ligne ? ", Ligne de fer" : ""}${p.brume ? ", dans la brume" : ""}${p.f === "brumes" ? `, cimetière : ${p.tombes?.length || 0}` : ""}</small></span><span class="pv">${Math.max(0, p.pv)} <small>PV</small></span></button>`;
   }
   const p = s.j[MOI], pouvoir = empechementPouvoir();
-  $("b-pouvoir").className = `pouvoir ${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
+  $("b-pouvoir").className = `${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
   $("b-pouvoir").setAttribute("aria-label", `Pouvoir du chef, ${COUT_POUVOIR} ravitaillements : ${CHEFS[p.f].pouvoir}${pouvoir ? ". " + pouvoir : ""}`);
-  $("b-pouvoir").innerHTML = `<span class="art">${image("carte/pouvoir-" + p.f)}</span><b>${COUT_POUVOIR}</b><span class="mot">${p.pouvoir ? "Utilisé" : "Pouvoir"}<small>${CHEFS[p.f].bref}</small></span>`; $("b-pouvoir").dataset.r = "pouvoir-" + p.f;
+  $("b-pouvoir").innerHTML = `${image("pouvoir/" + p.f)}<span>${p.pouvoir ? "Utilisé" : "Pouvoir"}</span><b>${COUT_POUVOIR}</b>`;
   const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${aPiocher ? "a-piocher" : ""} ${reste ? "" : "vide"}`;
   $("deck").innerHTML = `<svg aria-hidden="true"><use href="#emb-${p.f}"/></svg><b>${reste}</b><span>${aPiocher ? "Piocher" : "Deck"}</span>`; $("deck").setAttribute("aria-label", aPiocher ? "Piocher une carte" : `Deck : ${reste} cartes`);
   $("tour").textContent = s.gagnant !== null ? "Partie terminée" : s.cur === MOI ? `Votre tour ${p.tours}` : "Tour adverse";
@@ -214,7 +215,7 @@ function informer(opts, libres) {
   else if (aPiocher && !sel) t = `<b>À vous de jouer.</b> Piochez une carte : touchez votre deck${clavier ? " ou appuyez sur Espace" : ""}.`;
   else if (!sel) t = "Glissez une carte sur le terrain, ou touchez une de vos unités." + (clavier ? "" : " Appui long : détails.");
   else if (sel.t === "voir") t = decrire(sel.k, sel.pos);
-  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. ${{ brumes: "Glissez-le sur une de vos cases vides", orage: "Glissez-le sur une unité ennemie" }[s.j[MOI].f] || "Glissez-le sur une de vos unités"}, ou touchez-la.`;
+  else if (sel.t === "pouvoir") t = sel.refus ? `<b>${CHEFS[s.j[MOI].f].nom}, pouvoir :</b> ${CHEFS[s.j[MOI].f].pouvoir}. <b class="non-att">${sel.refus}</b>` : `<b>Pouvoir du chef :</b> ${CHEFS[s.j[MOI].f].pouvoir}. Dirigez le symbole vers ${{ brumes: "une de vos cases vides", orage: "une unité ennemie" }[s.j[MOI].f] || "une de vos unités"}.`;
   else if (sel.t === "unite") {
     const att = opts.some(x => x.t === "att"), man = opts.some(x => x.t === "man"), non = sel.refus || empechement(sel.pos);
     t = (non ? `<b class="non-att">${non}</b> ` : "") + (sel.refus ? "" : decrire(MOI, sel.pos)) + (sel.refus ? "" : att ? " Dirigez son arme vers une cible en rouge." : "") + (man && !sel.refus ? " En jaune : se déplacer." : "");
@@ -347,6 +348,10 @@ async function tourAdverse() {
 }
 // L'arme vole vers sa cible avant que les dégâts s'appliquent
 function lancerArme(x) {
+  if (x.t === "pouvoir") { // le symbole part de l'image du pouvoir, ou du chef adverse
+    const k = s.cur, { f } = s.j[k], arme = CHEFS[f].arme, a = k === MOI ? $("b-pouvoir") : $("chef1"), b = document.querySelector(`#table [data-k="${f === "orage" ? 1 - k : k}"][data-pos="${x.cible}"]`);
+    const vol = Visee.tirer(a, b, arme, (p, d) => Effets.trainee(arme, p, d)); if (vol) { Effets.depart(a, arme, Visee.centre(b)[1]); Sons.jouer("divers.prise"); } return vol;
+  }
   if (x.t !== "att") return null;
   const k = s.cur, q = (j, pos) => document.querySelector(`#table [data-k="${j}"][data-pos="${pos}"]`), c = CARTES[s.j[k].plateau[x.pos].id], b = q(1 - k, x.cible);
   const a = q(k, x.pos), vol = Visee.tirer(a, b, c.arme, (p, d) => Effets.trainee(c.arme, p, d)), choc = () => Sons.jouer("choc." + c.arme);
@@ -445,7 +450,16 @@ function toucher(el) {
 // L'arme de l'unité choisie suit le pointeur. Au doigt, ou hors du terrain ennemi, elle montre la première cible.
 const pointeur = { x: 0, y: 0, type: "mouse", tenu: false };
 function viser() {
+  if (sel?.t === "pouvoir") { viserPouvoir(); return Destin.montrer(); }
   const cible = viserArme(); if (!occupe) Destin.montrer(cible);
+}
+// Le symbole du pouvoir suit le pointeur, comme l'arme d'une unité
+function viserPouvoir() {
+  if (!options().length) return Visee.cacher();
+  const sous = document.elementFromPoint(pointeur.x, pointeur.y), arme = CHEFS[s.j[MOI].f].arme, a = Visee.centre($("b-pouvoir")), ami = s.j[MOI].f === "orage" ? "" : " ami", suivi = pointeur.type !== "touch" || pointeur.tenu;
+  const sur = suivi && sous?.closest("#table .viser,#table .poser"); if (sur) return Visee.montrer(a, Visee.centre(sur), arme, "cible" + ami);
+  if (suivi && sous?.closest("#table") && !sous.closest(".barre-chef")) return Visee.montrer(a, [pointeur.x, pointeur.y], arme, "libre");
+  const c = document.querySelector("#table .viser,#table .poser"); if (c) Visee.montrer(a, Visee.centre(c), arme, "attente" + ami); else Visee.cacher();
 }
 // Rend la cible visée : une position, "chef", null si aucune n'est encore précise, ou undefined si rien n'est visé
 function viserArme() {
@@ -481,8 +495,8 @@ const Destin = (() => {
   }
   return { montrer, attaque: x => { const c = "att" + [x.pos, x.cible]; if (c === cle) return false; cle = c; effacer(); const l = prevoir(s, x); tout(l); return l.some(d => d.genre !== "reste"); }, oublier: () => { cle = null; } };
 })();
-for (const t of ["pointermove", "pointerdown"]) addEventListener(t, ev => { pointeur.x = ev.clientX; pointeur.y = ev.clientY; pointeur.type = ev.pointerType; if (sel?.t === "unite" && !pointeur.tenu) viser(); }, true);
-for (const t of ["scroll", "resize"]) addEventListener(t, () => { if (sel?.t === "unite") viser(); }, { passive: true });
+for (const t of ["pointermove", "pointerdown"]) addEventListener(t, ev => { pointeur.x = ev.clientX; pointeur.y = ev.clientY; pointeur.type = ev.pointerType; if ((sel?.t === "unite" || sel?.t === "pouvoir") && !pointeur.tenu) viser(); }, true);
+for (const t of ["scroll", "resize"]) addEventListener(t, () => { if (sel?.t === "unite" || sel?.t === "pouvoir") viser(); }, { passive: true });
 
 // Glisser-déposer : une carte vers le terrain, ou une unité vers sa cible ou une case voisine.
 // Le dessin n'est pas refait pendant le geste, sinon l'élément tenu disparaîtrait sous le doigt.
@@ -491,7 +505,7 @@ const glisse = (() => {
   const sous = ev => document.elementFromPoint(ev.clientX, ev.clientY);
   const cible = ev => { const el = sous(ev)?.closest("[data-pos]"); 
     if (el) return classe(+el.dataset.k, el.dataset.pos === "chef" ? "chef" : +el.dataset.pos, options()) ? el : null;
-    if ((!d || d.choix.t === "unite") && !carteLachee) return null;
+    if (d?.choix.t !== "carte" && !carteLachee) return null;
     let m = null, min = 56; // carte lâchée entre deux cases : la plus proche l'attire
     document.querySelectorAll("#table .poser, #table .viser").forEach(c => { const b = c.getBoundingClientRect(), e = Math.hypot(Math.max(b.left - ev.clientX, 0, ev.clientX - b.right), Math.max(b.top - ev.clientY, 0, ev.clientY - b.bottom)); if (e < min) { min = e; m = c; } });
     return m; };
@@ -517,9 +531,9 @@ const glisse = (() => {
     const g = d; d = null; pointeur.tenu = false; if (g.refus) stop = performance.now(); if (!g.fantome) return;
     stop = performance.now(); cancelAnimationFrame(g.image); $("table").classList.remove("depot"); document.body.classList.remove("glisse");
     if (g.jeton !== jeton || occupe) { g.fantome.remove(); sel = null; return dessiner(); }
-    carteLachee = g.choix.t !== "unite"; const el = annule ? null : cible(ev); carteLachee = false;
+    carteLachee = g.choix.t === "carte"; const el = annule ? null : cible(ev); carteLachee = false;
     const r = g.fantome.getBoundingClientRect(), suite = el || (!annule && libre() && sous(ev)?.closest("#table"));
-    if (suite && g.choix.t !== "unite" && Largage.actif()) depart = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: g.rot, carte: g.fantome }; else g.fantome.remove();
+    if (suite && g.choix.t === "carte" && Largage.actif()) depart = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: g.rot, carte: g.fantome }; else g.fantome.remove();
     if (el) { toucher(el); if (depart) { depart.carte.remove(); depart = null; } return; } // sinon le joueur doit encore choisir une cible
     if (suite) return agir(options()[0]);
     const rate = !annule && g.choix.t === "unite" && sous(ev)?.closest('#table [data-k="1"]'), p = rate && (rate.dataset.pos === "chef" ? "chef" : +rate.dataset.pos);
@@ -538,15 +552,17 @@ const glisse = (() => {
       if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 8) return;
       const avant = sel; sel = d.choix;
       if (!options().length) { if (d.choix.t === "pouvoir") { d.refus = true; sel = { t: "pouvoir", refus: empechementPouvoir() }; return dessiner(); } sel = avant; d = null; return; } // pouvoir indisponible : on dit pourquoi
-      const r = d.el.getBoundingClientRect(), g = d.choix.t === "pouvoir" ? Math.max(1, 96 / r.width) : 1; d.dx = (d.x - r.left) * g; d.dy = (d.y - r.top) * g; // g : sur téléphone, la carte du pouvoir est petite, elle grandit en main
-      d.fantome = d.el.cloneNode(true); d.fantome.querySelectorAll(".destin").forEach(e => e.remove()); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.removeAttribute("id"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width * g + "px"; d.fantome.style.height = r.height * g + "px";
-      Sons.jouer("divers.prise"); d.el.classList.add("tenue"); document.body.append(d.fantome); document.body.classList.add("glisse"); pointeur.tenu = true; marquer();
+      const r = d.el.getBoundingClientRect(); d.dx = d.x - r.left; d.dy = d.y - r.top;
+      d.fantome = d.el.cloneNode(true); d.fantome.querySelectorAll(".destin").forEach(e => e.remove()); d.fantome.removeAttribute("data-pos"); d.fantome.removeAttribute("data-i"); d.fantome.classList.add("fantome"); d.fantome.style.width = r.width + "px"; d.fantome.style.height = r.height + "px";
+      if (d.choix.t === "pouvoir") { d.fantome.removeAttribute("id"); d.fantome.style.display = "none"; d.el.classList.add("choisi"); } else d.el.classList.add("tenue"); // le pouvoir reste en place : seul son symbole bouge
+      Sons.jouer("divers.prise"); document.body.append(d.fantome); document.body.classList.add("glisse"); pointeur.tenu = true; marquer();
     }
     d.tx = ev.clientX - d.dx; d.ty = ev.clientY - d.dy - (d.tactile ? 40 : 0);
     if (!Largage.actif()) d.fantome.style.transform = `translate(${d.tx}px,${d.ty}px) rotate(-2deg)`;
     else if (!d.image) { d.px = d.tx; d.py = d.ty; d.rot = d.vr = 0; d.t = performance.now(); balancer(d.t); }
     // Hors de son camp, une unité qui peut attaquer devient son arme ; dans son camp, elle se déplace
     if (d.choix.t === "unite") { const arme = peutAttaquer(s, d.choix.pos) && !sous(ev)?.closest("#camp0"); d.fantome.style.visibility = arme ? "hidden" : ""; d.el.classList.toggle("tenue", !arme); viser(); }
+    if (d.choix.t === "pouvoir") viser();
     const el = cible(ev);
     document.querySelectorAll(".survol").forEach(e => e !== el && e.classList.remove("survol")); el?.classList.add("survol");
   });
@@ -681,7 +697,6 @@ function demarrer(d) {
   } else { lancer("pacte", 2); }
 }
 // Charge les images à l'avance pour qu'une carte jouée s'affiche tout de suite
-for (const f in CHEFS) new Image().src = `images/carte/pouvoir-${f}.jpg`;
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }
