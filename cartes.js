@@ -108,7 +108,7 @@ const CARTES = {
   orgue: { f: "masques", nom: "Orgue de barbarie", type: "art", c: 5, a: 5, pv: 4, po: 3, arme: "obus", txt: "Arrivée : vos unités voisines mettent un masque", img: 1 },
   carrosse: { f: "masques", nom: "Carrosse noir", type: "veh", c: 4, a: 3, pv: 5, po: 1, arme: "epee", txt: "Détruit : des Mimes masqués en sortent", img: 1 },
   marionnette: { f: "masques", nom: "Grande Marionnette", type: "veh", c: 8, a: 5, pv: 6, po: 2, arme: "griffe", cible: "ennemi", txt: "Arrivée : le Reflet d'une unité ennemie rejoint votre camp", legende: 1, img: 1 },
-  fauxordres: { f: "masques", nom: "Faux ordres", type: "ord", c: 2, cible: "ennemi", txt: "Une unité ennemie change de colonne et ne fera rien à son prochain tour", img: 1 },
+  fauxordres: { f: "masques", nom: "Faux ordres", type: "ord", c: 2, cible: "ennemi", txt: "Une unité ennemie change de couloir et ne fera rien à son prochain tour", img: 1 },
   larcin: { f: "masques", nom: "Vol à la tire", type: "ord", c: 2, txt: "Volez une carte de la main adverse, au hasard", img: 1 },
   bal: { f: "masques", nom: "Bal masqué", type: "ord", c: 4, txt: "Toutes vos unités mettent un masque", img: 1 },
   loge: { f: "masques", nom: "Loge secrète", type: "log", c: 3, txt: "Au début de votre tour, votre unité la plus forte met un masque", img: 1 },

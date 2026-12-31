@@ -72,6 +72,8 @@ Relief.brancher(calques); Legende.brancher(calques);
 Chefs.brancher(f => `images/chef-${f}.jpg`);
 Accueil.brancher(f => ({ image: `images/accueil/${f}.jpg`, masque: `images/relief/grand/chef-${f}-m.jpg`, decor: `images/relief/grand/chef-${f}-d.jpg`, pouvoir: `images/pouvoir/${f}.jpg` }));
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
+// Le personnage détouré, posé sur le cadre de sa case et plus grand que lui. decoding=sync : pas de clignotement quand le terrain se redessine
+const sortant = id => CARTES[id].img ? `<span class="sortant"><img src="images/decoupe/${fichier(id)}.webp" alt="" decoding="sync"></span>` : "";
 const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" color="#fff" '));
 
 const clavier = matchMedia("(hover:hover) and (pointer:fine)").matches; document.documentElement.classList.toggle("clavier", clavier);
@@ -151,14 +153,14 @@ function dessiner() {
       const d = CARTES[u.id], a = attaque(s, k, pos, null, false), pret = libres.some(x => x.t === "att" && k === MOI && x.pos === pos), choisi = sel?.t === "unite" && k === MOI && sel.pos === pos;
       const lie = v => v < 3 * n && p.plateau[v] && !cache(k, v) && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
       return `<button type="button" class="case plein ${p.f} ${u.masque ? "porte-masque" : ""} ${u.reflet ? "reflet-de" : ""} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
-        <span class="u"><span class="art">${dessin(u.id, "vignette")}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span><span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
+        <span class="u"><span class="art">${dessin(u.id)}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span>${sortant(u.id)}<span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
         ${k === LUI && u0 && cl.includes("viser") && AVANTAGE[typeDe(u0)] === d.type ? '<span class="atout">+1</span>' : ""}${c < n - 1 && lie(pos + 1) ? `<span class="lien d" data-lien="${k},${pos},${pos + 1}"></span>` : ""}${lie(pos + n) ? `<span class="lien b" data-lien="${k},${pos},${pos + n}"></span>` : ""}</button>`;
     }).join("")}</div></div>`);
     $("camp" + k).innerHTML = (k === LUI ? lignes.reverse() : lignes).join("");
     const c = CHEFS[p.f], vise = k === LUI && opts.some(x => x.t === "att" && x.cible === "chef");
     const cristaux = k ? "" : `<span class="rav" role="img" aria-label="Ravitaillement : ${p.rav} sur ${Math.max(p.rav, p.ravMax || 0)}"><b>${p.rav}</b>${Array.from({ length: Math.max(p.rav, p.ravMax || 0) }, (_, i) => `<i class="${i < p.rav ? "plein" : ""}"></i>`).join("")}</span>`;
     if (!k) $("rav").innerHTML = cristaux;
-    $("chef" + k).outerHTML = `<button type="button" id="chef${k}" class="chef ${p.f} ${vise ? "viser" : ""}" data-k="${k}" data-pos="chef">${c.img ? image("vignette/chef-" + p.f) : PORTRAITS[p.f]}<span><b>${c.nom}${k ? "" : " (vous)"}</b><small>${k ? `${p.main.length} carte${p.main.length > 1 ? "s" : ""} en main, ${p.deck.length} dans le deck` : CHEFS[p.f].armee}${p.log ? `, ${CARTES[p.log].nom}` : ""}${p.ligne ? ", Ligne de fer" : ""}${p.brume ? ", dans la brume" : ""}${p.f === "brumes" ? `, cimetière : ${p.tombes?.length || 0}` : ""}</small></span><span class="pv">${Math.max(0, p.pv)} <small>PV</small></span></button>`;
+    $("chef" + k).outerHTML = `<button type="button" id="chef${k}" class="chef ${p.f} ${vise ? "viser" : ""}" data-k="${k}" data-pos="chef">${c.img ? image("carte/chef-" + p.f) : PORTRAITS[p.f]}<span><b>${c.nom}${k ? "" : " (vous)"}</b><small>${k ? `${p.main.length} carte${p.main.length > 1 ? "s" : ""} en main, ${p.deck.length} dans le deck` : CHEFS[p.f].armee}${p.log ? `, ${CARTES[p.log].nom}` : ""}${p.ligne ? ", Ligne de fer" : ""}${p.brume ? ", dans la brume" : ""}${p.f === "brumes" ? `, cimetière : ${p.tombes?.length || 0}` : ""}</small></span><span class="pv">${Math.max(0, p.pv)} <small>PV</small></span></button>`;
   }
   const p = s.j[MOI], pouvoir = empechementPouvoir();
   $("b-pouvoir").className = `${p.f} ${pouvoir ? "eteint" : "allume"} ${sel?.t === "pouvoir" ? "choisi" : ""}`; $("b-pouvoir").title = CHEFS[p.f].pouvoir;
@@ -231,9 +233,9 @@ function empechement(pos) {
 function refus(de, pos) {
   const e = empechement(de); if (e) return e; if (Guide.actif && ciblesDe(s, de).includes(pos)) return HORS_ETAPE;
   const col = colonne(s, LUI, de % s.n), po = vue(MOI, s.j[MOI].plateau[de].id);
-  if (pos === "chef") return "Le chef est protégé : videz d'abord la colonne ennemie en face.";
-  if (pos % s.n !== de % s.n) return "Cible dans une autre colonne : déplacez d'abord votre unité.";
-  return `Hors de portée : portée ${po}${s.j[MOI].brume ? " à cause de la brume" : ""}, donc ${po > 1 ? `les ${po} premières unités` : "seulement la première unité"} de la colonne. Celle-ci est la ${["1re", "2e", "3e"][col.indexOf(pos)]}.`;
+  if (pos === "chef") return "Le chef est protégé : videz d'abord le couloir ennemi en face.";
+  if (pos % s.n !== de % s.n) return "Cible dans un autre couloir : déplacez d'abord votre unité.";
+  return `Hors de portée : portée ${po}${s.j[MOI].brume ? " à cause de la brume" : ""}, donc ${po > 1 ? `les ${po} premières unités` : "seulement la première unité"} du couloir. Celle-ci est la ${["1re", "2e", "3e"][col.indexOf(pos)]}.`;
 }
 function informer(opts, libres) {
   let t;
@@ -726,6 +728,12 @@ $("b-son").addEventListener("click", () => { animAvant = !Mouvement.matches; });
 for (const b of ["b-son-accueil", "b-son-jeu"]) $(b).addEventListener("click", () => $("b-son").click());
 $("d-son").addEventListener("close", () => { if (!animAvant) essaiEffet(); }); // on vient de les activer : une explosion le montre
 addEventListener("mouvement", direAnim); direAnim();
+// Plateau horizontal : menu et journal dans un tiroir
+const tiroir = oui => { $("tiroir").classList.toggle("ouvert", oui); $("b-journal").setAttribute("aria-expanded", oui); };
+$("b-journal").addEventListener("click", () => tiroir(!$("tiroir").classList.contains("ouvert")));
+$("tiroir").addEventListener("click", ev => { if (ev.target.closest("header button")) tiroir(false); });
+addEventListener("pointerdown", ev => { if (!ev.target.closest("#tiroir,#b-journal,dialog")) tiroir(false); }, true);
+addEventListener("keydown", ev => { if (ev.key === "Escape") tiroir(false); }, true);
 $("b-regles").addEventListener("click", () => $("d-regles").showModal());
 $("b-nouvelle").addEventListener("click", () => Accueil.ouvrir("jeu", s.j[MOI].f));
 $("b-regles-accueil").addEventListener("click", () => $("d-regles").showModal());
@@ -770,6 +778,7 @@ function demarrer(d, accueil) { // l'accueil s'ouvre d'abord, sauf partie transm
   dessiner(); if (direct) reprendre(); else Accueil.ouvrir(bonne && s.gagnant === null ? "reprise" : "debut", bonne ? s.j[MOI].f : null);
 }
 // Charge les images à l'avance pour qu'une carte jouée s'affiche tout de suite
+for (const id in CARTES) if (CARTES[id].img && estUnite(id)) new Image().src = `images/decoupe/${fichier(id)}.webp`;
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }

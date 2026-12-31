@@ -12,24 +12,24 @@ const Guide = (() => {
     { tour: 1, titre: "Finir le tour", texte: "Une unité qui arrive attend le tour suivant pour agir. Vous n'avez plus de ravitaillement : finissez le tour.", attendu: { t: "fin" } },
 
     { tour: 2, titre: "Un ennemi en face", texte: "Sarka a posé des Pillards devant vos Conscrits. Vous avez maintenant 2 ravitaillements : on en gagne 1 de plus à chaque tour.", montre: ['#camp1 [data-pos="0"]'] },
-    { tour: 2, titre: "Attaquer", texte: "Touchez vos <b>Conscrits</b>, puis les Pillards. Une unité attaque droit devant elle, dans sa colonne. La tête de mort montre qui va tomber, et « reste » les PV de vos Conscrits après la riposte.", attendu: { t: "att", pos: 0, cible: 0 } },
+    { tour: 2, titre: "Attaquer", texte: "Touchez vos <b>Conscrits</b>, puis les Pillards. Une unité attaque droit devant elle, dans son couloir. La tête de mort montre qui va tomber, et « reste » les PV de vos Conscrits après la riposte.", attendu: { t: "att", pos: 0, cible: 0 } },
     { tour: 2, titre: "L'artillerie, à l'abri", texte: "Posez le <b>Mortier</b> derrière les Conscrits. L'artillerie tire depuis le soutien ou l'arrière, et ne subit jamais de riposte.", attendu: { t: "carte", id: "mortier", pos: 2 } },
     { tour: 2, titre: "Les liens", texte: "Le lien jaune relie deux unités côte à côte qui s'entraident. Ici, l'infanterie protège l'artillerie : le Mortier subit 1 dégât de moins. Finissez le tour.", montre: ['#camp0 .lien'], degage: ['#camp0 .plein'], attendu: { t: "fin" } },
 
-    { tour: 3, titre: "Une colonne vide est un danger", texte: "Votre colonne de droite était vide, alors les loups ont frappé votre chef : 2 PV perdus. On va réagir.", montre: ['#camp1 [data-pos="1"]'] },
-    { tour: 3, titre: "Frapper le chef", texte: "À gauche, c'est Sarka qui n'a plus personne. Touchez votre <b>Mortier</b>, puis Sarka.", attendu: { t: "att", pos: 2, cible: "chef" } },
-    { tour: 3, titre: "Fermer la colonne", texte: "Posez les <b>Lanciers</b> face aux loups : ils ne pourront plus atteindre votre chef.", attendu: { t: "carte", id: "lanciers", pos: 1 } },
+    { tour: 3, titre: "Un couloir vide est un danger", texte: "Un de vos couloirs était vide, alors les loups ont frappé votre chef : 2 PV perdus. On va réagir.", montre: ['#camp1 [data-pos="1"]'] },
+    { tour: 3, titre: "Frapper le chef", texte: "Dans l'autre couloir, c'est Sarka qui n'a plus personne. Touchez votre <b>Mortier</b>, puis Sarka.", attendu: { t: "att", pos: 2, cible: "chef" } },
+    { tour: 3, titre: "Fermer le couloir", texte: "Posez les <b>Lanciers</b> face aux loups : ils ne pourront plus atteindre votre chef.", attendu: { t: "carte", id: "lanciers", pos: 1 } },
     { tour: 3, titre: "Se déplacer", texte: "Avec 1 PV, vos <b>Conscrits</b> tomberaient au prochain coup. Reculez-les en diagonale, à côté du Mortier. À chaque tour, une unité attaque ou se déplace, pas les deux.", attendu: { t: "man", a: 0, b: 3 } },
-    { tour: 3, titre: "Finir le tour", texte: "Vos deux colonnes sont gardées. Finissez le tour.", attendu: { t: "fin" } },
+    { tour: 3, titre: "Finir le tour", texte: "Vos deux couloirs sont gardés. Finissez le tour.", attendu: { t: "fin" } },
 
     { tour: 4, titre: "Le lien a servi", texte: "D'autres loups ont attaqué votre Mortier : 1 dégât au lieu de 2, grâce aux Conscrits juste à côté.", montre: ['#camp0 [data-pos="2"]'] },
-    { tour: 4, titre: "L'avantage de type", texte: "Le <b>Mortier</b> tire sur les loups de gauche avec +1 attaque : l'artillerie bat la cavalerie. De même, la cavalerie bat l'infanterie, et l'infanterie bat l'artillerie.", attendu: { t: "att", pos: 2, cible: 0 } },
-    { tour: 4, titre: "La portée", texte: `La portée ${PORTEE_2} est le nombre d'ennemis que l'unité peut viser dans sa colonne, en partant du front. Avec 2, vos <b>Lanciers</b> atteignent les Pillards cachés derrière les loups. Attaquez-les.`, montre: ['#camp0 [data-pos="1"] .po'], attendu: { t: "att", pos: 1, cible: 3 } },
+    { tour: 4, titre: "L'avantage de type", texte: "Le <b>Mortier</b> tire sur les loups en face de lui avec +1 attaque : l'artillerie bat la cavalerie. De même, la cavalerie bat l'infanterie, et l'infanterie bat l'artillerie.", attendu: { t: "att", pos: 2, cible: 0 } },
+    { tour: 4, titre: "La portée", texte: `La portée ${PORTEE_2} est le nombre d'ennemis que l'unité peut viser dans son couloir, en partant du front. Avec 2, vos <b>Lanciers</b> atteignent les Pillards cachés derrière les loups. Attaquez-les.`, montre: ['#camp0 [data-pos="1"] .po'], attendu: { t: "att", pos: 1, cible: 3 } },
     { tour: 4, titre: "Le pouvoir du chef", texte: "Les Pillards ont riposté. Une fois par tour, pour 2 ravitaillements, votre chef agit. Touchez son <b>pouvoir</b>, puis les Lanciers, pour leur rendre 2 PV.", attendu: { t: "pouvoir", cible: 1 } },
     { tour: 4, titre: "Finir le tour", texte: "Aucune de vos cartes n'est jouable avec 2 ravitaillements. Finissez le tour.", attendu: { t: "fin" } },
 
-    { tour: 5, titre: "Sarka se défend", texte: "Des Guerriers arrivent en renfort, et ses deux colonnes sont gardées. La carte que vous venez de piocher est la réponse.", montre: ['#main .carte:last-child'] },
-    { tour: 5, titre: "Jouer un ordre", texte: "Le <b>Tir de barrage</b> touche toutes les unités ennemies, sans se soucier des colonnes. Glissez-le sur le terrain, ou touchez-le deux fois.", attendu: { t: "carte", id: "barrage" } },
+    { tour: 5, titre: "Sarka se défend", texte: "Des Guerriers arrivent en renfort, et ses deux couloirs sont gardés. La carte que vous venez de piocher est la réponse.", montre: ['#main .carte:last-child'] },
+    { tour: 5, titre: "Jouer un ordre", texte: "Le <b>Tir de barrage</b> touche toutes les unités ennemies, sans se soucier des couloirs. Glissez-le sur le terrain, ou touchez-le deux fois.", attendu: { t: "carte", id: "barrage" } },
     { tour: 5, titre: "Le coup final", texte: "La voie est libre. Attaquez Sarka avec les <b>Lanciers</b> et le <b>Mortier</b>, dans l'ordre que vous voulez.", attendu: { t: "att", cible: "chef" }, reste: true },
   ];
   // Ce que joue Sarka, tour par tour
