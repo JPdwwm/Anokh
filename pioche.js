@@ -1,6 +1,6 @@
 // Cartes qui volent (pioche, retour en main) et tirage au sort du premier joueur. Le jeu n'attend jamais ces animations pour rester juste.
-// Dos des cartes : le même cadre doré pour toutes les armées ; les couleurs (.dos dans style.css) et l'emblème changent
-const dessinDos = f => `<svg class="motif" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><use href="#dos-cadre"/><use href="#emb-${f}" x="33" y="53" width="34" height="34"/></svg>`;
+// Dos des cartes : une illustration par armée, images/dos/, faite par dos.py
+const dessinDos = f => `<img class="motif" src="images/dos/${f}.jpg" alt="" decoding="sync">`;
 const Pioche = (() => {
   const enVol = new Set(); let fermer = null;
   const poser = (el, b) => Object.assign(el.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" });
