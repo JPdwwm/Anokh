@@ -59,6 +59,7 @@ const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id;
 // Calques d'une carte en relief
 const calques = (n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` };
 Relief.brancher(calques); Legende.brancher(calques);
+Chefs.brancher(f => `images/chef-${f}.jpg`);
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
 const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" color="#fff" '));
 
@@ -150,7 +151,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  Terrain.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && s.j.some(p => p.f === CARTES[id].f)));
+  Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher();
   ecrireJournal();
 }
@@ -300,8 +301,10 @@ function consequences(evs) {
   const debout = evs.filter(ev => ev.releve || ev.inv);
   if (debout.length) Sons.jouer("divers.releve", .1);
   debout.forEach((ev, i) => setTimeout(() => lever(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), ev), i * 260));
-  if (s.gagnant !== null) Effets.fin(s.gagnant === MOI);
-  if (s.gagnant !== null) { Sons.finale(s.gagnant === MOI); annoncerFin(s.gagnant === MOI); }
+  if (s.gagnant !== null) { // le coup fatal se voit, le chef vaincu tombe en grand, puis vient le mot de la fin
+    const jt = jeton, gagne = s.gagnant === MOI, k = 1 - s.gagnant, f = s.j[k].f, dire = () => { Effets.fin(gagne); Sons.finale(gagne); annoncerFin(gagne); };
+    if (Mouvement.matches) dire(); else setTimeout(async () => { if (jt !== jeton) return; await Chefs.tomber({ armee: f, nom: CHEFS[f].nom, de: $("chef" + k).querySelector("img")?.getBoundingClientRect() }); if (jt === jeton) dire(); }, 750);
+  }
   const rico = evs.find(ev => ev.ricochet); if (rico) annoncer($("chef" + rico.k), "Ricochet !", "ricochet");
   const somme = {};
   for (const ev of evs) if (ev.d) { const c = ev.k + "|" + ev.pos; somme[c] = (somme[c] || 0) + ev.d; }
@@ -410,7 +413,7 @@ function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightn
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
   const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.${FORT[c.type] ? ` +1 attaque contre ${FORT[c.type]}.` : ""}` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
-  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) Relief.bercer($("grande").firstChild);
+  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("credit-image").hidden = !c.img; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
 }
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
@@ -664,7 +667,7 @@ $("d-nouvelle").addEventListener("close", () => {
 });
 function lancer(f, n, contre = "hasard") { // au hasard : une des autres armées
   const autres = Object.keys(CHEFS).filter(a => a !== f), adv = CHEFS[contre] ? contre : autres[Math.random() * autres.length | 0];
-  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); $("fin-partie").hidden = true; journal = [];
+  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); Chefs.vider(); $("fin-partie").hidden = true; journal = [];
   s = nouvellePartie(f, adv, n, Math.random() < 0.5 ? 0 : 1);
   noter(s.cur === MOI ? `Vous commencez contre ${CHEFS[adv].nom}` : `${CHEFS[adv].nom} commence`, 1);
   aPiocher = s.cur === MOI ? 1 : 0; sauver(); ouvrir();
@@ -693,4 +696,9 @@ window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 // Adresse terminée par #legendes : montre les entrées de légende l'une après l'autre, pour les voir sans attendre le tour 8
 if (location.hash === "#legendes") addEventListener("load", async () => {
   let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await new Promise(r => setTimeout(r, 500)); }
+});
+// Adresse terminée par #chefs : abîme les deux chefs par étapes, puis montre les quatre chutes, sans toucher à la partie
+if (location.hash === "#chefs") addEventListener("load", async () => {
+  const pause = ms => new Promise(r => setTimeout(r, ms)); await pause(2600); const avant = Chefs.etat(); for (const d of [.25, .5, .75, .9]) { avant.forEach((c, k) => Chefs.regler(k, c.f, d)); await pause(1300); }
+  for (const f of Object.keys(CHEFS)) { await Chefs.tomber({ armee: f, nom: CHEFS[f].nom, depuis: .5 }); await pause(500); } Chefs.etat().forEach((c, k) => Chefs.regler(k, c.f, c.f === avant[k].f ? avant[k].d : 0));
 });
