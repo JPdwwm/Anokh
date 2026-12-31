@@ -71,7 +71,7 @@ const Effets = (() => {
   }
   toile.addEventListener("webglcontextlost", () => { mort = true; G = null; P.length = 0; actif = false; toile.remove(); });
   function dimensionner() {
-    const e = Math.min(devicePixelRatio || 1, NIVEAU[q].res) * (NIVEAU[q].res < 1 ? NIVEAU[q].res : 1), l = Math.max(2, Math.round(innerWidth * e)), h = Math.max(2, Math.round(innerHeight * e));
+    const e = Math.min(devicePixelRatio || 1, NIVEAU[Mouvement.leger ? 2 : q].res) * (NIVEAU[Mouvement.leger ? 2 : q].res < 1 ? NIVEAU[Mouvement.leger ? 2 : q].res : 1), l = Math.max(2, Math.round(innerWidth * e)), h = Math.max(2, Math.round(innerHeight * e));
     if (l === G.l && h === G.h) return; G.l = toile.width = l; G.h = toile.height = h;
     for (const c of G.cibles) { gl.deleteTexture(c.t); gl.deleteFramebuffer(c.f); }
     G.cibles = [1, 2, 4, 8].map(d => { // l'image, puis trois tailles de halo
@@ -109,15 +109,15 @@ const Effets = (() => {
     gl.useProgram(G.part.P); gl.uniform2f(G.part.u("ecran"), innerWidth, innerHeight); lier(0, G.bruit, G.part.u("bruit"));
     gl.bindVertexArray(G.vao); gl.bindBuffer(gl.ARRAY_BUFFER, G.inst); gl.bufferData(gl.ARRAY_BUFFER, tampon.subarray(0, i * 12), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, i);
     gl.bindVertexArray(G.vide); gl.disable(gl.BLEND);
-    if (NIVEAU[q].halo) {
+    if (NIVEAU[Mouvement.leger ? 2 : q].halo) {
       gl.useProgram(G.flou.P); const pas = (de, a, s) => { vers(a); lier(0, de.t, G.flou.u("image")); gl.uniform2f(G.flou.u("pas"), 1 / de.w, 1 / de.h); gl.uniform1f(G.flou.u("seuil"), s); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       pas(C[0], C[1], .35); pas(C[1], C[2], 0); pas(C[2], C[3], 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); pas(C[3], C[2], 0); pas(C[2], C[1], 0); gl.disable(gl.BLEND);
     }
-    vers(null); gl.useProgram(G.fin.P); lier(0, C[0].t, G.fin.u("image")); lier(1, C[1].t, G.fin.u("halo")); gl.uniform1f(G.fin.u("force"), NIVEAU[q].halo ? .55 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    vers(null); gl.useProgram(G.fin.P); lier(0, C[0].t, G.fin.u("image")); lier(1, C[1].t, G.fin.u("halo")); gl.uniform1f(G.fin.u("force"), NIVEAU[Mouvement.leger ? 2 : q].halo ? .55 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     requestAnimationFrame(dessiner);
   }
   function demarrer() { if (actif || !P.length) return; document.body.append(toile); actif = true; avant = performance.now(); lent = .016; requestAnimationFrame(dessiner); }
-  const nb = n => Math.max(1, Math.round(n * NIVEAU[q].n));
+  const nb = n => Math.max(1, Math.round(n * NIVEAU[Mouvement.leger ? 2 : q].n));
   const cadre = el => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, l: b.width, h: b.height, haut: b.top, bas: b.bottom, gauche: b.left }; };
   function secouer(force, dans = 0) { document.getElementById("table").animate([0, 7, -6, 4, -3, 1, 0].map((y, i) => ({ transform: `translate(${(i % 2 ? 3 : -3) * force}px,${y * force}px)` })), { duration: 260 + 120 * force, delay: dans * 1000 }); }
 
@@ -245,7 +245,7 @@ const Effets = (() => {
   // Une carte qui se consume (p : avancement, le feu monte) ou se défait en runes (de haut en bas) ; appelé à chaque image
   let cercle = 0;
   function carte(r, armee, p, dt) {
-    const x = r.x + r.l / 2, combien = v => { const n = v * dt * NIVEAU[q].n; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
+    const x = r.x + r.l / 2, combien = v => { const n = v * dt * NIVEAU[Mouvement.leger ? 2 : q].n; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
     if (armee === "clans") {
       const y = r.y + r.h * (1 - p);
       for (let i = combien(55); i--;) ajouter("feu", { x: r.x + h(.04, .96) * r.l, y: y + h(-.09, .07) * r.h, vx: h(-14, 14), vy: h(-110, -40), g: -80, f: 1, r: h(12, 26), r2: 1.4, a: h(0, 6), va: h(-1, 1), c: teinte(OR, .9), vie: h(.25, .55) });
