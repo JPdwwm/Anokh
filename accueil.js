@@ -92,7 +92,11 @@ const Accueil = (() => {
     if (anime) [...fiche.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(-18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 55, fill: "backwards", easing: "ease-out" }));
     if (L) semer();
   }
-  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "divers.legion", orage: "choc.eclair", masques: "divers.visage" }[ev.target.value]); } });
+  // Au tout premier clic, les sons se chargent encore : on réessaie un instant, tant que cette armée reste choisie
+  let ri = -1e4, essai = 0;
+  const saluer = (f, n = 8) => { clearTimeout(essai); if (Sons.jouer({ pacte: "choc.epee", clans: "choc.feu", brumes: "divers.legion", orage: "divers.orage", masques: "divers.rire" }[f])) { if (f === "masques") ri = performance.now(); } else if (n) essai = setTimeout(() => { if (boite.open && boite.querySelector("#a-" + f).checked) saluer(f, n - 1); }, 200); };
+  boite.addEventListener("click", ev => { if (ev.target.id === "a-masques" && performance.now() - ri > 1500) saluer("masques"); }); // Lysandre rit à chaque clic, même déjà choisi, sans se couper la parole
+  boite.addEventListener("change", ev => { if (ev.target.name === "armee") { choisir(ev.target.value); if (ev.target.value !== "masques") saluer(ev.target.value); } });
   boite.addEventListener("cancel", ev => { if (boite.dataset.mode === "debut") ev.preventDefault(); });
   addEventListener("mouvement", animer); addEventListener("resize", () => { if (boite.open) animer(); });
   graver();

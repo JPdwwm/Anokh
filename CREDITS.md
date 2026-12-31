@@ -96,3 +96,4 @@ Licences des paquets lues dans les notices de ces paquets, pas sur les pages d'o
 | aigle | jp/iedurodrigues-eagle-scream-112940.mp3 | fourni par l'auteur du jeu |
 | abysses | jp/dragon-studio-deep-sea-growl-401721.mp3 | fourni par l'auteur du jeu |
 | claque | jp/u_q2hb2391vb-thunder-clap-521194.mp3 | fourni par l'auteur du jeu |
+| rire | opengameart/laugh-1.mp3 | auteur sur OpenGameArt |
