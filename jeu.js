@@ -67,8 +67,8 @@ const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<s
 const clavier = matchMedia("(hover:hover) and (pointer:fine)").matches; document.documentElement.classList.toggle("clavier", clavier);
 let s, sel = null, occupe = false, journal = [], jeton = 0, depart = null, aPiocher = 0;
 const attendre = ms => new Promise(r => setTimeout(r, ms));
-const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify({ s, journal, aPiocher })); } catch {} };
-window.claude?.hot?.snapshot?.(() => ({ s, journal, aPiocher }));
+const sauver = () => { if (!Guide.actif) try { localStorage.setItem(CLE, JSON.stringify({ s, journal, aPiocher })); } catch {} };
+window.claude?.hot?.snapshot?.(() => Guide.actif ? {} : { s, journal, aPiocher });
 // Journal : [texte, genre, joueur]. Genre : 0 action, 1 titre, 2 conséquence de l'action. [[id]] ou [[id|nom]] ouvre la carte
 const noter = (t, genre = 0, k) => { journal.push([t, genre, k]); if (journal.length > 120) journal.shift(); };
 const nomU = (k, pos) => pos === "chef" ? `[[chef-${s.j[k].f}|${k === MOI ? "votre chef" : "le chef adverse"}]]` : `[[${s.j[k].plateau[pos].id}]]`;
@@ -81,10 +81,14 @@ function ecrireJournal() {
   if ($("journal").dataset.vu !== html.length + html.slice(0, 400)) { $("journal").innerHTML = html; $("journal").dataset.vu = html.length + html.slice(0, 400); }
 }
 
+// Actions du joueur : toutes, ou la seule attendue pendant la partie guidée
+const actionsMoi = () => Guide.actif ? actions(s).filter(x => Guide.permet(s, x)) : actions(s);
+const peutViser = pos => peutAttaquer(s, pos) && (!Guide.actif || actionsMoi().some(x => x.t === "att" && x.pos === pos));
+const HORS_ETAPE = "Suivez d'abord l'étape en cours.";
 // Actions possibles pour la sélection en cours
 function options() {
   if (occupe || !sel || sel.refus && sel.t === "pouvoir" || s.cur !== MOI) return [];
-  return actions(s).filter(x =>
+  return actionsMoi().filter(x =>
     sel.t === "carte" ? x.t === "carte" && x.i === sel.i && (sel.pos === undefined || x.pos === sel.pos)
     : sel.t === "pouvoir" ? x.t === "pouvoir"
     : (x.t === "att" && x.pos === sel.pos) || (x.t === "man" && (x.a === sel.pos || x.b === sel.pos)));
@@ -118,9 +122,9 @@ const vue = (k, id) => s.j[k].brume ? 1 : CARTES[id].po; // portée réelle, ré
 const FORT = { cav: "l'infanterie", inf: "l'artillerie", art: "la cavalerie" };
 const PAIRES = ["cav-inf", "inf-veh", "art-inf", "art-cav"];
 function dessiner() {
-  const n = s.n, opts = options(), libres = !occupe && s.cur === MOI && s.gagnant === null ? actions(s) : [];
+  const n = s.n, opts = options(), libres = !occupe && s.cur === MOI && s.gagnant === null ? actionsMoi() : [];
   const u0 = sel?.t === "unite" && !occupe ? s.j[MOI].plateau[sel.pos] : null;
-  const cibles = u0 && peutAttaquer(s, sel.pos) ? ciblesDe(s, sel.pos) : [], colonneVisee = cibles.length ? sel.pos % n : -1;
+  const cibles = u0 && peutViser(sel.pos) ? ciblesDe(s, sel.pos) : [], colonneVisee = cibles.length ? sel.pos % n : -1;
   for (const k of [LUI, MOI]) {
     const p = s.j[k], lignes = [0, 1, 2].map(l => `<div class="ligne z${l} " style="--zone:url(images/zone/${p.f}-${l}.jpg)"><span>${LIGNES[l]}</span><div class="cases" style="--n:${n}">${Array.from({ length: n }, (_, c) => {
       const pos = l * n + c, u = p.plateau[pos], cl = classe(k, pos, opts) + (k === LUI && c === colonneVisee ? " couloir" : "");
@@ -154,7 +158,7 @@ function dessiner() {
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
   Terrain.suivre(s); Chefs.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && s.j.some(p => p.f === CARTES[id].f)));
-  Destin.oublier(); viser(); eclairer(); Bulle.cacher();
+  Destin.oublier(); viser(); eclairer(); Bulle.cacher(); Guide.suivre({ s, sel, occupe, aPiocher });
   ecrireJournal();
 }
 // Pourquoi le pouvoir du chef n'est pas utilisable ; vide s'il l'est
@@ -165,6 +169,7 @@ function empechementPouvoir() {
   if (p.pouvoir) return "Déjà utilisé ce tour-ci.";
   if (p.rav < COUT_POUVOIR) return `Il faut ${COUT_POUVOIR} ravitaillements.`;
   if (!actions(s).some(x => x.t === "pouvoir")) return { pacte: "Aucune de vos unités n'est blessée.", clans: "Il faut une unité sur le terrain.", brumes: "Il faut une case vide.", orage: "Il n'y a aucune unité ennemie." }[p.f];
+  if (!actionsMoi().some(x => x.t === "pouvoir")) return HORS_ETAPE;
   return "";
 }
 // Mes unités qui deviennent plus fortes si je joue cette carte (sur cette case) : { uid: gain }
@@ -205,7 +210,7 @@ function empechement(pos) {
 }
 // Pourquoi l'unité choisie ne peut pas viser cette cible
 function refus(de, pos) {
-  const e = empechement(de); if (e) return e;
+  const e = empechement(de); if (e) return e; if (Guide.actif && ciblesDe(s, de).includes(pos)) return HORS_ETAPE;
   const col = colonne(s, LUI, de % s.n), po = vue(MOI, s.j[MOI].plateau[de].id);
   if (pos === "chef") return "Le chef est protégé : videz d'abord la colonne ennemie en face.";
   if (pos % s.n !== de % s.n) return "Cible dans une autre colonne : déplacez d'abord votre unité.";
@@ -225,7 +230,7 @@ function informer(opts, libres) {
   } else {
     const id = s.j[MOI].main[sel.i], c = CARTES[id];
     const suite = opts.length ? (sel.pos !== undefined || !estUnite(id) ? (c.cible === "case" ? "Choisissez une case vide." : c.cible ? "Choisissez la cible." : "Touchez-la encore une fois ou glissez-la sur le terrain.") : "Choisissez une case jaune, ou glissez la carte dessus.")
-      : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : "Pas jouable pour le moment.";
+      : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
     t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${suite}`;
   }
   const id = sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
@@ -254,7 +259,7 @@ function faire(x) {
   const idJoue = x.t === "carte" ? s.j[k].main[x.i] : null, joue = idJoue && CARTES[idJoue], bouge = x.t === "man" ? CARTES[(s.j[k].plateau[x.a] || s.j[k].plateau[x.b]).id] : null;
   const occ = q => s.j[q].plateau.map((u, i) => u ? i : -1).filter(i => i >= 0), eux = occ(1 - k), miens = occ(k);
   const ancienne = pose !== undefined && s.j[k].plateau[pose] ? document.querySelector(`.case.plein[data-k="${k}"][data-pos="${pose}"]`)?.getBoundingClientRect() : null, mainAvant = s.j[1 - k].main.length;
-  jouer(s, x);
+  jouer(s, x); if (k === MOI) Guide.apres(x, idJoue);
   if (fin && s.gagnant === null) {
     const q = s.cur, recue = s.j[q].main.length > mainAvant; if (q === MOI) aPiocher = recue ? 1 : 0;
     if (!recue && mainAvant >= 8) noter(q === MOI ? "Votre main est pleine : la carte piochée est perdue" : "Main adverse pleine : la carte piochée est perdue", 0, q);
@@ -320,11 +325,13 @@ function consequences(evs) {
 function annoncerFin(gagne) {
   const jt = jeton; setTimeout(() => {
     if (jt !== jeton) return; $("fin-partie").className = gagne ? "gagne" : "perdu"; $("mot-fin").textContent = gagne ? "Victoire" : "Défaite";
-    $("texte-fin").textContent = gagne ? `${CHEFS[s.j[LUI].f].nom} est à terre` : `${CHEFS[s.j[MOI].f].nom} est à terre`; $("fin-partie").hidden = false;
+    $("texte-fin").textContent = gagne ? `${CHEFS[s.j[LUI].f].nom} est à terre` : `${CHEFS[s.j[MOI].f].nom} est à terre`; $("fin-partie").querySelector("button").textContent = Guide.actif ? "Choisir mon armée" : "Nouvelle partie";
+    if (Guide.actif) { Guide.finir(); $("texte-fin").textContent = `Vous connaissez l'essentiel. En partie, ${clavier ? "laissez la souris" : "appuyez longuement"} sur une unité pour comprendre ses chiffres.`; }
+    $("fin-partie").hidden = false;
   }, 500);
 }
-$("fin-partie").addEventListener("click", ev => { $("fin-partie").hidden = true; if (ev.target.closest("button")) $("b-nouvelle").click(); });
-addEventListener("keydown", ev => { if (ev.key === "Escape") $("fin-partie").hidden = true; });
+$("fin-partie").addEventListener("click", ev => { $("fin-partie").hidden = true; if (Guide.actif) return quitterGuide(); if (ev.target.closest("button")) $("b-nouvelle").click(); });
+addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("fin-partie").hidden) { $("fin-partie").hidden = true; if (Guide.actif) quitterGuide(); } });
 // Un mot qui s'affiche un instant sur une case ou un chef
 function annoncer(el, texte, cl = "") {
   const b = el.getBoundingClientRect(), m = document.createElement("div"); m.className = "releve-mot " + cl; m.textContent = texte;
@@ -343,7 +350,7 @@ async function tourAdverse() {
   const moi = ++jeton; occupe = true; dessiner();
   while (s.cur === LUI && s.gagnant === null) {
     await attendre(s.ev.some(ev => ev.releve || ev.inv) ? 1500 : 850); if (moi !== jeton) return;
-    const x = choisirAction(s);
+    const x = Guide.adversaire(s) || choisirAction(s);
     if (x.t === "att" && Destin.attaque(x)) { await attendre(650); if (moi !== jeton) return; } // le temps de voir qui va tomber
     const vol = lancerArme(x) || presenter(x);
     if (vol) { await vol; if (moi !== jeton) return; }
@@ -390,7 +397,7 @@ function agir(x) {
 // Montre la carte piochée au début du tour : elle vole du deck jusqu'à la main
 function piocherCarte() {
   if (!aPiocher || !s || s.cur !== MOI) return false;
-  aPiocher = 0; sauver(); const c = sel; dessiner(); sel = c; const el = $("main").lastElementChild; if (!el) return true;
+  aPiocher = 0; Guide.apres({ t: "pioche" }); sauver(); const c = sel; dessiner(); sel = c; const el = $("main").lastElementChild; if (!el) return true;
   el.scrollIntoView({ block: "nearest", inline: "nearest" }); Sons.jouer("divers.pioche");
   Pioche.voler({ de: $("deck").getBoundingClientRect(), vers: el.getBoundingClientRect(), armee: s.j[MOI].f, carte: el }); return true;
 }
@@ -407,6 +414,7 @@ const CLE_ALERTE = "anokh-alerte"; let alerte = true; try { alerte = localStorag
 function reglerAlerte(oui) { alerte = oui; $("v-alerte").checked = oui; $("v-alerte").nextElementSibling.textContent = oui ? "Activée" : "Coupée"; try { localStorage.setItem(CLE_ALERTE, oui ? "oui" : "non"); } catch {} }
 function finirTour() {
   if (occupe || s.cur !== MOI || s.gagnant !== null) return;
+  if (!Guide.permet(s, { t: "fin" })) return Guide.rappeler();
   piocherCarte(); sel = null; const o = alerte ? oublis() : [];
   if (!o.length) return agir({ t: "fin" });
   dessiner(); $("oublis").innerHTML = o.map(t => `<li>${t[0].toUpperCase() + t.slice(1)}.</li>`).join(""); $("v-taire").checked = false; $("d-fin").returnValue = ""; $("d-fin").showModal(); $("b-finir").focus();
@@ -474,7 +482,7 @@ function viserPouvoir() {
 // Rend la cible visée : une position, "chef", null si aucune n'est encore précise, ou undefined si rien n'est visé
 function viserArme() {
   const u = sel?.t === "unite" && !occupe && s.cur === MOI && s.gagnant === null && s.j[MOI].plateau[sel.pos];
-  if (!u || !peutAttaquer(s, sel.pos)) return void Visee.cacher();
+  if (!u || !peutViser(sel.pos)) return void Visee.cacher();
   const de = document.querySelector(`.case[data-k="0"][data-pos="${sel.pos}"]`), sous = document.elementFromPoint(pointeur.x, pointeur.y), suivi = pointeur.type !== "touch" || pointeur.tenu;
   const camp = sous?.closest("#camp0"), survole = sous?.closest("[data-pos]"), arme = CARTES[u.id].arme, a = Visee.centre(de);
   if (suivi && camp && (pointeur.tenu || survole?.classList.contains("bouger"))) return void Visee.cacher();
@@ -534,7 +542,7 @@ const glisse = (() => {
     const o = options();
     document.querySelectorAll("#table [data-pos]").forEach(el => { const c = classe(+el.dataset.k, el.dataset.pos === "chef" ? "chef" : +el.dataset.pos, o); el.classList.remove("poser", "utile", "inerte", "viser", "bouger", "choisi"); if (c) el.classList.add(...c.split(" ")); });
     $("table").classList.toggle("depot", !!libre());
-    informer(o, []); viser();
+    informer(o, []); viser(); Guide.suivre({ s, sel, occupe, aPiocher });
   }
   function finir(ev, annule) {
     if (!d) return;
@@ -571,7 +579,7 @@ const glisse = (() => {
     if (!Largage.actif()) d.fantome.style.transform = `translate(${d.tx}px,${d.ty}px) rotate(-2deg)`;
     else if (!d.image) { d.px = d.tx; d.py = d.ty; d.rot = d.vr = 0; d.t = performance.now(); balancer(d.t); }
     // Hors de son camp, une unité qui peut attaquer devient son arme ; dans son camp, elle se déplace
-    if (d.choix.t === "unite") { const arme = peutAttaquer(s, d.choix.pos) && !sous(ev)?.closest("#camp0"); d.fantome.style.visibility = arme ? "hidden" : ""; d.el.classList.toggle("tenue", !arme); viser(); }
+    if (d.choix.t === "unite") { const arme = peutViser(d.choix.pos) && !sous(ev)?.closest("#camp0"); d.fantome.style.visibility = arme ? "hidden" : ""; d.el.classList.toggle("tenue", !arme); viser(); }
     if (d.choix.t === "pouvoir") viser();
     const el = cible(ev);
     document.querySelectorAll(".survol").forEach(e => e !== el && e.classList.remove("survol")); el?.classList.add("survol");
@@ -680,18 +688,25 @@ $("b-regles").addEventListener("click", () => $("d-regles").showModal());
 $("b-nouvelle").addEventListener("click", () => Accueil.ouvrir("jeu", s.j[MOI].f));
 $("b-regles-accueil").addEventListener("click", () => $("d-regles").showModal());
 $("d-nouvelle").addEventListener("close", () => {
-  const mode = $("d-nouvelle").dataset.mode; Accueil.quitter();
+  const mode = $("d-nouvelle").dataset.mode; Accueil.quitter(); if ($("d-nouvelle").returnValue === "guide") return lancerGuide();
   if ($("d-nouvelle").returnValue !== "oui" && mode !== "debut") { if (mode === "reprise") reprendre(); return; }
   const v = n => document.querySelector(`input[name=${n}]:checked`).value;
   lancer(v("armee"), +v("n"), v("contre"));
 });
 function lancer(f, n, contre = "hasard") { // au hasard : une des autres armées
   const autres = Object.keys(CHEFS).filter(a => a !== f), adv = CHEFS[contre] ? contre : autres[Math.random() * autres.length | 0];
-  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); Chefs.vider(); $("fin-partie").hidden = true; journal = [];
+  Guide.arreter(); vider();
   s = nouvellePartie(f, adv, n, Math.random() < 0.5 ? 0 : 1);
   noter(s.cur === MOI ? `Vous commencez contre ${CHEFS[adv].nom}` : `${CHEFS[adv].nom} commence`, 1);
   aPiocher = s.cur === MOI ? 1 : 0; sauver(); ouvrir();
 }
+function vider() { jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); Chefs.vider(); $("fin-partie").hidden = true; journal = []; }
+// La partie guidée ne s'enregistre pas : une vraie partie en cours attend intacte, et on la retrouve en sortant
+function lancerGuide() {
+  vider(); s = Guide.preparer(); aPiocher = 1; noter(`Partie guidée contre ${CHEFS.clans.nom}`, 1); dessiner();
+}
+function quitterGuide() { Guide.arreter(); vider(); demarrer({}, true); }
+Guide.brancher(quitterGuide);
 // Tirage au sort, puis distribution de la main
 async function ouvrir() {
   const q = jeton, moi = s.j[MOI].f, lui = s.j[LUI].f, portrait = f => CHEFS[f].img ? image("vignette/chef-" + f) : PORTRAITS[f];
@@ -704,8 +719,8 @@ async function ouvrir() {
   occupe = false; dessiner(); if (s.cur === LUI) tourAdverse();
 }
 const reprendre = () => { if (s.cur === LUI && s.gagnant === null) tourAdverse(); };
-function demarrer(d) { // l'accueil s'ouvre d'abord, sauf partie transmise ou adresse terminée par #jeu, #chefs ou #legendes
-  const direct = d?.s || /^#(jeu|chefs|legendes)$/.test(location.hash);
+function demarrer(d, accueil) { // l'accueil s'ouvre d'abord, sauf partie transmise ou adresse terminée par #jeu, #chefs ou #legendes
+  const direct = !accueil && (d?.s || /^#(jeu|chefs|legendes)$/.test(location.hash));
   if (!d?.s) try { d = JSON.parse(localStorage.getItem(CLE)); } catch {}
   const bonne = d?.s?.j && d.s.j.every(p => p.main.every(i => CARTES[i]) && p.deck.every(i => CARTES[i]));
   if (!bonne && direct) return lancer("pacte", 2);

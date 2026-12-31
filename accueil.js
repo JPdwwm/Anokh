@@ -96,8 +96,9 @@ const Accueil = (() => {
     // mode : « debut » (aucune partie), « reprise » (une partie enregistrée attend) ou « jeu » (ouvert pendant une partie)
     ouvrir(mode, f) {
       if (boite.open) return; if (f) document.getElementById("a-" + f).checked = true; boite.dataset.mode = mode; boite.returnValue = ""; const non = document.getElementById("b-annuler"), oui = document.getElementById("b-lancer"), rep = mode === "reprise";
-      non.hidden = mode === "debut"; non.textContent = rep ? "Reprendre la partie" : "Retour au jeu"; oui.textContent = rep ? "Nouvelle partie" : "Lancer la partie"; oui.classList.toggle("fort", !rep); non.classList.toggle("fort", rep);
-      choisir(boite.querySelector("input[name=armee]:checked").value, true); boite.showModal(); boite.scrollTop = 0; (rep ? non : oui).focus({ preventScroll: true, focusVisible: false }); animer();
+      non.hidden = mode === "debut"; non.textContent = rep ? "Reprendre la partie" : "Retour au jeu"; oui.textContent = rep ? "Nouvelle partie" : "Lancer la partie"; const guide = document.getElementById("b-guide"), neuf = mode === "debut" && !Guide.deja; // première visite : la partie guidée passe devant
+      guide.textContent = neuf ? "Première partie guidée" : "Partie guidée"; guide.classList.toggle("fort", neuf); oui.classList.toggle("fort", !rep && !neuf); non.classList.toggle("fort", rep);
+      choisir(boite.querySelector("input[name=armee]:checked").value, true); boite.showModal(); boite.scrollTop = 0; (rep ? non : neuf ? guide : oui).focus({ preventScroll: true, focusVisible: false }); animer();
     },
     // L'accueil s'efface en s'approchant du chef, pendant que le jeu démarre dessous
     quitter() {
