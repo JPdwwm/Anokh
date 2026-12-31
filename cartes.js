@@ -6,6 +6,7 @@
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
 // releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
 // elan : Élan, peut se déplacer et attaquer au même tour ; arc : Arc, son attaque touche aussi une voisine de la cible
+// legende : la créature traverse l'écran quand la carte est jouée (legende.js)
 // cible : "ennemi", "allie" ou "case" (une de vos cases vides)
 // type : inf, cav, art, veh (unités) ; ord, log, mag (effets)
 const CHEFS = {
@@ -26,7 +27,7 @@ const CARTES = {
   bombarde: { f: "pacte", nom: "Grande bombarde", type: "art", c: 6, a: 6, pv: 4, po: 3, arme: "obus", img: 1 },
   chariot: { f: "pacte", nom: "Chariot blindé", type: "veh", c: 3, a: 3, pv: 5, po: 1, arme: "obus", blindage: 1, txt: "Blindage", img: 1 },
   marcheur: { f: "pacte", nom: "Marcheur de siège", type: "veh", c: 5, a: 5, pv: 6, po: 2, arme: "obus", img: 1 },
-  colosse: { f: "pacte", nom: "Colosse d'airain", type: "veh", c: 8, a: 8, pv: 8, po: 1, arme: "epee", blindage: 1, txt: "Blindage", img: 1 },
+  colosse: { f: "pacte", nom: "Colosse d'airain", type: "veh", c: 8, a: 8, pv: 8, po: 1, arme: "epee", blindage: 1, txt: "Blindage", legende: 1, img: 1 },
   ligne: { f: "pacte", nom: "Ligne de fer", type: "ord", c: 2, txt: "Vos unités subissent 1 dégât de moins à chaque coup jusqu'à votre prochain tour", img: 1 },
   reparations: { f: "pacte", nom: "Réparations", type: "ord", c: 2, cible: "allie", txt: "Une unité alliée récupère 4 PV, ou tous ses PV si c'est un véhicule", img: 1 },
   convoi: { f: "pacte", nom: "Convoi", type: "ord", c: 3, txt: "Piochez 2 cartes", img: 1 },
@@ -45,7 +46,7 @@ const CARTES = {
   wyvernes: { f: "clans", nom: "Dresseurs de wyvernes", type: "cav", c: 6, a: 5, pv: 3, po: 3, arme: "feu", charge: 1, txt: "Charge", img: 1 },
   catapulte: { f: "clans", nom: "Catapulte d'os", type: "art", c: 3, a: 3, pv: 2, po: 3, arme: "feu", img: 1 },
   mammouth: { f: "clans", nom: "Mammouth de guerre", type: "veh", c: 5, a: 4, pv: 7, po: 1, arme: "griffe", img: 1 },
-  dragon: { f: "clans", nom: "Dragon des cendres", type: "veh", c: 8, a: 8, pv: 7, po: 3, arme: "feu", txt: "Arrivée : 2 dégâts à chaque unité ennemie", img: 1 },
+  dragon: { f: "clans", nom: "Dragon des cendres", type: "veh", c: 8, a: 8, pv: 7, po: 3, arme: "feu", txt: "Arrivée : 2 dégâts à chaque unité ennemie", legende: 1, img: 1 },
   butin: { f: "clans", nom: "Butin", type: "ord", c: 1, txt: "Si une unité ennemie a été détruite ce tour-ci, piochez 2 cartes", img: 1 },
   cri: { f: "clans", nom: "Cri de guerre", type: "ord", c: 2, txt: "Vos unités gagnent +1 attaque pour ce tour", img: 1 },
   embuscade: { f: "clans", nom: "Embuscade", type: "ord", c: 3, cible: "ennemi", txt: "4 dégâts à une unité ennemie", img: 1 },
@@ -64,7 +65,7 @@ const CARTES = {
   lanterne: { f: "brumes", nom: "Lanterne des naufrageurs", type: "art", c: 3, a: 3, pv: 4, po: 3, arme: "ame", img: 1 },
   epaves: { f: "brumes", nom: "Canons engloutis", type: "art", c: 5, a: 5, pv: 5, po: 3, arme: "obus", img: 1 },
   charrette: { f: "brumes", nom: "Charrette des morts", type: "veh", c: 4, a: 3, pv: 6, po: 1, arme: "griffe", txt: "+1 attaque pour 2 unités dans votre cimetière", img: 1 },
-  vaisseau: { f: "brumes", nom: "Vaisseau fantôme", type: "veh", c: 8, a: 6, pv: 8, po: 2, arme: "obus", txt: "Arrivée : vos 2 dernières unités détruites reviennent avec 1 PV", img: 1 },
+  vaisseau: { f: "brumes", nom: "Vaisseau fantôme", type: "veh", c: 8, a: 6, pv: 8, po: 2, arme: "obus", txt: "Arrivée : vos 2 dernières unités détruites reviennent avec 1 PV", legende: 1, img: 1 },
   moisson: { f: "brumes", nom: "Moisson", type: "ord", c: 1, cible: "allie", txt: "Détruisez une de vos unités, puis piochez 2 cartes", img: 1 },
   brouillard: { f: "brumes", nom: "Brume épaisse", type: "ord", c: 2, txt: "Unités ennemies : −1 attaque et portée 1 jusqu'à votre prochain tour", img: 1 },
   maree: { f: "brumes", nom: "Marée des noyés", type: "ord", c: 2, txt: "2 Revenants (1 attaque, 1 PV) se lèvent, au front d'abord", img: 1 },
@@ -84,7 +85,7 @@ const CARTES = {
   baliste: { f: "orage", nom: "Baliste à foudre", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "eclair", img: 1 },
   carillon: { f: "orage", nom: "Carillon des tempêtes", type: "art", c: 5, a: 4, pv: 3, po: 3, arme: "eclair", arc: 1, txt: "Arc", img: 1 },
   nef: { f: "orage", nom: "Nef des vents", type: "veh", c: 5, a: 4, pv: 5, po: 2, arme: "obus", elan: 1, txt: "Élan", img: 1 },
-  leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité, puis 2 et 1 en chaîne", img: 1 },
+  leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité, puis 2 et 1 en chaîne", legende: 1, img: 1 },
   bourrasque: { f: "orage", nom: "Bourrasque", type: "ord", c: 1, cible: "ennemi", txt: "Une unité ennemie recule d'une ligne, ou échange sa place avec celle de derrière", img: 1 },
   vent: { f: "orage", nom: "Vent porteur", type: "ord", c: 1, txt: "Vos unités gagnent Élan pour ce tour, et vous piochez 1 carte", img: 1 },
   nuages: { f: "orage", nom: "Lire les nuages", type: "ord", c: 3, txt: "Piochez 2 cartes ; le pouvoir de votre chef redevient disponible", img: 1 },

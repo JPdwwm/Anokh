@@ -57,7 +57,8 @@ PORTRAITS.orage = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidden=
 const image = (f, alt = "") => `<img src="images/${f}.jpg" alt="${alt}">`;
 const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id; // le Revenant emprunte l'image de la Marée
 // Calques d'une carte en relief
-Relief.brancher((n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` });
+const calques = (n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` };
+Relief.brancher(calques); Legende.brancher(calques);
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
 const silhouette = d => "data:image/svg+xml," + encodeURIComponent(d.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" color="#fff" '));
 
@@ -150,7 +151,7 @@ function dessiner() {
   $("main").scrollLeft = gauche;
   informer(opts, libres);
   $("b-fin").disabled = occupe || s.cur !== MOI || s.gagnant !== null;
-  Terrain.suivre(s); Relief.reprendre();
+  Terrain.suivre(s); Relief.reprendre(); Legende.preparer(Object.keys(CARTES).filter(id => CARTES[id].legende && s.j.some(p => p.f === CARTES[id].f)));
   Destin.oublier(); viser(); eclairer(); Bulle.cacher();
   ecrireJournal();
 }
@@ -273,7 +274,7 @@ function faire(x) {
   if (place && Largage.actif()) {
     const q = jeton, id = s.j[k].plateau[pose].id, poids = joue.c >= 8 ? 2 : joue.c >= 5 ? 1.5 : 1;
     Sons.jouer("divers.chute");
-    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); consequences(evs); });
+    Largage.tomber(place, poids, k === MOI ? d0 : null, el => { if (q !== jeton) return; Sons.jouer(poids > 1 ? "divers.sol2" : "divers.sol1"); if (!Legende.dejaCriee(id)) Sons.jouer("arrivee." + id, .12); if (el) Effets.arrivee(el, joue.f, poids, id); consequences(evs); });
     return;
   }
   if (d0?.carte) partir(d0.carte);
@@ -363,6 +364,11 @@ function lancerArme(x) {
 // Un ordre, un sort ou une carte de logistique se montre au centre avant d'agir
 function presenter(x) {
   const k = s.cur, id = x.t === "carte" ? s.j[k].main[x.i] : null, c = id && CARTES[id];
+  if (c?.legende && !Mouvement.matches) {
+    if (depart) { depart.carte?.remove(); depart = null; } // la carte tenue s'efface : sa créature arrive par le bord, puis tombe sur sa case
+    if (k === MOI) { sel = null; occupe = true; dessiner(); document.querySelector(`#main [data-i="${x.i}"]`).style.visibility = "hidden"; }
+    return Legende.montrer({ id, nom: c.nom, armee: c.f, sous: CHEFS[c.f].armee, sens: k === MOI ? 1 : -1 });
+  }
   if (!c || estUnite(id) || (k === MOI && Mouvement.matches)) return null;
   const source = k === MOI ? document.querySelector(`#main [data-i="${x.i}"]`) : $("chef" + k), b = source.getBoundingClientRect(), sur = x.cible === undefined || c.cible === "case" ? null : [c.cible === "allie" ? k : 1 - k, x.cible];
   let de = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; if (depart) { de = depart; depart.carte?.remove(); depart = null; }
@@ -674,7 +680,7 @@ $("d-nouvelle").addEventListener("close", () => {
 });
 function lancer(f, n, contre = "hasard") { // au hasard : une des autres armées
   const autres = Object.keys(CHEFS).filter(a => a !== f), adv = CHEFS[contre] ? contre : autres[Math.random() * autres.length | 0];
-  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); $("fin-partie").hidden = true; journal = [];
+  jeton++; occupe = false; sel = null; depart = null; Largage.enAir.clear(); Pioche.vider(); Sons.finVictoire(); Scene.vider(); Legende.vider(); $("fin-partie").hidden = true; journal = [];
   s = nouvellePartie(f, adv, n, Math.random() < 0.5 ? 0 : 1);
   noter(s.cur === MOI ? `Vous commencez contre ${CHEFS[adv].nom}` : `${CHEFS[adv].nom} commence`, 1);
   aPiocher = s.cur === MOI ? 1 : 0; sauver(); ouvrir();
@@ -700,3 +706,7 @@ function demarrer(d) {
 for (const id in CARTES) if (CARTES[id].img) for (const t of estUnite(id) ? ["carte", "vignette"] : ["carte"]) new Image().src = `images/${t}/${fichier(id)}.jpg`;
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer({});
 }
+// Adresse terminée par #legendes : montre les entrées de légende l'une après l'autre, pour les voir sans attendre le tour 8
+if (location.hash === "#legendes") addEventListener("load", async () => {
+  let sens = 1; for (const id of Object.keys(CARTES).filter(i => CARTES[i].legende)) { await Legende.montrer({ id, nom: CARTES[id].nom, armee: CARTES[id].f, sous: CHEFS[CARTES[id].f].armee, sens }); sens = -sens; await new Promise(r => setTimeout(r, 500)); }
+});
