@@ -67,8 +67,8 @@ PORTRAITS.masques = `<svg class="por" viewBox="0 0 44 44" fill="#fff" aria-hidde
 const image = (f, alt = "") => `<img src="images/${f}.jpg" alt="${alt}">`;
 const fichier = id => typeof CARTES[id]?.img === "string" ? CARTES[id].img : id; // le Revenant emprunte l'image de la Marée
 // Calques d'une carte en relief
-const calques = (n, grand) => grand ? { image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` } : { image: `images/carte/${n}.jpg`, masque: `images/relief/${n}-m.jpg`, decor: `images/relief/${n}-d.jpg` };
-Relief.brancher(calques); Legende.brancher(calques);
+const calques = n => ({ image: `images/${n}.jpg`, masque: `images/relief/grand/${n}-m.jpg`, decor: `images/relief/grand/${n}-d.jpg` });
+Legende.brancher(calques);
 Chefs.brancher(f => `images/chef-${f}.jpg`);
 Accueil.brancher(f => ({ image: `images/accueil/${f}.jpg`, masque: `images/relief/grand/chef-${f}-m.jpg`, decor: `images/relief/grand/chef-${f}-d.jpg`, pouvoir: `images/pouvoir/${f}.jpg` }));
 const dessin = (id, taille = "carte") => { const c = CARTES[id]; return c.img ? image(taille + "/" + fichier(id)) : estUnite(id) ? DESSINS[c.f][id] || DESSINS[c.f][c.type] : EFFETS[c.type]; };
