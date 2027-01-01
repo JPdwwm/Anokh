@@ -3,7 +3,7 @@
 // Effets y ajoute flammes et lumière. montrer() rend une promesse tenue quand la carte a à moitié disparu.
 const Scene = (() => {
   const h = (a, b) => a + Math.random() * (b - a), borne = x => Math.max(0, Math.min(1, x)), titre = '"Saira Condensed","Arial Narrow",sans-serif', PAS = 3, DUREE = 1000;
-  const COULEUR = { pacte: { bord: "#d9a441", fond: "#17626b" }, clans: { bord: "#ff7a2a", fond: "#b5362a" }, brumes: { bord: "#a6f2cd", fond: "#4a3d7a" }, orage: { bord: "#8fd0ff", fond: "#1d4a8c" }, masques: { bord: "#ff8fc2", fond: "#7a1248" } };
+  const COULEUR = { pacte: { bord: "#d9a441", fond: "#17626b" }, clans: { bord: "#ff7a2a", fond: "#b5362a" }, brumes: { bord: "#a6f2cd", fond: "#4a3d7a" }, orage: { bord: "#8fd0ff", fond: "#1d4a8c" }, masques: { bord: "#ff8fc2", fond: "#7a1248" }, mercenaires: { bord: "#e3c48f", fond: "#6b4a2a" } };
   // Runes : traits dans un carré de 0 à 1
   const RUNES = ["M.3 0V1M.3 .1L.8 .35M.3 .4L.8 .65", "M.25 1V0L.75 .3V1", "M.3 0V1M.3 .2L.75 .5 .3 .8", "M.5 0V1M.2 .3L.8 .7", "M.5 0V1M.15 .3L.5 0 .85 .3", "M.25 0V1M.75 0V1M.25 .35L.75 .65", "M.7 0L.3 .35 .7 .65 .3 1", "M.5 0L.85 .35 .15 1M.5 0L.15 .35 .85 1", "M.5 0V1M.15 0L.5 .4 .85 0", "M.2 0V1L.8 0V1"].map(d => new Path2D(d));
   const actives = new Set();

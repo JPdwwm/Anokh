@@ -86,7 +86,7 @@ const Accueil = (() => {
 
   // --- Le chef choisi ---
   function choisir(f, sec) {
-    if (f === armee) return; const premier = !armee; armee = f; boite.dataset.armee = f; const c = CHEFS[f], a = adresses(f);
+    if (f === armee) return; const premier = !armee; armee = f; boite.dataset.armee = f; Decks.dire(f); const c = CHEFS[f], a = adresses(f);
     const anime = !Mouvement.matches && !sec && !premier; monter(f, anime);
     fiche.innerHTML = `<h3>${c.nom}</h3><p class="armee"><svg aria-hidden="true"><use href="#emb-${f}"/></svg>${c.armee}</p><p>${STYLE[f]}</p><p class="don"><img src="${a.pouvoir}" alt=""><span><b>Pouvoir</b>${c.pouvoir}</span></p>`;
     if (anime) [...fiche.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(-18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 55, fill: "backwards", easing: "ease-out" }));
