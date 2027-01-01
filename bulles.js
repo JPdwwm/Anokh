@@ -7,11 +7,30 @@ const MOTS = {
   "Vol de vie": "récupère autant de PV qu'elle inflige de dégâts en attaquant",
   Élan: "peut se déplacer et attaquer au même tour, dans l'ordre voulu",
   Arc: "quand elle attaque une unité, l'éclair fait aussi 1 dégât à une voisine de la cible, celle qui a le moins de PV",
+  Glas: "chaque fois qu'une autre de vos unités tombe, même sacrifiée",
+  Tempête: "chaque fois que vous jouez un ordre, une magie ou votre pouvoir",
+  Rouage: "quand elle est réparée, même intacte, une fois par tour",
+  Carnage: "si une unité ennemie a déjà été détruite ce tour-ci",
+  Révélation: "quand elle attaque en étant masquée",
   Masque: "l'adversaire ne voit ni son nom ni ses chiffres, et elle attaque sans subir de riposte. Le masque tombe quand elle attaque ou subit des dégâts",
   Reflet: "copie d'une unité, avec la même attaque et 1 PV. Détruit ou remplacé, il disparaît",
   Ricochet: "si son attaque détruit une unité, les dégâts en trop touchent le chef adverse",
 };
-const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.type === "veh" && "Ricochet"].filter(Boolean);
+const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.glas && "Glas", c.tempete && "Tempête", c.rouage && "Rouage", c.carnage && "Carnage", c.revelation && "Révélation", c.type === "veh" && "Ricochet"].filter(Boolean);
+// L'effet de combo écrit sur la carte : « Glas : +1 attaque pour de bon »
+const comboDe = c => blocsDe(c).filter(x => x.quand).map(x => `${x.mot} : ${x.quand}, ${x.effet}`)[0];
+// Un texte de carte découpé en morceaux : { mot, cl, quand, effet }. « cl » donne la couleur du mot.
+const COULEUR = { Glas: "glas", Tempête: "tempete", Rouage: "rouage", Carnage: "carnage", Révélation: "revelation", Arrivée: "moment", Détruite: "moment", Détruit: "moment", Masque: "masque", Reflet: "masque" };
+const QUAND = { Arrivée: "quand elle arrive sur le terrain", Détruite: "quand elle est détruite", Détruit: "quand il est détruit" };
+const morceaux = t => (t || "").split(". ").filter(Boolean).map(x => { const m = /^([^ ]+(?: de vie)?)(?: : (.*))?$/.exec(x); return m && (MOTS[m[1]] || QUAND[m[1]]) ? { mot: m[1], cl: COULEUR[m[1]] || "regle", effet: m[2] } : { effet: x }; });
+function blocsDe(c) {
+  const l = morceaux(c.txt); for (const m of motsDe(c)) if (!l.some(x => x.mot === m)) l.push({ mot: m, cl: COULEUR[m] || "regle" });
+  return l.map(x => !x.mot ? x : x.mot === "Tempête" && !["novices", "carillon"].some(k => CARTES[k] === c) ? { ...x, quand: "pour chaque ordre, magie ou pouvoir déjà joué ce tour-ci" } : x.effet ? { ...x, quand: QUAND[x.mot] || MOTS[x.mot] } : { ...x, effet: MOTS[x.mot] });
+}
+const grand1 = t => t.replace(/^./, l => l.toUpperCase()), etiquette = x => `<b class="mot ${x.cl}">${x.mot}</b>`;
+// Texte complet, un bloc par effet ; résumé en couleurs pour la main
+const blocs = c => blocsDe(c).map(x => `<span class="bloc">${x.mot ? etiquette(x) : ""}<span>${x.quand ? `${grand1(x.quand)} : <b>${x.effet}</b>` : x.mot ? grand1(x.effet) : `<b>${x.effet}</b>`}.</span></span>`).join("");
+const resume = c => morceaux(c.court || c.txt).map(x => x.mot ? `<em class="${x.cl}">${x.mot}</em>${x.effet ? " " + x.effet : ""}` : x.effet).join(" · ").replace(/ · (?=<em class="(glas|tempete|moment|rouage|carnage|revelation)")/g, "<br>");
 const Bulles = (() => {
   const LES = { inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "les véhicules" };
   const DE = { inf: "le front", veh: "le front", cav: "le front ou le soutien", art: "le soutien ou les lignes arrières" };
@@ -19,7 +38,7 @@ const Bulles = (() => {
   const signe = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "";
   const L = (n, t) => ({ n, v: signe(n), t }), T = t => ({ n: 0, v: "", t });
   const noms = (s, k, pos, type) => [...new Set(voisins(s.n, pos).map(v => s.j[k].plateau[v]).filter(u => u && CARTES[u.id].type === type).map(u => CARTES[u.id].nom))].join(" et ");
-  const origine = (s, k, de) => de === "pouvoir" ? `pouvoir de ${CHEFS[s.j[k].f].nom}` : CARTES[de].nom;
+  const origine = (s, k, de) => de === "pouvoir" ? `pouvoir de ${CHEFS[s.j[k].f].nom}` : { glas: "Glas", tempete: "Tempête", rouage: "Rouage" }[de] || CARTES[de].nom;
   const visees = n => n === 1 ? "Vise la première unité ennemie de son couloir, en partant du front." : `Vise l'une des ${n} premières unités ennemies de son couloir, en partant du front.`;
 
   function att(s, k, pos) {
@@ -39,6 +58,7 @@ const Bulles = (() => {
     if (aArc(u)) cas.push(T(`Arc${c.arc ? "" : `, de ${CARTES.surcharge.nom}`} : ${MOTS.Arc}.`));
     if (aElan(u)) cas.push(T(`Élan${c.elan ? "" : `, de ${CARTES.vent.nom}, pour ce tour`} : ${MOTS["Élan"]}.`));
     if (t === "art") cas.push(T("Ne subit pas de riposte quand elle attaque."));
+    const combo = comboDe(c); if (combo) cas.push(T(combo + "."));
     if (u.masque) cas.push(T(`Masque : ${MOTS.Masque}.`));
     if (u.trompe || u.egare) cas.push({ n: -1, v: "", t: `Trompée par ${CARTES.fauxordres.nom} : ne fait rien ${u.trompe ? "à son prochain tour" : "ce tour-ci"}.` });
     if (!PORTEE[t].includes(Math.floor(pos / s.n))) cas.push({ n: -1, v: "", t: `Ne peut pas attaquer d'ici : seulement depuis ${DE[t]}.` });
@@ -71,17 +91,24 @@ const Bulles = (() => {
     const A = CARTES[s.j[k].plateau[a].id], B = CARTES[s.j[k].plateau[b].id], [qui, quoi] = GAINS[[A.type, B.type].sort().join("-")], gagne = A.type === qui ? A : B;
     return { gagne: gagne === A ? a : b, titre: `Lien : ${A.nom} et ${B.nom}`, texte: `<b>${gagne.nom}</b> : ${quoi}. Le lien dure tant que les deux unités restent côte à côte.` };
   }
+  // Carte complète : son genre et ses chiffres, puis chaque effet à part
+  const GENRE = { inf: "Infanterie", cav: "Cavalerie", art: "Artillerie", veh: "Véhicule", ord: "Ordre", log: "Logistique", mag: "Magie" };
+  const lieu = id => { const t = CARTES[id].type; return estUnite(id) ? `<p class="lieu">Attaque depuis ${DE[t]}${AVANTAGE[t] ? `, +1 contre ${LES[AVANTAGE[t]]}` : ""}.</p>` : ""; };
+  function fiche(id) {
+    const c = CARTES[id], t = c.type, u = "a" in c;
+    return `<p class="genre"><b>${GENRE[t]}</b><span>Coût <b>${c.c}</b></span>${u ? `<span>Attaque <b>${c.a}</b></span><span>PV <b>${c.pv}</b></span><span>Portée <b>${c.po}</b></span>` : ""}</p>${lieu(id)}${blocs(c)}`;
+  }
   // Carte en main : valeurs de départ
   function carte(id, q) {
     const c = CARTES[id], t = c.type;
     if (q === "att") return { titre: "Attaque", total: c.a, l: [], cas: [AVANTAGE[t] && L(1, `contre ${LES[AVANTAGE[t]]}, avantage de type`), t === "veh" && T(`Ricochet : ${MOTS.Ricochet}.`), t === "art" && T("Ne subit pas de riposte quand elle attaque.")].filter(Boolean) };
     if (q === "po") return { titre: "Portée", total: c.po, l: [], cas: [T(visees(c.po)), T("Si le couloir est vide, elle vise le chef."), T(`Attaque depuis ${DE[t]}.`)] };
     if (q === "pv") return { titre: "Défense", total: c.pv, unite: " PV", l: [], cas: [c.blindage && Object.assign(L(-1, "dégât à chaque coup reçu, Blindage"), { bien: 1 }), CRAINT[t] && { n: -1, v: "+1", t: `dégât reçu de ${LES[CRAINT[t]]}, avantage de type` }, t === "art" && T("Ne riposte pas quand on l'attaque.")].filter(Boolean) };
-    const m = motsDe(c).filter(x => q !== "reste" || !["Ricochet", "Blindage"].includes(x)); return m.length ? { titre: "", texte: m.map(x => `<b>${x}</b> : ${MOTS[x]}.`).join("<br>") } : null;
+    return { fiche: fiche(id) };
   }
   const rang = x => `<li class="${x.bien || x.n > 0 ? "bon" : x.n < 0 ? "mal" : ""}">${x.v ? `<b>${x.v}</b>` : ""}<span>${x.t}</span></li>`;
-  const html = b => !b ? "" : (b.titre ? `<h4>${b.titre}${b.total === undefined ? "" : ` <b>${b.total}${b.unite || ""}</b>`}</h4>` : "") + (b.texte ? `<p>${b.texte}</p>` : "")
+  const html = b => !b ? "" : b.fiche || (b.titre ? `<h4>${b.titre}${b.total === undefined ? "" : ` <b>${b.total}${b.unite || ""}</b>`}</h4>` : "") + (b.texte ? `<p>${b.texte}</p>` : "")
     + (b.l?.length ? `<ul><li><b>${b.base}</b><span>valeur de la carte</span></li>${b.l.map(rang).join("")}</ul>` : "") + (b.cas?.length ? `<ul class="cas">${b.cas.map(rang).join("")}</ul>` : "");
-  return { att, po, pv, lien, carte, html };
+  return { att, po, pv, lien, carte, html, fiche, lieu };
 })();
 if (typeof module !== "undefined") Object.assign(module.exports, { Bulles, MOTS, motsDe });

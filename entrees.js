@@ -1,4 +1,4 @@
-// Effets d'arrivée des unités : la charge des Sapeurs, le souffle du Dragon, les fils de la Marionnette…
+// Effets d'arrivée des unités : les clés des Sapeurs, le souffle du Dragon, les fils de la Marionnette…
 // Le moteur a déjà tout calculé. Ici, les cases touchées gardent leur ancien aspect jusqu'à ce que l'effet les atteigne ;
 // puis conséquences() montre les dégâts, les retours et les masques. Si le joueur agit avant la fin, tout s'affiche aussitôt.
 const Entrees = (() => {
@@ -11,12 +11,12 @@ const Entrees = (() => {
   // Les cases que l'effet atteint, dans l'ordre. Un lot = une case et tout ce qui lui arrive ; le reste suit le dernier lot
   function decouper(id, evs, k, pose, cible) {
     const e = 1 - k, veut = {
-      sapeurs: ev => ev.k === e && ev.pos === cible, leviathan: ev => ev.k === e && (ev.pos === cible || ev.arc), dragon: ev => ev.k === e,
+      sapeurs: ev => ev.k === k && ev.pos !== pose && (ev.d > 0 || ev.combo), leviathan: ev => ev.k === e && (ev.pos === cible || ev.arc), dragon: ev => ev.k === e,
       necromants: ev => ev.repris, vaisseau: ev => ev.inv || ev.repris, espionnes: ev => ev.copie, jumeaux: ev => ev.reflet, marionnette: ev => ev.reflet, orgue: ev => ev.masque,
     }[id];
     if (!veut) return null;
     const lots = new Map(), reste = []; let n = 0;
-    if (cible !== undefined && ["sapeurs", "leviathan"].includes(id)) lots.set(cle(e, cible), []); // la cible d'abord, puis la chaîne
+    if (cible !== undefined && id === "leviathan") lots.set(cle(e, cible), []); // la cible d'abord, puis la chaîne
     for (const ev of evs) if (veut(ev) && (ev.arc || Number.isInteger(ev.pos))) { const c = cle(ev.k, ev.arc ? ev.arc[1] : ev.pos); if (!lots.has(c)) lots.set(c, []); }
     for (const ev of evs) {
       const c = ev.arc ? cle(ev.k, ev.arc[1]) : Number.isInteger(ev.pos) ? cle(ev.k, ev.pos) : null;
@@ -86,10 +86,9 @@ const Entrees = (() => {
   }
 
   const RECETTES = {
-    async sapeurs(q, el) { // une charge runique, lancée en cloche
-      const [lot] = q.lots, but = caseDe(lot.c), b = centre(but); await elan(el, b); if (!q.vivant) return; Sons.jouer("tir.obus");
-      await lancer("charge", centre(el), b, { duree: 480, tourne: 540, trainee: "obus" }); if (!q.vivant) return;
-      Effets.impact(but, "pacte", "obus"); Effets.rune(but); Sons.jouer("choc.obus"); donner(q, lot); encaisser(caseDe(lot.c));
+    async sapeurs(q, el) { // une clé vole vers chaque unité réparée
+      const a = centre(el); Sons.jouer("divers.rouage"); await Promise.all(q.lots.map(l => lancer("cle", a, centre(caseDe(l.c)), { duree: 460, tourne: 540 }))); if (!q.vivant) return;
+      const l = [...q.lots]; l.forEach(x => Effets.rune(caseDe(x.c))); donner(q, ...l);
     },
     async dragon(q, el) { // le souffle balaie tout le camp adverse, de gauche à droite, ou de haut en bas si les armées se font face côte à côte
       const [c0, c1] = [0, 1].map(k => centre(document.getElementById("camp" + k))), axe = Math.abs(c0.x - c1.x) > Math.abs(c0.y - c1.y) ? "y" : "x", lots = [...q.lots].sort((a, b) => centre(caseDe(a.c))[axe] - centre(caseDe(b.c))[axe]); await elan(el, centre(caseDe(lots[0].c))); if (!q.vivant) return;

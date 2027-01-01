@@ -132,6 +132,7 @@ function bonus(k, pos) {
   if (CARTES[u.id].elan || u.vent) b.push(["Élan", "att"]);
   if (aArc(u)) b.push(["Arc", "att"]);
   if (t === "veh") b.push(["Ricochet", "att"]);
+  if (CARTES[u.id].glas) b.push(["Glas", "att"]); if (CARTES[u.id].tempete) b.push(["Tempête", "att"]); if (CARTES[u.id].rouage && !u.rouage) b.push(["Rouage", "att"]); if (CARTES[u.id].revelation && u.masque) b.push(["Révélation", "att"]);
   if (u.reflet) b.push(["Reflet", "pv"]);
   if (u.masque) b.push(["Masque", "att"]);
   if (u.trompe || u.egare) b.push(["Trompée", "att"]);
@@ -153,7 +154,7 @@ function dessiner() {
       const d = CARTES[u.id], a = attaque(s, k, pos, null, false), pret = libres.some(x => x.t === "att" && k === MOI && x.pos === pos), choisi = sel?.t === "unite" && k === MOI && sel.pos === pos;
       const lie = v => v < 3 * n && p.plateau[v] && !cache(k, v) && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
       return `<button type="button" class="case plein ${p.f} ${u.masque ? "porte-masque" : ""} ${u.reflet ? "reflet-de" : ""} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
-        <span class="u"><span class="art">${dessin(u.id)}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span>${sortant(u.id)}<span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
+        <span class="u"><span class="art">${dessin(u.id)}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span>${sortant(u.id)}<span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i class="${COULEUR[b] || ""}" data-q="${q}">${b}</i>`).join("")}</span></span></span>
         ${k === LUI && u0 && cl.includes("viser") && AVANTAGE[typeDe(u0)] === d.type ? '<span class="atout">+1</span>' : ""}${c < n - 1 && lie(pos + 1) ? `<span class="lien d" data-lien="${k},${pos},${pos + 1}"></span>` : ""}${lie(pos + n) ? `<span class="lien b" data-lien="${k},${pos},${pos + n}"></span>` : ""}</button>`;
     }).join("")}</div></div>`);
     $("camp" + k).innerHTML = (k === LUI ? lignes.reverse() : lignes).join("");
@@ -169,10 +170,13 @@ function dessiner() {
   const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${reste ? "" : "vide"}`;
   $("deck").innerHTML = `${dessinDos(p.f)}<b>${reste}</b>`; $("deck").setAttribute("aria-label", `Deck : ${reste} cartes`); $("deck").title = `${reste} carte${reste > 1 ? "s" : ""} dans votre deck`;
   $("tour").textContent = s.gagnant !== null ? "Partie terminée" : s.cur === MOI ? `Votre tour ${p.tours}` : "Tour adverse";
+  // Combos du tour en cours : effets joués pour la Tempête, puis déclenchements à la suite
+  const q = s.j[s.cur], orage = [...q.main, ...q.plateau.map(u => u?.id)].some(id => CARTES[id]?.tempete) && (s.cur === MOI || q.f === "orage"), sang = (s.cur === MOI ? [...q.main, ...q.plateau.map(u => u?.id)] : []).some(id => CARTES[id]?.carnage) || (s.cur === LUI && q.f === "clans"), mots = s.gagnant !== null ? [] : [orage && q.sorts && ["tempete", "Tempête", q.sorts], s.tues && sang && ["carnage", "Carnage", 0], s.chaine > 1 && ["suite", "Enchaînement", s.chaine]].filter(Boolean);
+  const vu = mots.join(); if ($("combos").dataset.vu !== vu) { $("combos").dataset.vu = vu; $("combos").innerHTML = mots.map(([cl, t, n]) => `<span class="${cl}">${t}${n ? ` <b>×${n}</b>` : ""}</span>`).join(""); }
   const gauche = $("main").scrollLeft;
   $("main").innerHTML = p.main.slice(0, p.main.length - aPiocher).map((id, i) => {
-    const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i);
-    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${c.c > p.rav ? "cher" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout">${c.c}</span>${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
+    const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i), prix = cout(s, MOI, id), souffle = c.tempete && !["novices", "carillon"].includes(id) && s.cur === MOI ? p.sorts || 0 : 0, pret = c.carnage && carnage(s, MOI); // Tempête : cette carte est déjà plus forte
+    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${prix > p.rav ? "cher" : ""} ${souffle ? "souffle" : ""} ${pret ? "sanglant" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout ${prix < c.c ? "reduit" : ""}">${prix}</span>${souffle ? `<span class="gain">${id === "griffons" ? `coût −${c.c - prix}` : id === "chaine" ? `+${souffle} cible${souffle > 1 ? "s" : ""}` : `+${souffle} dégât${souffle > 1 ? "s" : ""}`}</span>` : ""}${pret ? `<span class="gain">${{ cavaliers: "Charge", mammouth: `coût −${c.c - prix}`, cri: "+2 attaque" }[id] || "prêt"}</span>` : ""}${estUnite(id) ? depuis(c.type) : `<span class="depuis genre-carte">${NOMS[c.type]}</span>`}<span class="t"><b>${c.nom}</b><span class="court">${resume(c) || (c.type === "veh" ? "" : NOMS[c.type])}${c.type === "veh" ? `${c.txt ? " · " : ""}<em class="regle">Ricochet</em>` : ""}</span></span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : ""}</button>`;
   }).join("");
   $("main").scrollLeft = gauche;
   informer(opts, libres);
@@ -252,14 +256,14 @@ function informer(opts, libres) {
   } else {
     const id = s.j[MOI].main[sel.i], c = CARTES[id];
     const suite = opts.length ? (sel.pos !== undefined || !estUnite(id) ? (c.cible === "case" ? "Choisissez une case vide." : c.cible ? "Choisissez la cible." : "Touchez-la encore une fois ou glissez-la sur le terrain.") : "Choisissez une case jaune, ou glissez la carte dessus.")
-      : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
-    t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${suite}`;
+      : cout(s, MOI, id) > s.j[MOI].rav ? `Il faut ${cout(s, MOI, id)} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
+    t = `<b>${c.nom}</b>. ${suite} ${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${detail(c)}`;
   }
   const id = sel?.t === "voir" && cache(sel.k, sel.pos) ? null : sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
   $("info").innerHTML = (id && CARTES[id].img ? `<button type="button" id="b-image" data-id="${id}" aria-label="Agrandir l'illustration">${image("carte/" + fichier(id))}</button>` : "") + `<span>${t}</span>`;
 }
 const cimetiere = k => { const t = s.j[k].tombes || []; return t.length ? `Cimetière : ${t.length} unité${t.length > 1 ? "s" : ""}, la dernière est ${CARTES[t[t.length - 1]].nom}. ` : "Votre cimetière est vide. "; };
-const detail = c => motsDe(c).map(m => `${m} : ${MOTS[m]}. `).join("") + (c.txt && !c.txt.split(". ").every(m => motsDe(c).includes(m)) ? c.txt + ". " : "");
+const detail = c => blocs(c); // un bloc par effet, mot-clé en couleur
 function decrire(k, pos) {
   if (cache(k, pos)) return `<b>Unité masquée.</b> ${SOUS_MASQUE}`;
   const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => !["Ricochet", "Élan", "Arc", "Reflet", "Masque"].includes(x));
@@ -296,6 +300,8 @@ function faire(x) {
     if (ev.masque && quiEst[ev.k + "|" + ev.pos]) noter(`${majuscule(quiEst[ev.k + "|" + ev.pos])} met un masque`, 2); if (ev.visage && ev.k === LUI) { noter(`Sous le masque : [[${ev.visage}]]`, 2); quiEst[ev.k + "|" + ev.pos] &&= `[[${ev.visage}]]`; }
     if (ev.reflet) noter(ev.k === LUI ? "Une autre unité masquée apparaît" : `Un Reflet de [[${ev.reflet}]] apparaît`, 2); if (ev.trompe) noter("Elle ne fera rien à son prochain tour", 2);
     if (ev.vole) noter(`Carte volée : [[${ev.vole}]]`, 2); if (ev.copie) noter(ev.k === LUI ? "Il copie une carte de votre main" : `Carte copiée : [[${ev.copie}]]`, 2); }
+  const combos = {}; for (const ev of s.ev) if (ev.combo) { const id = ev.pos === "main" ? idJoue : s.j[ev.k].plateau[ev.pos]?.id; if (id && !cache(ev.k, ev.pos)) { const c = `${{ glas: "Glas", tempete: "Tempête", epaves: "Revenant englouti", rouage: "Rouage", carnage: "Carnage", revelation: "Révélation" }[ev.combo]} : [[${id}]]`; combos[c] = (combos[c] || 0) + 1; } }
+  for (const c in combos) noter(c + (combos[c] > 1 ? ` ×${combos[c]}` : ""), 2);
   if (fin && s.ev.length && s.gagnant !== null) noter("Fin du tour", 0, k);
   for (const c in bilan) { const { d, mort, releve, plus, ricochet } = bilan[c]; if (!d && !plus && !mort && !releve) continue; const nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${majuscule(nom)} : ${[d - (plus || 0) ? `−${(plus || 0) - d} PV` : "", plus ? `+${plus} PV` : "", ricochet ? "dégâts en trop par Ricochet" : mort ? "unité détruite" : releve ? "se relève avec 1 PV" : ""].filter(Boolean).join(", ")}`, 2); }
   if (s.gagnant !== null) noter(s.gagnant === MOI ? "Victoire !" : "Défaite", 1);
@@ -332,6 +338,16 @@ function consequences(evs) {
   // Les éclairs qui sautent d'une unité à sa voisine
   const sauts = evs.filter(ev => ev.arc); sauts.forEach((ev, i) => { const [a, b] = ev.arc.map(p => document.querySelector(`#table [data-k="${ev.k}"][data-pos="${p}"]`)); if (a && b) Effets.arc(a, b, i * .1); });
   for (const ev of evs) if (ev.foudre !== undefined) { const el = document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.foudre}"]`); if (el) Effets.foudre(el); sauts.push(ev); }
+  // Combos : ce qui part de l'unité déclenchée, puis un mot par unité
+  const declics = {}; for (const ev of evs) if (ev.combo && ev.pos !== "main" && !cache(ev.k, ev.pos)) {
+    const q = (k, pos) => document.querySelector(`#table [data-k="${k}"][data-pos="${pos}"]`), a = q(ev.k, ev.pos); if (!a) continue;
+    const d = declics[ev.k + "|" + ev.pos] ||= { a, mot: ev.combo, n: 0 }; d.n++; if (ev.vers === undefined || d.n > 3) continue; // au-delà, les traits se confondent
+    for (const x of (ev.tous || []).slice(1)) { const c = q(1 - ev.k, x); if (c) Effets.arc(a, c, .05); }
+    const b = q(1 - ev.k, ev.vers); if (b) if (ev.combo === "tempete" || ev.combo === "rouage") { Effets.arc(a, b, d.n * .1); sauts.push(ev); } else Effets.ames(a, b);
+  }
+  Object.values(declics).forEach((d, i) => setTimeout(() => { if (d.a.isConnected) annoncer(d.a, { glas: "Glas", tempete: "Tempête", epaves: "Engloutis", rouage: "Rouage", carnage: "Carnage", revelation: "Révélation" }[d.mot] + (d.n > 1 ? ` ×${d.n}` : ""), "combo " + d.mot); }, 120 + i * 140));
+  if (Object.values(declics).some(d => d.mot === "glas" || d.mot === "epaves")) Sons.jouer("divers.glas", .05);
+  for (const m of ["rouage", "carnage", "revelation"]) if (Object.values(declics).some(d => d.mot === m)) Sons.jouer("divers." + m, .05);
   if (sauts.length) Sons.jouer("divers.eclair", .05);
   if (evs.some(ev => ev.mort)) Sons.jouer("divers.ruine", .08);
   for (const ev of evs) if (ev.mort) Effets.detruite(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), CARTES[ev.mort].f);
@@ -466,11 +482,16 @@ function conclure(x) { faire(x); if (s.cur === LUI && s.gagnant === null) tourAd
 
 // Un ordre ou un sort lâché sur le terrain se dissipe
 function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightness(2)" }], { duration: 260, fill: "both" }); setTimeout(() => el.remove(), 260); }
+// Une vraie grande carte : cadre de l'armée, coût, nom, illustration, genre, effets et insignes
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
-  const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.${FORT[c.type] ? ` +1 attaque contre ${FORT[c.type]}.` : ""}` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
-  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
+  const f = c.f || id.slice(5), u = c.type && estUnite(id), rond = (x, mot) => `<span class="rond">${x}<small>${mot}</small></span>`, tableau = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="tableau sans-image ${f}">${c.type ? dessin(id) : PORTRAITS[f]}</div>`;
+  $("grande").className = `${f} ${c.type ? "" : "de-chef"}`;
+  $("grande").innerHTML = `<div class="papier"><header>${c.type ? `<span class="cout" role="img" aria-label="Coût ${c.c}">${c.c}</span>` : ""}<h2 id="titre-image">${c.nom}</h2></header>${tableau}<p class="ruban"><b>${c.type ? NOMS[c.type] : "Chef"}</b><span>${CHEFS[f].armee}</span></p><div id="texte-image">${c.type ? Bulles.lieu(id) + blocs(c) : `<span class="bloc"><b class="mot">Pouvoir</b><span>Pour ${COUT_POUVOIR} ravitaillements, une fois par tour : <b>${c.pouvoir.replace(/^./, l => l.toLowerCase())}</b>.</span></span>`}</div>${u ? `<footer>${rond(insigne("att", c.a), "Attaque")}${rond(portee(c.po), "Portée")}${rond(insigne("pv", c.pv), "PV")}</footer>` : c.type ? "" : `<footer>${rond(insigne("pv", PV_CHEF), "PV")}</footer>`}</div>`;
+  if (!$("d-image").open) $("d-image").showModal(); $("d-image").scrollTop = 0;
+  const t = $("grande").querySelector(".tableau"); if (c.img) { if (!c.type) Chefs.blesser(t, f); Relief.bercer(t); }
 }
+$("d-image").addEventListener("click", ev => { if (!ev.target.closest("#grande,button")) $("d-image").close(); }); // un clic à côté de la carte la repose
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
 // Poser une unité sur une case occupée renvoie l'ancienne en main : on le demande d'abord, pour qu'un clic de travers ne coûte rien
@@ -656,7 +677,7 @@ const Bulle = (() => {
     if (l) { const [k, a, b] = l.dataset.lien.split(",").map(Number); return { cle: "lien" + l.dataset.lien, html: () => Bulles.html(Bulles.lien(s, k, a, b)), el: l }; }
     const q = ev.target.closest?.("[data-q]"), u = unite(q); if (u && q) return { cle: u.k + "|" + u.pos + q.dataset.q, html: () => Bulles.html(Bulles[q.dataset.q](s, u.k, u.pos)), el: q };
     if (u && cache(u.k, u.pos)) return null; const v = unite(ev.target); if (v && cache(v.k, v.pos)) return { cle: "masque" + v.pos, html: () => `<h4>Unité masquée</h4><p>${SOUS_MASQUE}</p>`, el: v.el };
-    const t = q || ev.target.closest?.(".carte .t"), c = deCarte(t); return c && { cle: "main" + c.el.dataset.i + (q?.dataset.q || "mots"), html: () => Bulles.html(Bulles.carte(c.id, q?.dataset.q)), el: t };
+    const t = q || ev.target.closest?.("#main .carte"), c = deCarte(t); return c && { cle: "main" + c.el.dataset.i + (q?.dataset.q || "mots"), html: () => (q ? "" : `<h3>${CARTES[c.id].nom}</h3>`) + Bulles.html(Bulles.carte(c.id, q?.dataset.q)), el: q || c.el };
   }
   function entiere(el) { // l'unité ou la carte au complet
     const u = unite(el), c = deCarte(el), nom = x => `<h3>${CARTES[x].nom}</h3>`;
@@ -665,7 +686,7 @@ const Bulle = (() => {
       const id = s.j[u.k].plateau[u.pos].id, liens = [...document.querySelectorAll("#table .lien")].map(l => l.dataset.lien.split(",").map(Number)).filter(([k, a, b]) => k === u.k && (a === u.pos || b === u.pos) && Bulles.lien(s, k, a, b).gagne !== u.pos); // ce que l'unité gagne est déjà dans ses chiffres : reste ce qu'elle donne
       return montrer(nom(id) + ["att", "po", "pv"].map(q => Bulles.html(Bulles[q](s, u.k, u.pos))).join("") + liens.map(([k, a, b]) => Bulles.html({ ...Bulles.lien(s, k, a, b), titre: "" }).replace(" Le lien dure tant que les deux unités restent côte à côte.", "").replace("<p>", `<p class="un-lien">Lien avec ${CARTES[s.j[k].plateau[a === u.pos ? b : a].id].nom}. `)).join(""), u.el.getBoundingClientRect());
     }
-    if (c && estUnite(c.id)) montrer(nom(c.id) + ["att", "po", "pv", "reste"].map(q => Bulles.html(Bulles.carte(c.id, q))).join(""), c.el.getBoundingClientRect());
+    if (c) montrer(nom(c.id) + Bulles.fiche(c.id), c.el.getBoundingClientRect());
   }
   addEventListener("pointermove", ev => {
     if (ev.pointerType === "touch") { if (Math.hypot(ev.clientX - px, ev.clientY - py) > 8) { clearTimeout(appui); } return; }

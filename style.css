@@ -76,12 +76,12 @@ menu{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .illustree .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#0f150fd9 72%)}
 .illustree .t{grid-row:2;position:relative;align-self:end;padding-bottom:4px}.illustree .st{grid-row:3;position:relative}.illustree .a{color:#fff}.illustree .v{color:#ff8a7a}
 #info{display:flex;gap:10px;align-items:center}#b-image{flex:none;width:52px;height:52px;padding:0;overflow:hidden;border:2px solid var(--jaune)}#b-image img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
-#grande img{width:100%;max-height:58dvh;object-fit:contain;display:block;border-radius:7px}.credit{font-size:14px;margin-top:8px}
+.credit{font-size:14px;margin-top:8px}
 .carte .cout{color:var(--encre)}
 label .choix{display:flex;gap:12px;align-items:center}label .choix img{width:64px;height:64px;border-radius:5px;flex:none}label .choix span{border:0;padding:0;background:none!important}
 .illustree .art::after{background:linear-gradient(#0000 22%,#0f150fd9 58%,#0f150ff2)}
 .illustree .t{text-shadow:0 1px 2px #000}.carte.non{opacity:1;filter:saturate(.35) brightness(.78)}
-dialog#d-image{width:min(860px,calc(100vw - 24px))}
+
 .illustree .st i{color:var(--encre);text-shadow:none}
 .illustree:has(.ins) .art::after{background:linear-gradient(#0000 48%,#0f150fd9 74%,#0f150ff2)}
 
@@ -198,7 +198,7 @@ aside{grid-row:1;min-height:0;overflow:hidden;padding:14px 18px}#journal{min-hei
 #journal>li{padding:5px 0 5px 9px;border-left:4px solid #0000}#journal>.pacte{border-left-color:#3aa3af}#journal>.clans{border-left-color:#e2604f}#journal>.brumes{border-left-color:#a48df0}#journal>.orage{border-left-color:#5cb0ff}#journal>.masques{border-left-color:#ff6fb0}#journal>.sep{padding-left:0;border-left:0}
 #journal ul{list-style:none;padding:2px 0 0 10px;color:#cfd6c8}#journal ul li{padding:1px 0;border:0}
 .lien-carte{min-height:0;padding:0;background:none;border-radius:2px;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.lien-carte.pacte{color:#7fd6e0}.lien-carte.clans{color:#ff9d8c}.lien-carte.brumes{color:#c9b8ff}.lien-carte.orage{color:#9fd2ff}.lien-carte.masques{color:#ffa9d0}.lien-carte:hover{text-decoration-thickness:2px;color:#fff}
-#texte-image{margin-top:12px;font-size:17px}
+
 
 /* Légion des Brumes */
 .brumes .art:not(:has(img)),.sans-image.brumes{background:radial-gradient(70% 60% at 50% 100%,#a6f2cd99,#0000),radial-gradient(60% 50% at 15% 80%,#c9b8ff66,#0000),linear-gradient(#2b2350,#54468c)}
@@ -321,7 +321,7 @@ kbd{font:600 13px/1 var(--titre);padding:2px 6px;margin-left:6px;border:1px soli
 .reflet{position:absolute;inset:0;pointer-events:none}
 .carte.relief>:is(.cout,.t,.st,.depuis){transform:translate(calc(var(--px)*3px),calc(var(--py)*2px))}
 .reflet{border-radius:inherit;mix-blend-mode:screen;background:radial-gradient(circle at calc(50% + var(--px)*50%) calc(50% + var(--py)*50%),#ffffff47,#fff0 55%),linear-gradient(115deg,#fff0 calc(34% + var(--px)*42%),#ffe9b038 calc(45% + var(--px)*42%),#bfe6ff40 calc(52% + var(--px)*42%),#fff0 calc(63% + var(--px)*42%))}
-#grande{perspective:1100px}.tableau{position:relative;overflow:hidden;width:min(100%,87dvh);aspect-ratio:3/2;margin:auto;border-radius:7px;touch-action:pan-y}#grande .tableau img{height:100%;max-height:none;object-fit:cover}
+#grande{perspective:1100px}.tableau{position:relative;overflow:hidden;touch-action:pan-y}#grande .tableau img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--y,8%)}
 #grande>.reflet{opacity:.5}#grande.relief{position:relative;transform:perspective(1100px) rotateX(calc(var(--py)*-7deg)) rotateY(calc(var(--px)*9deg))}
 
 /* Entrées de légende */
@@ -445,3 +445,39 @@ aside{position:fixed;z-index:52;right:0;top:0;bottom:0;width:min(340px,80vw);dis
 svg.entree{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;overflow:visible}svg.entree use{filter:drop-shadow(0 4px 4px #000b)}
 .fils path{fill:none;stroke:#ffd0e4;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 5px #ff3f97)}
 .reflet-vol{position:fixed!important;margin:0;z-index:45;pointer-events:none;transition:none;opacity:.88;filter:saturate(.7) brightness(1.15);box-shadow:0 0 0 3px #ff8fc2,0 0 30px 8px #ff3f97b3!important}
+/* Combos : compteur du tour, mot sur l'unité déclenchée, cartes renforcées par la Tempête */
+#no-mans-land{position:relative}#combos{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:5;pointer-events:none;white-space:nowrap}#combos .suite{margin-left:auto}
+#combos span{padding:4px 12px 5px;border-radius:20px;font:700 15px/1.2 var(--titre);background:#0b2a55f2;color:#dff0ff;box-shadow:0 0 0 2px #7cc4ff,0 0 16px 2px #3a9dffb3;animation:combo .35s ease-out}
+#combos .suite{background:#4a2a05f2;color:#fff1d0;box-shadow:0 0 0 2px #ffcf6b,0 0 16px 2px #ffa51fb3}
+#combos .carnage{background:#4d0d08f2;color:#ffe3dd;box-shadow:0 0 0 2px #ff7a63,0 0 16px 2px #ff3b1fb3}#combos b{font-size:1.25em}
+@keyframes combo{0%{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}.calme #combos span{animation:none}
+.releve-mot.combo{font-size:clamp(16px,2.4dvh,24px);padding:4px 12px 5px}.releve-mot.rouage{background:#4a2f05e6;box-shadow:0 0 0 2px #ffcf6b,0 0 20px 3px #ffa51f;color:#fff3d6;text-shadow:0 2px 3px #000}.releve-mot.carnage{background:#4d0d08e6;box-shadow:0 0 0 2px #ff7a63,0 0 20px 3px #ff3b1f;color:#ffe3dd;text-shadow:0 2px 3px #000}.releve-mot.revelation{background:#33084fe6;box-shadow:0 0 0 2px #d9a6ff,0 0 20px 3px #a548ff;color:#f6e8ff;text-shadow:0 2px 3px #000}.releve-mot.tempete{background:#0b2a55e6;box-shadow:0 0 0 2px #7cc4ff,0 0 20px 3px #3a9dff;color:#e6f3ff;text-shadow:0 2px 3px #000}
+.carte.sanglant:not(.non){box-shadow:0 0 0 3px #ff8a70,0 0 20px 4px #ff3b1fb3}.carte.sanglant .gain{background:#b3261e}.carte.souffle:not(.non){box-shadow:0 0 0 3px #7cc4ff,0 0 20px 4px #3a9dffb3}.carte .gain{background:#1457a8;z-index:3;right:4px;top:4px;bottom:auto;translate:none;font-size:13px}.carte .cout.reduit{background:#7dffb0}
+@media(min-aspect-ratio:6/5) and (min-width:640px){#combos{inset:2px auto auto 50%;translate:-50% 0}#combos .suite{margin:0}}
+@media(max-width:639px){#combos span{font-size:13px;padding:3px 9px 4px}}
+/* Textes de cartes : résumé en main, un bloc par effet ailleurs. Glas en vert, Tempête en bleu partout */
+.carte .court{display:block;font:500 15px/1.15 var(--titre)}.carte .court em{font-style:normal;font-weight:700;color:#fff}.carte .court .rouage{color:#ffcf6b}.carte .court .carnage{color:#ff9183}.carte .court .revelation{color:#d9a6ff}.carte .court .glas{color:#62ffb0}.carte .court .tempete{color:#8fd0ff}.carte .court .moment{color:#ffd684}.carte .court .masque{color:#ffa3cf}
+.genre-carte{font:600 13px/1.3 var(--titre)}.carte:not(:has(.st)) .t{padding-bottom:8px}
+.bloc{display:flex;gap:8px;align-items:baseline;margin-top:7px}.mot{flex:none;padding:1px 8px 2px;border-radius:5px;font:700 1em/1.25 var(--titre);color:#fff;background:#3b443b}
+.mot.rouage{background:#8a5a12}.mot.carnage{background:#b3261e}.mot.revelation{background:#7a2bb5}.mot.glas{background:#0b7a48}.mot.tempete{background:#1c62b8}.mot.moment{background:#8a5200}.mot.masque{background:#a31d5f}
+.genre{display:flex;flex-wrap:wrap;gap:2px 16px}.genre>b{font-family:var(--titre)}.lieu{opacity:.85}
+#bulle .genre,#bulle .lieu{margin:3px 0 0}#bulle:has(.genre){max-width:min(380px,calc(100vw - 16px));font-size:16px;line-height:1.3}
+.st i.rouage{background:#8a5a12;color:#fff}.st i.carnage{background:#b3261e;color:#fff}.st i.revelation{background:#7a2bb5;color:#fff}.st i.glas{background:#0b7a48;color:#fff}.st i.tempete{background:#1c62b8;color:#fff}
+.illustree .court,.illustree .t>b{text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000c}
+/* Grande carte : une vraie carte posée devant le jeu */
+dialog#d-image{width:fit-content;max-width:100vw;max-height:100dvh;padding:10px;background:none;overflow:hidden auto;color:var(--encre)}#d-image::backdrop{background:#0a0f0cd9}#d-image menu{justify-content:center;margin-top:10px}
+#grande{--l:min(430px,calc(100vw - 28px),calc((100dvh - 84px)*.69));width:var(--l);min-height:calc(var(--l)*1.42);display:flex;margin:auto;padding:calc(var(--l)*.032);border-radius:calc(var(--l)*.055);background:radial-gradient(120% 60% at 50% 0,#fff6,#0000 60%),linear-gradient(160deg,color-mix(in srgb,var(--f) 70%,#fff),var(--f) 35%,color-mix(in srgb,var(--f) 45%,#000) 75%,var(--f));box-shadow:0 0 0 2px #0d1210,inset 0 0 0 2px #ffffff40,inset 0 0 0 5px #0004,0 4px 14px #000;animation:poser-carte .32s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes poser-carte{0%{transform:translateY(40px) scale(.72) rotate(-5deg);opacity:0}}.calme #grande{animation:none}
+.papier{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:calc(var(--l)*.032);background:linear-gradient(#f7f5ea,#e9e5d2);box-shadow:0 0 0 2px #d9b45c,0 0 0 4px #1a1408}
+.papier header{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 8px;border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0;color:#fff;background:linear-gradient(color-mix(in srgb,var(--f) 80%,#fff),color-mix(in srgb,var(--f) 75%,#000));text-shadow:0 1px 2px #0009}.papier header h2{flex:1;margin:0;font:700 clamp(22px,calc(var(--l)*.066),29px)/1 var(--titre);text-wrap:balance}.de-chef header{text-align:center}
+.papier .cout{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,var(--jaune) 45%,#d79a10);box-shadow:0 0 0 2px #3b2509,0 2px 5px #0009;color:#241703;font:700 29px/44px var(--titre);text-align:center;text-shadow:none}
+#grande .tableau{flex:1 1 0;min-height:calc(var(--l)*.42);margin:0;border-radius:0;border-block:2px solid #d9b45c}#grande.de-chef .tableau{flex:none;aspect-ratio:3/2}#grande .sans-image{display:grid;place-items:center;aspect-ratio:auto}#grande .sans-image svg{width:45%}
+.ruban{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 14px 6px;color:#14180f;font:600 16px/1.2 var(--titre);background:linear-gradient(#dcd5b8,#cfc6a2);border-bottom:1px solid #0003}.ruban b{font-size:20px;font-weight:700}.ruban span{color:#3c412f}
+#texte-image{padding:6px 14px 8px;font-size:17px;line-height:1.28}#texte-image .lieu{margin:2px 0 6px;opacity:1;color:#3a4034;font-size:15.5px}#texte-image .bloc{margin:0;padding:7px 0;border-top:1px solid #1c241c2e}#texte-image>.bloc:first-child{border:0}#texte-image .bloc .mot{min-width:84px;text-align:center}.de-chef #texte-image{flex:1;align-content:center}
+.papier footer{display:flex;justify-content:space-between;align-items:end;margin-top:auto;padding:2px 14px 9px}.de-chef footer{justify-content:center}.rond{--i:54px;display:grid;justify-items:center;gap:1px}.rond .po{height:34px;padding:0 9px 0 7px;gap:5px;margin-bottom:8px}.rond .po svg{width:20px;height:20px}.rond .po b:last-child{all:unset;font:700 25px/1 var(--titre)}.rond .po{align-items:center}.rond small{font:600 14px/1 var(--titre);color:#3a4034}
+@media(max-height:700px){#texte-image{font-size:15.5px;padding-top:3px}#texte-image .bloc{padding:5px 0}#texte-image .lieu{font-size:14.5px;margin-bottom:4px}.papier header{min-height:44px}.papier .cout{width:36px;height:36px;font-size:24px;line-height:36px}.rond{--i:42px}#grande .tableau{min-height:calc(var(--l)*.36)}}
+@media(max-width:639px),(max-height:700px){.papier:has(.bloc:nth-of-type(3)) #texte-image{font-size:14.5px;line-height:1.2}.papier:has(.bloc:nth-of-type(3)) #texte-image .bloc{padding:4px 0}.papier:has(.bloc:nth-of-type(3)) .rond{--i:40px}}
+/* Ces illustrations portent une mention dans le coin : on les montre en entier plutôt que de la couper */
+#grande .tableau:is([data-r=arquebusiers],[data-r=cavaliers],[data-r=chef-pacte],[data-r=conscrits],[data-r=garde],[data-r=sapeurs]){flex:0 1 auto;aspect-ratio:3/2;--y:0%}
+
+.carte:has(.gain) .depuis{visibility:hidden}@media(max-height:680px){.carte .court:is(:has(.revelation),:has(.regle~.rouage)){font-size:13.5px;letter-spacing:-.01em}}
