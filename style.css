@@ -458,3 +458,14 @@ svg.entree{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-even
 .carte.souffle:not(.non){box-shadow:0 0 0 3px #7cc4ff,0 0 20px 4px #3a9dffb3}.carte .gain{background:#1457a8;z-index:3;right:4px;top:4px;bottom:auto;translate:none;font-size:13px}.carte .cout.reduit{background:#7dffb0}
 @media(min-aspect-ratio:6/5) and (min-width:640px){#combos{inset:2px auto auto 50%;translate:-50% 0}#combos .suite{margin:0}}
 @media(max-width:639px){#combos span{font-size:13px;padding:3px 9px 4px}}
+/* Textes de cartes : résumé en main, un bloc par effet ailleurs. Glas en vert, Tempête en bleu partout */
+.carte .court{display:block;font:500 15px/1.15 var(--titre)}.carte .court em{font-style:normal;font-weight:700;color:#fff}.carte .court .glas{color:#62ffb0}.carte .court .tempete{color:#8fd0ff}.carte .court .moment{color:#ffd684}.carte .court .masque{color:#ffa3cf}
+.genre-carte{font:600 13px/1.3 var(--titre)}.carte:not(:has(.st)) .t{padding-bottom:8px}
+.bloc{display:flex;gap:8px;align-items:baseline;margin-top:7px}.mot{flex:none;padding:1px 8px 2px;border-radius:5px;font:700 1em/1.25 var(--titre);color:#fff;background:#3b443b}
+.mot.glas{background:#0b7a48}.mot.tempete{background:#1c62b8}.mot.moment{background:#8a5200}.mot.masque{background:#a31d5f}
+.genre{display:flex;flex-wrap:wrap;gap:2px 16px}.genre>b{font-family:var(--titre)}.lieu{opacity:.85}
+#texte-image{font-size:18px}#texte-image .genre{font-size:20px}#texte-image .lieu{margin:2px 0 4px}#texte-image .bloc{margin-top:0;padding:8px 0;border-top:1px solid #1c241c26}#texte-image .bloc .mot{min-width:92px;text-align:center}
+#bulle .genre,#bulle .lieu{margin:3px 0 0}#bulle:has(.genre){max-width:min(380px,calc(100vw - 16px));font-size:16px;line-height:1.3}
+.st i.glas{background:#0b7a48;color:#fff}.st i.tempete{background:#1c62b8;color:#fff}
+#d-image .tableau{width:min(100%,70dvh)}.illustree .court,.illustree .t>b{text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000c}
+@media(max-width:639px){#texte-image{font-size:16.5px}#texte-image .genre{font-size:17px;column-gap:12px}#texte-image .bloc .mot{min-width:78px}}

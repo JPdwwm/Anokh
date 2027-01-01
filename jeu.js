@@ -154,7 +154,7 @@ function dessiner() {
       const d = CARTES[u.id], a = attaque(s, k, pos, null, false), pret = libres.some(x => x.t === "att" && k === MOI && x.pos === pos), choisi = sel?.t === "unite" && k === MOI && sel.pos === pos;
       const lie = v => v < 3 * n && p.plateau[v] && !cache(k, v) && PAIRES.includes([d.type, typeDe(p.plateau[v])].sort().join("-"));
       return `<button type="button" class="case plein ${p.f} ${u.masque ? "porte-masque" : ""} ${u.reflet ? "reflet-de" : ""} ${cl} ${pret ? "pret" : ""} ${choisi ? "choisi" : ""} ${u.frais ? "frais" : ""} ${Largage.enAir.has(u.uid) ? "chute" : ""} ${(u.att || u.bouge) && !disponible(u) && !mobile(u) ? "fait" : ""}" data-k="${k}" data-pos="${pos}" data-uid="${u.uid}" aria-label="${lab}, ${d.nom}, attaque ${a}, ${u.pv} PV, portée ${vue(k, u.id)}">
-        <span class="u"><span class="art">${dessin(u.id)}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span>${sortant(u.id)}<span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i data-q="${q}">${b}</i>`).join("")}</span></span></span>
+        <span class="u"><span class="art">${dessin(u.id)}${u.masque ? `<span class="loup">${MASQUE}</span>` : ""}</span>${sortant(u.id)}<span class="t"><span class="nom">${d.nom}</span><span class="st">${insigne("att", a, (a > d.a ? "mieux" : "") + (PORTEE[d.type].includes(l) ? "" : " hors"))}${insigne("pv", u.pv, u.pv < u.max ? "blesse" : "")}${portee(vue(k, u.id))}${bonus(k, pos).map(([b, q]) => `<i class="${COULEUR[b] || ""}" data-q="${q}">${b}</i>`).join("")}</span></span></span>
         ${k === LUI && u0 && cl.includes("viser") && AVANTAGE[typeDe(u0)] === d.type ? '<span class="atout">+1</span>' : ""}${c < n - 1 && lie(pos + 1) ? `<span class="lien d" data-lien="${k},${pos},${pos + 1}"></span>` : ""}${lie(pos + n) ? `<span class="lien b" data-lien="${k},${pos},${pos + n}"></span>` : ""}</button>`;
     }).join("")}</div></div>`);
     $("camp" + k).innerHTML = (k === LUI ? lignes.reverse() : lignes).join("");
@@ -176,7 +176,7 @@ function dessiner() {
   const gauche = $("main").scrollLeft;
   $("main").innerHTML = p.main.slice(0, p.main.length - aPiocher).map((id, i) => {
     const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i), prix = cout(s, MOI, id), souffle = c.tempete && !["novices", "carillon"].includes(id) && s.cur === MOI ? p.sorts || 0 : 0; // Tempête : cette carte est déjà plus forte
-    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${prix > p.rav ? "cher" : ""} ${souffle ? "souffle" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout ${prix < c.c ? "reduit" : ""}">${prix}</span>${souffle ? `<span class="gain">${id === "griffons" ? `coût −${c.c - prix}` : id === "chaine" ? `+${souffle} cible${souffle > 1 ? "s" : ""}` : `+${souffle} dégât${souffle > 1 ? "s" : ""}`}</span>` : ""}${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
+    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${prix > p.rav ? "cher" : ""} ${souffle ? "souffle" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout ${prix < c.c ? "reduit" : ""}">${prix}</span>${souffle ? `<span class="gain">${id === "griffons" ? `coût −${c.c - prix}` : id === "chaine" ? `+${souffle} cible${souffle > 1 ? "s" : ""}` : `+${souffle} dégât${souffle > 1 ? "s" : ""}`}</span>` : ""}${estUnite(id) ? depuis(c.type) : `<span class="depuis genre-carte">${NOMS[c.type]}</span>`}<span class="t"><b>${c.nom}</b><span class="court">${resume(c) || (c.type === "veh" ? "" : NOMS[c.type])}${c.type === "veh" ? `${c.txt ? " · " : ""}<em class="regle">Ricochet</em>` : ""}</span></span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : ""}</button>`;
   }).join("");
   $("main").scrollLeft = gauche;
   informer(opts, libres);
@@ -257,13 +257,13 @@ function informer(opts, libres) {
     const id = s.j[MOI].main[sel.i], c = CARTES[id];
     const suite = opts.length ? (sel.pos !== undefined || !estUnite(id) ? (c.cible === "case" ? "Choisissez une case vide." : c.cible ? "Choisissez la cible." : "Touchez-la encore une fois ou glissez-la sur le terrain.") : "Choisissez une case jaune, ou glissez la carte dessus.")
       : cout(s, MOI, id) > s.j[MOI].rav ? `Il faut ${cout(s, MOI, id)} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
-    t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${suite}`;
+    t = `<b>${c.nom}</b>. ${suite} ${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${detail(c)}`;
   }
   const id = sel?.t === "voir" && cache(sel.k, sel.pos) ? null : sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
   $("info").innerHTML = (id && CARTES[id].img ? `<button type="button" id="b-image" data-id="${id}" aria-label="Agrandir l'illustration">${image("carte/" + fichier(id))}</button>` : "") + `<span>${t}</span>`;
 }
 const cimetiere = k => { const t = s.j[k].tombes || []; return t.length ? `Cimetière : ${t.length} unité${t.length > 1 ? "s" : ""}, la dernière est ${CARTES[t[t.length - 1]].nom}. ` : "Votre cimetière est vide. "; };
-const detail = c => motsDe(c).map(m => `${m} : ${MOTS[m]}. `).join("") + (c.txt && !c.txt.split(". ").every(m => motsDe(c).includes(m)) ? c.txt + ". " : "");
+const detail = c => blocs(c); // un bloc par effet, mot-clé en couleur
 function decrire(k, pos) {
   if (cache(k, pos)) return `<b>Unité masquée.</b> ${SOUS_MASQUE}`;
   const u = s.j[k].plateau[pos], c = CARTES[u.id], b = bonus(k, pos).map(x => x[0]).filter(x => !["Ricochet", "Élan", "Arc", "Reflet", "Masque"].includes(x));
@@ -482,7 +482,7 @@ function conclure(x) { faire(x); if (s.cur === LUI && s.gagnant === null) tourAd
 function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightness(2)" }], { duration: 260, fill: "both" }); setTimeout(() => el.remove(), 260); }
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
-  const p = c.type ? [`<b>${NOMS[c.type]}</b>, coût ${c.c}${estUnite(id) ? `, attaque ${c.a}, ${c.pv} PV, portée ${c.po}` : ""}.`, estUnite(id) ? `Attaque depuis ${DEPUIS[c.type][1]}.${FORT[c.type] ? ` +1 attaque contre ${FORT[c.type]}.` : ""}` : "", detail(c)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
+  const p = c.type ? [Bulles.fiche(id)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
   $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
 }
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
@@ -670,7 +670,7 @@ const Bulle = (() => {
     if (l) { const [k, a, b] = l.dataset.lien.split(",").map(Number); return { cle: "lien" + l.dataset.lien, html: () => Bulles.html(Bulles.lien(s, k, a, b)), el: l }; }
     const q = ev.target.closest?.("[data-q]"), u = unite(q); if (u && q) return { cle: u.k + "|" + u.pos + q.dataset.q, html: () => Bulles.html(Bulles[q.dataset.q](s, u.k, u.pos)), el: q };
     if (u && cache(u.k, u.pos)) return null; const v = unite(ev.target); if (v && cache(v.k, v.pos)) return { cle: "masque" + v.pos, html: () => `<h4>Unité masquée</h4><p>${SOUS_MASQUE}</p>`, el: v.el };
-    const t = q || ev.target.closest?.(".carte .t"), c = deCarte(t); return c && { cle: "main" + c.el.dataset.i + (q?.dataset.q || "mots"), html: () => Bulles.html(Bulles.carte(c.id, q?.dataset.q)), el: t };
+    const t = q || ev.target.closest?.("#main .carte"), c = deCarte(t); return c && { cle: "main" + c.el.dataset.i + (q?.dataset.q || "mots"), html: () => (q ? "" : `<h3>${CARTES[c.id].nom}</h3>`) + Bulles.html(Bulles.carte(c.id, q?.dataset.q)), el: q || c.el };
   }
   function entiere(el) { // l'unité ou la carte au complet
     const u = unite(el), c = deCarte(el), nom = x => `<h3>${CARTES[x].nom}</h3>`;
@@ -679,7 +679,7 @@ const Bulle = (() => {
       const id = s.j[u.k].plateau[u.pos].id, liens = [...document.querySelectorAll("#table .lien")].map(l => l.dataset.lien.split(",").map(Number)).filter(([k, a, b]) => k === u.k && (a === u.pos || b === u.pos) && Bulles.lien(s, k, a, b).gagne !== u.pos); // ce que l'unité gagne est déjà dans ses chiffres : reste ce qu'elle donne
       return montrer(nom(id) + ["att", "po", "pv"].map(q => Bulles.html(Bulles[q](s, u.k, u.pos))).join("") + liens.map(([k, a, b]) => Bulles.html({ ...Bulles.lien(s, k, a, b), titre: "" }).replace(" Le lien dure tant que les deux unités restent côte à côte.", "").replace("<p>", `<p class="un-lien">Lien avec ${CARTES[s.j[k].plateau[a === u.pos ? b : a].id].nom}. `)).join(""), u.el.getBoundingClientRect());
     }
-    if (c && estUnite(c.id)) montrer(nom(c.id) + ["att", "po", "pv", "reste"].map(q => Bulles.html(Bulles.carte(c.id, q))).join(""), c.el.getBoundingClientRect());
+    if (c) montrer(nom(c.id) + Bulles.fiche(c.id), c.el.getBoundingClientRect());
   }
   addEventListener("pointermove", ev => {
     if (ev.pointerType === "touch") { if (Math.hypot(ev.clientX - px, ev.clientY - py) > 8) { clearTimeout(appui); } return; }
