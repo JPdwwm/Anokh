@@ -480,11 +480,16 @@ function conclure(x) { faire(x); if (s.cur === LUI && s.gagnant === null) tourAd
 
 // Un ordre ou un sort lâché sur le terrain se dissipe
 function partir(el) { el.animate([{ opacity: 1 }, { opacity: 0, filter: "brightness(2)" }], { duration: 260, fill: "both" }); setTimeout(() => el.remove(), 260); }
+// Une vraie grande carte : cadre de l'armée, coût, nom, illustration, genre, effets et insignes
 function agrandir(id) {
   const c = fiche(id); if (!c) return;
-  const p = c.type ? [Bulles.fiche(id)] : [`Chef, <b>${c.armee}</b>.`, `Pouvoir (${COUT_POUVOIR}) : ${c.pouvoir}.`];
-  $("grande").innerHTML = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="sans-image ${c.f || id.slice(5)}">${c.type ? dessin(id) : PORTRAITS[id.slice(5)]}</div>`; $("titre-image").textContent = c.nom; $("texte-image").innerHTML = p.join(" "); if (!$("d-image").open) $("d-image").showModal(); if (c.img) { if (!c.type) Chefs.blesser($("grande").firstChild, id.slice(5)); Relief.bercer($("grande").firstChild); }
+  const f = c.f || id.slice(5), u = c.type && estUnite(id), rond = (x, mot) => `<span class="rond">${x}<small>${mot}</small></span>`, tableau = c.img ? `<div class="tableau" data-r="${fichier(id)}">${image(fichier(id), c.nom)}</div>` : `<div class="tableau sans-image ${f}">${c.type ? dessin(id) : PORTRAITS[f]}</div>`;
+  $("grande").className = `${f} ${c.type ? "" : "de-chef"}`;
+  $("grande").innerHTML = `<div class="papier"><header>${c.type ? `<span class="cout" role="img" aria-label="Coût ${c.c}">${c.c}</span>` : ""}<h2 id="titre-image">${c.nom}</h2></header>${tableau}<p class="ruban"><b>${c.type ? NOMS[c.type] : "Chef"}</b><span>${CHEFS[f].armee}</span></p><div id="texte-image">${c.type ? Bulles.lieu(id) + blocs(c) : `<span class="bloc"><b class="mot">Pouvoir</b><span>Pour ${COUT_POUVOIR} ravitaillements, une fois par tour : <b>${c.pouvoir.replace(/^./, l => l.toLowerCase())}</b>.</span></span>`}</div>${u ? `<footer>${rond(insigne("att", c.a), "Attaque")}${rond(portee(c.po), "Portée")}${rond(insigne("pv", c.pv), "PV")}</footer>` : c.type ? "" : `<footer>${rond(insigne("pv", PV_CHEF), "PV")}</footer>`}</div>`;
+  if (!$("d-image").open) $("d-image").showModal(); $("d-image").scrollTop = 0;
+  const t = $("grande").querySelector(".tableau"); if (c.img) { if (!c.type) Chefs.blesser(t, f); Relief.bercer(t); }
 }
+$("d-image").addEventListener("click", ev => { if (!ev.target.closest("#grande,button")) $("d-image").close(); }); // un clic à côté de la carte la repose
 $("journal").addEventListener("click", ev => { const b = ev.target.closest(".lien-carte"); if (b) agrandir(b.dataset.id); });
 $("table").addEventListener("click", ev => { const el = ev.target.closest("[data-pos]"); if (el && !glisse.fini()) toucher(el); });
 // Poser une unité sur une case occupée renvoie l'ancienne en main : on le demande d'abord, pour qu'un clic de travers ne coûte rien

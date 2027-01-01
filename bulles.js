@@ -90,9 +90,10 @@ const Bulles = (() => {
   }
   // Carte complète : son genre et ses chiffres, puis chaque effet à part
   const GENRE = { inf: "Infanterie", cav: "Cavalerie", art: "Artillerie", veh: "Véhicule", ord: "Ordre", log: "Logistique", mag: "Magie" };
+  const lieu = id => { const t = CARTES[id].type; return estUnite(id) ? `<p class="lieu">Attaque depuis ${DE[t]}${AVANTAGE[t] ? `, +1 contre ${LES[AVANTAGE[t]]}` : ""}.</p>` : ""; };
   function fiche(id) {
     const c = CARTES[id], t = c.type, u = "a" in c;
-    return `<p class="genre"><b>${GENRE[t]}</b><span>Coût <b>${c.c}</b></span>${u ? `<span>Attaque <b>${c.a}</b></span><span>PV <b>${c.pv}</b></span><span>Portée <b>${c.po}</b></span>` : ""}</p>${u ? `<p class="lieu">Attaque depuis ${DE[t]}${AVANTAGE[t] ? `, +1 contre ${LES[AVANTAGE[t]]}` : ""}.</p>` : ""}${blocs(c)}`;
+    return `<p class="genre"><b>${GENRE[t]}</b><span>Coût <b>${c.c}</b></span>${u ? `<span>Attaque <b>${c.a}</b></span><span>PV <b>${c.pv}</b></span><span>Portée <b>${c.po}</b></span>` : ""}</p>${lieu(id)}${blocs(c)}`;
   }
   // Carte en main : valeurs de départ
   function carte(id, q) {
@@ -105,6 +106,6 @@ const Bulles = (() => {
   const rang = x => `<li class="${x.bien || x.n > 0 ? "bon" : x.n < 0 ? "mal" : ""}">${x.v ? `<b>${x.v}</b>` : ""}<span>${x.t}</span></li>`;
   const html = b => !b ? "" : b.fiche || (b.titre ? `<h4>${b.titre}${b.total === undefined ? "" : ` <b>${b.total}${b.unite || ""}</b>`}</h4>` : "") + (b.texte ? `<p>${b.texte}</p>` : "")
     + (b.l?.length ? `<ul><li><b>${b.base}</b><span>valeur de la carte</span></li>${b.l.map(rang).join("")}</ul>` : "") + (b.cas?.length ? `<ul class="cas">${b.cas.map(rang).join("")}</ul>` : "");
-  return { att, po, pv, lien, carte, html, fiche };
+  return { att, po, pv, lien, carte, html, fiche, lieu };
 })();
 if (typeof module !== "undefined") Object.assign(module.exports, { Bulles, MOTS, motsDe });
