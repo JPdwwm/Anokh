@@ -44,7 +44,7 @@ DESSINS.masques = {
   veh: svg(`<path d="M12 10q20-10 40 0l-2 4 4 14q-22 8-44 0l4-14z"/><path d="M20 14h9v9h-9zM35 14h9v9h-9z" fill="#0009"/><path d="M6 27h52v3H6z"/>` + roue(17, 34, 8) + roue(47, 34, 8) + `<path d="M29 2h6v4h-6z"/>`),
   marionnette: svg(`<path d="M12 1h40v3H12z"/><path d="M17 4v14M47 4v14M32 4v5" stroke="currentColor" stroke-width="1"/><path d="M25 9h14v6q-2 7-7 7t-7-7z"/><path d="M27 13h4v2h-4zM33 13h4v2h-4z" fill="#0009"/><path d="M24 23h16l3 12H21zM14 18l4-2 7 8-3 4zM50 18l-4-2-7 8 3 4zM24 36h6l-1 8h-5zM34 36h6v8h-5z"/>`),
 };
-// Silhouettes des mercenaires, en attendant leurs images
+// Silhouettes des mercenaires, si une image manque
 DESSINS.mercenaires = { inf: DESSINS.clans.inf, cav: DESSINS.clans.cav, art: DESSINS.pacte.art, veh: DESSINS.brumes.veh };
 const NOM_ARMEE = f => f === "mercenaires" ? "Mercenaires" : CHEFS[f].armee;
 // Ce que l'on voit d'une unité ennemie masquée, à la place de son image
