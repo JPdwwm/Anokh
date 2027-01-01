@@ -454,7 +454,7 @@ svg.entree{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-even
 #combos .suite{background:#4a2a05f2;color:#fff1d0;box-shadow:0 0 0 2px #ffcf6b,0 0 16px 2px #ffa51fb3}
 #combos .carnage{background:#4d0d08f2;color:#ffe3dd;box-shadow:0 0 0 2px #ff7a63,0 0 16px 2px #ff3b1fb3}#combos b{font-size:1.25em}
 @keyframes combo{0%{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}.calme #combos span{animation:none}
-.releve-mot.combo{font-size:clamp(16px,2.4dvh,24px);padding:4px 12px 5px}.releve-mot.rouage{background:#4a2f05e6;box-shadow:0 0 0 2px #ffcf6b,0 0 20px 3px #ffa51f;color:#fff3d6}.releve-mot.carnage{background:#4d0d08e6;box-shadow:0 0 0 2px #ff7a63,0 0 20px 3px #ff3b1f;color:#ffe3dd}.releve-mot.revelation{background:#33084fe6;box-shadow:0 0 0 2px #d9a6ff,0 0 20px 3px #a548ff;color:#f6e8ff}.releve-mot.tempete{background:#0b2a55e6;box-shadow:0 0 0 2px #7cc4ff,0 0 20px 3px #3a9dff;color:#e6f3ff;text-shadow:0 2px 3px #000}
+.releve-mot.combo{font-size:clamp(16px,2.4dvh,24px);padding:4px 12px 5px}.releve-mot.rouage{background:#4a2f05e6;box-shadow:0 0 0 2px #ffcf6b,0 0 20px 3px #ffa51f;color:#fff3d6;text-shadow:0 2px 3px #000}.releve-mot.carnage{background:#4d0d08e6;box-shadow:0 0 0 2px #ff7a63,0 0 20px 3px #ff3b1f;color:#ffe3dd;text-shadow:0 2px 3px #000}.releve-mot.revelation{background:#33084fe6;box-shadow:0 0 0 2px #d9a6ff,0 0 20px 3px #a548ff;color:#f6e8ff;text-shadow:0 2px 3px #000}.releve-mot.tempete{background:#0b2a55e6;box-shadow:0 0 0 2px #7cc4ff,0 0 20px 3px #3a9dff;color:#e6f3ff;text-shadow:0 2px 3px #000}
 .carte.sanglant:not(.non){box-shadow:0 0 0 3px #ff8a70,0 0 20px 4px #ff3b1fb3}.carte.sanglant .gain{background:#b3261e}.carte.souffle:not(.non){box-shadow:0 0 0 3px #7cc4ff,0 0 20px 4px #3a9dffb3}.carte .gain{background:#1457a8;z-index:3;right:4px;top:4px;bottom:auto;translate:none;font-size:13px}.carte .cout.reduit{background:#7dffb0}
 @media(min-aspect-ratio:6/5) and (min-width:640px){#combos{inset:2px auto auto 50%;translate:-50% 0}#combos .suite{margin:0}}
 @media(max-width:639px){#combos span{font-size:13px;padding:3px 9px 4px}}
@@ -483,3 +483,4 @@ dialog#d-image{width:fit-content;max-width:100vw;max-height:100dvh;padding:10px;
 /* Ces illustrations portent une mention dans le coin : on les montre en entier plutôt que de la couper */
 #grande .tableau:is([data-r=arquebusiers],[data-r=cavaliers],[data-r=chef-pacte],[data-r=conscrits],[data-r=garde],[data-r=sapeurs]){flex:0 1 auto;aspect-ratio:3/2;--y:0%}
 
+.carte:has(.gain) .depuis{visibility:hidden}@media(max-height:680px){.carte .court:is(:has(.revelation),:has(.regle~.rouage)){font-size:13.5px;letter-spacing:-.01em}}
