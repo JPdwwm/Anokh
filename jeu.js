@@ -773,12 +773,12 @@ $("d-nouvelle").addEventListener("close", () => {
   const mode = $("d-nouvelle").dataset.mode; Accueil.quitter(); if ($("d-nouvelle").returnValue === "guide") return lancerGuide();
   if ($("d-nouvelle").returnValue !== "oui" && mode !== "debut") { if (mode === "reprise") reprendre(); return; }
   const v = n => document.querySelector(`input[name=${n}]:checked`).value;
-  lancer(v("armee"), +v("n"), v("contre"));
+  lancer(v("armee"), v("contre"));
 });
-function lancer(f, n, contre = "hasard") { // au hasard : une des autres armées
+function lancer(f, contre = "hasard") { // au hasard : une des autres armées
   const autres = Object.keys(CHEFS).filter(a => a !== f), adv = CHEFS[contre] ? contre : autres[Math.random() * autres.length | 0];
   Guide.arreter(); vider();
-  const mien = Decks.pour(f); s = nouvellePartie(f, adv, n, Math.random() < 0.5 ? 0 : 1, [mien?.cartes]);
+  const mien = Decks.pour(f); s = nouvellePartie(f, adv, 2, Math.random() < 0.5 ? 0 : 1, [mien?.cartes]);
   noter(s.cur === MOI ? `Vous commencez contre ${CHEFS[adv].nom}` : `${CHEFS[adv].nom} commence`, 1); if (mien) noter(`Votre deck : ${mien.nom.replace(/[&<>]/g, "")}`);
   aPiocher = s.cur === MOI ? 1 : 0; sauver(); ouvrir();
 }
@@ -805,7 +805,7 @@ function demarrer(d, accueil) { // l'accueil s'ouvre d'abord, sauf partie transm
   const direct = !accueil && (d?.s || /^#(jeu|chefs|legendes)$/.test(location.hash));
   if (!d?.s) try { d = JSON.parse(localStorage.getItem(CLE)); } catch {}
   const bonne = d?.s?.j && d.s.j.every(p => p.main.every(i => CARTES[i]) && p.deck.every(i => CARTES[i]));
-  if (!bonne && direct) return lancer("pacte", 2);
+  if (!bonne && direct) return lancer("pacte");
   if (bonne) { s = d.s; journal = d.journal || []; aPiocher = d.aPiocher && s.cur === MOI && s.j[MOI].main.length ? 1 : 0; } else s = nouvellePartie("pacte", "clans", 2, MOI);
   dessiner(); if (direct) reprendre(); else Accueil.ouvrir(bonne && s.gagnant === null ? "reprise" : "debut", bonne ? s.j[MOI].f : null);
 }
