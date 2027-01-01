@@ -4,13 +4,14 @@ const LIGNES = ["Front", "Soutien", "Lignes arrières"];
 const PORTEE = { inf: [0], veh: [0], cav: [0, 1], art: [1, 2] };
 const estUnite = id => "a" in CARTES[id];
 
-function nouvellePartie(f0, f1, n, premier) {
-  const joueur = f => {
-    const deck = Object.keys(CARTES).filter(k => CARTES[k].f === f && !CARTES[k].jeton).flatMap(k => [k, k]);
+// decks : [liste, liste] d'identifiants, facultatif ; sans liste, les 18 cartes de l'armée en double
+function nouvellePartie(f0, f1, n, premier, decks = []) {
+  const joueur = (f, liste) => {
+    const deck = liste ? liste.slice() : Object.keys(CARTES).filter(k => CARTES[k].f === f && !CARTES[k].jeton).flatMap(k => [k, k]);
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     return { f, pv: PV_CHEF, deck, main: [], plateau: Array(3 * n).fill(null), rav: 0, tours: 0, log: null, pouvoir: 0, fatigue: 0, malus: 0, ligne: 0, tombes: [], brume: 0 };
   };
-  const s = { n, cur: premier, premier, j: [joueur(f0), joueur(f1)], tues: 0, gagnant: null, uid: 1, ev: [], graine: 1 + Math.floor(Math.random() * 2147483645) };
+  const s = { n, cur: premier, premier, j: [joueur(f0, decks[0]), joueur(f1, decks[1])], tues: 0, gagnant: null, uid: 1, ev: [], graine: 1 + Math.floor(Math.random() * 2147483645) };
   for (let i = 0; i < 4; i++) piocher(s, premier);
   for (let i = 0; i < 6; i++) piocher(s, 1 - premier);
   s.j[1 - premier].malus = -1; // le second joueur reçoit 1 ravitaillement de plus à son premier tour
@@ -85,6 +86,7 @@ function debutTour(s) {
     const force = u => CARTES[u.id].a + u.plus; let m = -1; p.plateau.forEach((u, i) => { if (u && !u.masque && (m < 0 || force(u) > force(p.plateau[m]))) m = i; });
     if (m >= 0) masquer(s, s.cur, m);
   }
+  if (s.gagnant === null && p.log === "coffre" && p.main.length <= 2 && p.deck.length > 1) { piocher(s, s.cur); s.ev.push({ k: s.cur, coffre: 1 }); } // jamais la fatigue par le Coffre
   if (s.gagnant === null) piocher(s, s.cur);
 }
 function voisins(n, pos) {
@@ -227,7 +229,7 @@ function actions(s) {
         if (id === "reparations" && u.pv >= u.max && !enclenchable(u)) return;
         r.push({ t: "carte", i, cible });
       });
-    } else if ((id === "butin" && !s.tues) || (id === "offrande" && p.pv <= 2) || p.log === id || (id === "maree" && mes.length === 3 * s.n) || (id === "bal" && mes.every(i => p.plateau[i].masque)) || (id === "larcin" && !s.j[1 - k].main.length)) return;
+    } else if ((id === "butin" && !s.tues) || (id === "offrande" && p.pv <= 2) || (id === "contrat" && p.pv <= 1) || p.log === id || (id === "maree" && mes.length === 3 * s.n) || (id === "bal" && mes.every(i => p.plateau[i].masque)) || (id === "larcin" && !s.j[1 - k].main.length)) return;
     else r.push({ t: "carte", i });
   });
   if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "brumes") p.plateau.forEach((u, cible) => { if (!u) r.push({ t: "pouvoir", cible }); });
@@ -264,6 +266,7 @@ function jouer(s, x) {
       infliger(s, coups);
       if (s.j[e].plateau[x.cible]?.uid !== v.uid && p.plateau[x.pos] === u) { // cible détruite
         if (u.id === "berserkers") { u.att = 0; combo(s, k, x.pos, "carnage"); }
+        if (u.id === "primes") { piocher(s, k); s.ev.push({ k, pos: x.pos, prime: 1 }); }
         if (u.id === "assassins" && cache) { masquer(s, k, x.pos); combo(s, k, x.pos, "revelation"); }
       }
       if (CARTES[u.id].vol && p.plateau[x.pos] === u && !u.frais) soigner(s, k, x.pos, pris);
@@ -282,6 +285,10 @@ function jouer(s, x) {
     const cible = p.plateau[x.cible];
     switch (id) {
       case "sapeurs": voisins(s.n, x.pos).forEach(i => { if (p.plateau[i]) reparer(s, k, i, 1); }); break;
+      case "vivandiere": piocher(s, k); break;
+      case "contrat": blesserChef(s, k, 1); piocher(s, k); piocher(s, k); break;
+      case "rebouteuse": { const o = occupees(s, k).filter(i => p.plateau[i].pv < p.plateau[i].max); if (o.length) reparer(s, k, o.reduce((m, i) => p.plateau[i].max - p.plateau[i].pv > p.plateau[m].max - p.plateau[m].pv ? i : m), 3); break; }
+      case "contrebande": { const pos = premiere(s, e); if (pos !== undefined) infliger(s, [[e, pos, subis(s, e, pos, 1)]]); break; }
       case "dragon": case "barrage": tous(2); break;
       case "ligne": p.ligne = 1; break;
       case "reparations": reparer(s, k, x.cible, typeDe(cible) === "veh" ? 99 : 4); break;

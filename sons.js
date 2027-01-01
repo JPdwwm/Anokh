@@ -345,7 +345,10 @@ const Sons = (() => {
   }
   for (const t of ["pointerup", "click", "keydown"]) addEventListener(t, reveiller, true);
   document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
+  // Les mercenaires empruntent les bruits d'unités proches, en attendant les leurs
+  const COMME = { "arrivee.chiens": "arrivee.loups", "arrivee.vivandiere": "pas-pacte.inf", "arrivee.rebouteuse": "pas-masques.inf", "arrivee.primes": "arrivee.arquebusiers", "arrivee.francs": "pas-clans.cav", "arrivee.contrebande": "arrivee.canon", "arrivee.roulotte": "pas-masques.veh", "arrivee.ogre": "arrivee.mammouth", "pas-mercenaires.inf": "pas-pacte.inf", "pas-mercenaires.cav": "pas-clans.cav", "pas-mercenaires.art": "pas-pacte.art", "pas-mercenaires.veh": "pas-masques.veh" };
   function jouer(nom, dans = 0) {
+    nom = COMME[nom] || nom;
     if (!ctx || ctx.state !== "running" || !vol.effets || !(TOUS[nom] || enregistre(nom))) return false;
     const v = ctx.createGain(), A = { ...bus.a, s: v }, t = ctx.currentTime + .005 + dans, vrai = enregistre(nom);
     v.gain.value = (vrai ? NIVEAUX_ENR[nom] : NIVEAUX[nom]) ?? .5; v.connect(bus.fx); if (vrai) superposer(A, t, RECETTES[nom]); else TOUS[nom](A, t); setTimeout(() => v.disconnect(), 5000 + dans * 1000); return true;

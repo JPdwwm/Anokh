@@ -11,7 +11,7 @@
 <link rel="manifest" href="anokh.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#0c130f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6d39db97">
+<link rel="stylesheet" href="style.css?v=a959e15a">
 <!-- Musiques : ces liens ne chargent rien, sons.js y lit l'adresse de chaque morceau au moment de le jouer -->
 <link rel="x-musique" href="musique-theme.js?v=edee75ff">
 <link rel="x-musique" href="musique-chant.js?v=08596b39">
@@ -88,6 +88,7 @@
       <label><input type="radio" name="armee" id="a-orage" value="orage"><span class="orage"><img src="images/vignette/chef-orage.jpg" alt=""><b>Orage</b></span></label>
       <label><input type="radio" name="armee" id="a-masques" value="masques"><span class="masques"><img src="images/vignette/chef-masques.jpg" alt=""><b>Cour</b></span></label>
     </div>
+    <button id="b-decks" type="button"></button>
     <div class="choix-partie" role="radiogroup" aria-labelledby="t-contre"><p id="t-contre">Contre</p>
       <label><input type="radio" name="contre" id="c-hasard" value="hasard" checked><span>Au hasard</span></label>
       <label><input type="radio" name="contre" id="c-pacte" value="pacte"><span>Pacte</span></label>
@@ -102,6 +103,16 @@
       <label><input type="radio" name="n" id="n-3" value="3"><span>3</span></label>
     </div>
     <menu><button id="b-lancer" value="oui" class="fort">Lancer la partie</button><button id="b-guide" value="guide">Partie guidée</button><button id="b-annuler" value="non">Retour au jeu</button><span><button id="b-regles-accueil" type="button">Règles</button><button id="b-son-accueil" type="button">Réglages</button></span></menu>
+  </form>
+</dialog>
+
+<dialog id="d-decks" aria-labelledby="titre-decks">
+  <form method="dialog">
+    <header><h2 id="titre-decks"></h2><button id="b-decks-ok" class="fort">Terminé</button></header>
+    <div id="liste-decks" role="radiogroup" aria-label="Deck à jouer"></div>
+    <div id="outils-deck"></div>
+    <div id="bilan-deck"></div>
+    <div id="cartes-deck"></div>
   </form>
 </dialog>
 
@@ -130,6 +141,8 @@
     <h3>Les combos</h3>
     <p><b>Glas</b>, pour la Légion des Brumes : l'effet se déclenche chaque fois qu'une autre de vos unités tombe, même si elle se relève ou si vous la sacrifiez.</p>
     <p><b>Tempête</b>, pour les Hérauts de l'Orage : l'effet grandit avec chaque ordre, magie ou pouvoir de chef joué dans le tour. Commencez par les cartes les moins chères.</p>
+    <h3>Vos decks et les mercenaires</h3>
+    <p>Sur l'écran d'accueil, « Mes decks » permet de composer un deck de 30 cartes, avec 2 exemplaires au plus de chacune. Vous y mêlez les cartes de votre armée et des <b>mercenaires</b>, neutres et recrutables par toutes les armées. L'ordinateur joue avec son deck d'origine.</p>
     <h3>Le couloir et la portée</h3>
     <p>Une unité n'attaque que dans son propre couloir, droit devant elle. Déplacez-la dans un autre couloir pour changer de cible. Les ordres et la magie touchent partout.</p>
     <p><b>D'où attaquer :</b> les barres en haut de chaque carte montrent les lignes d'où l'unité peut attaquer. Placée ailleurs, son insigne d'attaque est barré.</p>
@@ -195,15 +208,15 @@
 </dialog>
 
 <script src="mouvement.js?v=867382fc"></script>
-<script src="cartes.js?v=382eb17b"></script>
-<script src="moteur.js?v=dba37190"></script>
+<script src="cartes.js?v=07219369"></script>
+<script src="moteur.js?v=2fd5fc19"></script>
 <script src="bulles.js?v=701ff546"></script>
-<script src="effets2d.js?v=9cb76bb0"></script>
-<script src="effets.js?v=0c1310f4"></script>
+<script src="effets2d.js?v=44b4659c"></script>
+<script src="effets.js?v=78f85360"></script>
 <script src="visee.js?v=efd94e8b"></script>
 <script src="sons-data.js?v=06573548"></script>
-<script src="sons.js?v=08d3ba30"></script>
-<script src="scene.js?v=bf0bed7b"></script>
+<script src="sons.js?v=6b0e7597"></script>
+<script src="scene.js?v=6071208c"></script>
 <script src="largage.js?v=798e9c9d"></script>
 <script src="pioche.js?v=a1bf80e0"></script>
 <script src="entrees.js?v=d4df142b"></script>
@@ -213,7 +226,8 @@
 <script src="legende.js?v=b9936f0b"></script>
 <script src="chefs.js?v=9d17f52c"></script>
 <script src="guide.js?v=557a11d8"></script>
-<script src="accueil.js?v=924eaaa8"></script>
-<script src="jeu.js?v=a904d806"></script>
+<script src="decks.js?v=5af40d53"></script>
+<script src="accueil.js?v=ddad074b"></script>
+<script src="jeu.js?v=0415fe3b"></script>
 </body>
 </html>
