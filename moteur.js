@@ -30,11 +30,13 @@ const masquer = (s, k, pos) => { const u = s.j[k].plateau[pos]; if (u && !u.masq
 const demasquer = (s, k, pos) => { const u = s.j[k].plateau[pos]; if (u?.masque) { u.masque = 0; s.ev.push({ k, pos, visage: u.id }); } };
 const estJeton = u => !!(CARTES[u.id].jeton || u.reflet); // s'efface au lieu de revenir en main ou d'aller au cimetière
 // Une unité trompée par de Faux ordres passe son tour
-const eveiller = u => { u.frais = u.egare = u.trompe ? 1 : 0; u.trompe = 0; u.glas = 0; };
+const eveiller = u => { u.frais = u.egare = u.trompe ? 1 : 0; u.trompe = 0; u.glas = u.rouage = 0; };
 // Combos. Chaque déclenchement laisse une trace pour l'affichage et compte dans l'enchaînement du tour.
 const combo = (s, k, pos, mot, vers) => { s.chaine = (s.chaine || 0) + 1; s.ev.push({ k, pos, combo: mot, ...(vers !== undefined && { vers }) }); };
+// Carnage : une unité ennemie a déjà été détruite pendant le tour de k
+const carnage = (s, k) => k === s.cur && s.tues > 0;
 // Ce que coûte une carte maintenant. Tempête : les Griffons baissent à chaque ordre, magie ou pouvoir joué dans le tour
-const cout = (s, k, id) => Math.max(0, CARTES[id].c - (id === "griffons" ? s.j[k].sorts || 0 : 0));
+const cout = (s, k, id) => Math.max(0, CARTES[id].c - (id === "griffons" ? s.j[k].sorts || 0 : id === "mammouth" && carnage(s, k) ? 2 : 0));
 const premiere = (s, k) => premiereLigne(s, k)[0];
 // Effet répété du même type : une seule ligne dans l'infobulle
 function effetCumule(u, e) { const i = (u.effets || []).findIndex(x => x.de === e.de && !x.t === !e.t); if (i < 0) effet(u, e); else u.effets = u.effets.map((x, j) => j === i ? { ...x, a: x.a + e.a } : x); }
@@ -57,6 +59,17 @@ function glas(s, k, uid) {
     else if (u.id === "lanterne") { const pos = premiere(s, 1 - k); if (pos !== undefined) { combo(s, k, i, "glas", pos); infliger(s, [[1 - k, pos, subis(s, 1 - k, pos, 1)]]); } }
   });
 }
+// Rouage : part quand l'unité est réparée, même intacte, une fois par tour. Le Marcheur n'en a l'usage qu'après avoir attaqué.
+const enclenchable = u => !!CARTES[u.id].rouage && !u.rouage && (u.id !== "marcheur" || !!u.att);
+function reparer(s, k, pos, d) {
+  soigner(s, k, pos, d); const u = s.j[k].plateau[pos]; if (!enclenchable(u)) return;
+  if (u.id === "garde") { u.rouage = 1; u.plus++; effetCumule(u, { de: "rouage", a: 1 }); combo(s, k, pos, "rouage"); }
+  else if (u.id === "marcheur") { u.rouage = 1; u.att = 0; combo(s, k, pos, "rouage"); }
+  else {
+    const o = u.id === "canon" ? [premiere(s, 1 - k)].filter(i => i !== undefined) : occupees(s, 1 - k); if (!o.length) return;
+    u.rouage = 1; combo(s, k, pos, "rouage", o[0]); if (o.length > 1) s.ev[s.ev.length - 1].tous = o; infliger(s, o.map(i => [1 - k, i, subis(s, 1 - k, i, u.id === "canon" ? 2 : 1)]));
+  }
+}
 function debutTour(s) {
   const p = s.j[s.cur];
   p.tours++; p.sorts = s.chaine = 0; p.pouvoir = p.ligne = 0; s.tues = 0; s.j[1 - s.cur].brume = 0;
@@ -65,7 +78,7 @@ function debutTour(s) {
   if (p.log === "atelier") {
     let pire = -1;
     p.plateau.forEach((u, i) => { if (u && u.max > u.pv && (pire < 0 || u.max - u.pv > p.plateau[pire].max - p.plateau[pire].pv)) pire = i; });
-    if (pire >= 0) soigner(s, s.cur, pire, 2);
+    if (pire >= 0) reparer(s, s.cur, pire, 2);
   }
   if (p.log === "cyclone") { const o = occupees(s, 1 - s.cur), pos = plusFaible(s, 1 - s.cur, o); if (o.length) { s.ev.push({ k: 1 - s.cur, foudre: pos }); infliger(s, [[1 - s.cur, pos, subis(s, 1 - s.cur, pos, 1)]]); } }
   if (p.log === "loge") { // la plus forte sans masque
@@ -211,7 +224,7 @@ function actions(s) {
         if (id === "miroirs" && mes.length === 3 * s.n) return;
         if (id === "assaut" && !u.att) return;
         if (id === "serment" && (CARTES[u.id].releve || u.serment) && !u.revenu) return;
-        if (id === "reparations" && u.pv >= u.max) return;
+        if (id === "reparations" && u.pv >= u.max && !enclenchable(u)) return;
         r.push({ t: "carte", i, cible });
       });
     } else if ((id === "butin" && !s.tues) || (id === "offrande" && p.pv <= 2) || p.log === id || (id === "maree" && mes.length === 3 * s.n) || (id === "bal" && mes.every(i => p.plateau[i].masque)) || (id === "larcin" && !s.j[1 - k].main.length)) return;
@@ -220,7 +233,7 @@ function actions(s) {
   if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "brumes") p.plateau.forEach((u, cible) => { if (!u) r.push({ t: "pouvoir", cible }); });
   else if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "orage") eux.forEach(cible => r.push({ t: "pouvoir", cible }));
   else if (!p.pouvoir && p.rav >= COUT_POUVOIR && p.f === "masques") mes.forEach(cible => { if (!p.plateau[cible].masque) r.push({ t: "pouvoir", cible }); });
-  else if (!p.pouvoir && p.rav >= COUT_POUVOIR) mes.forEach(cible => { const u = p.plateau[cible]; if (p.f === "clans" || u.pv < u.max) r.push({ t: "pouvoir", cible }); });
+  else if (!p.pouvoir && p.rav >= COUT_POUVOIR) mes.forEach(cible => { const u = p.plateau[cible]; if (p.f === "clans" || u.pv < u.max || enclenchable(u)) r.push({ t: "pouvoir", cible }); });
   // Se déplacer d'une case, ou échanger deux unités voisines si les deux sont disponibles
   mes.forEach(a => { if (mobile(p.plateau[a])) pasDe(s.n, a).forEach(b => { const v = p.plateau[b]; if (!v || (a < b && mobile(v))) r.push({ t: "man", a, b }); }); });
   mes.forEach(pos => { if (peutAttaquer(s, pos)) ciblesDe(s, pos).forEach(cible => r.push({ t: "att", pos, cible })); });
@@ -238,34 +251,42 @@ function jouer(s, x) {
     for (const i of [x.a, x.b]) if (p.plateau[i]) p.plateau[i].bouge = 1;
   } else if (x.t === "pouvoir") {
     p.rav -= COUT_POUVOIR; p.pouvoir = 1;
-    if (p.f === "pacte") soigner(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else if (p.f === "orage") infliger(s, [[e, x.cible, subis(s, e, x.cible, 1)]]); else if (p.f === "masques") masquer(s, k, x.cible); else { p.plateau[x.cible].tmp += 1; effet(p.plateau[x.cible], { de: "pouvoir", a: 1, t: 1 }); }
+    if (p.f === "pacte") reparer(s, k, x.cible, 2); else if (p.f === "brumes") invoquer(s, k, "revenant", 1, x.cible); else if (p.f === "orage") infliger(s, [[e, x.cible, subis(s, e, x.cible, 1)]]); else if (p.f === "masques") masquer(s, k, x.cible); else { p.plateau[x.cible].tmp += 1; effet(p.plateau[x.cible], { de: "pouvoir", a: 1, t: 1 }); }
     tempete(s, k);
   } else if (x.t === "att") {
     const u = p.plateau[x.pos], t = typeDe(u), cache = u.masque; u.att = 1; demasquer(s, k, x.pos);
+    const revele = cache && CARTES[u.id].revelation && !(u.id === "assassins"); // celle des Assassins attend la mort de leur cible
+    if (revele) { combo(s, k, x.pos, "revelation"); if (u.id === "spadassins") u.tmp += 2; else if (u.id === "courriers") piocher(s, k); else if (u.id === "arlequins") voisins(s.n, x.pos).forEach(i => masquer(s, k, i)); }
     if (x.cible === "chef") { const d = attaque(s, k, x.pos, null, true); blesserChef(s, e, d); if (CARTES[u.id].vol) soigner(s, k, x.pos, d); }
     else {
       const v = s.j[e].plateau[x.cible], d = subis(s, e, x.cible, attaque(s, k, x.pos, v, true)), exces = d - v.pv, pris = Math.min(d, v.pv), coups = aArc(u) ? [[e, x.cible, d], ...chaineDe(s, e, x.cible, [0, 1]).slice(1)] : [[e, x.cible, d]];
       if (t !== "art" && typeDe(v) !== "art" && !cache) coups.push([k, x.pos, subis(s, k, x.pos, attaque(s, e, x.cible, u, false))]);
       infliger(s, coups);
+      if (s.j[e].plateau[x.cible]?.uid !== v.uid && p.plateau[x.pos] === u) { // cible détruite
+        if (u.id === "berserkers") { u.att = 0; combo(s, k, x.pos, "carnage"); }
+        if (u.id === "assassins" && cache) { masquer(s, k, x.pos); combo(s, k, x.pos, "revelation"); }
+      }
       if (CARTES[u.id].vol && p.plateau[x.pos] === u && !u.frais) soigner(s, k, x.pos, pris);
       if (t === "veh" && exces > 0) blesserChef(s, e, exces, true); // Ricochet
     }
+    if (revele && u.id === "spadassins") u.tmp -= 2;
   } else {
     const id = p.main.splice(x.i, 1)[0], c = CARTES[id], tous = d => infliger(s, occupees(s, e).map(i => [e, i, subis(s, e, i, d)]));
-    p.rav -= cout(s, k, id); const deja = p.sorts || 0; // effets déjà joués ce tour-ci
+    const sang = carnage(s, k); p.rav -= cout(s, k, id); const deja = p.sorts || 0; // effets déjà joués ce tour-ci
     if (c.tempete && deja && id !== "novices" && id !== "carillon") combo(s, k, estUnite(id) ? x.pos : "main", "tempete");
+    if (c.carnage && sang) combo(s, k, estUnite(id) ? x.pos : "main", "carnage");
     const avant = estUnite(id) && p.plateau[x.pos]; // l'unité remplacée revient en main ; un Revenant ou un Reflet se dissipe
     if (avant && !estJeton(avant)) { p.main.push(avant.id); s.ev.push({ k, pos: "main", retour: avant.id, de: x.pos, ...(avant.masque && { cache: 1 }) }); }
-    if (estUnite(id)) p.plateau[x.pos] = { ...nouvelle(s, id, c.pv), frais: c.charge ? 0 : 1 };
+    if (estUnite(id)) p.plateau[x.pos] = { ...nouvelle(s, id, c.pv), frais: c.charge || (id === "cavaliers" && sang) ? 0 : 1 };
     if (c.type === "log") p.log = id;
     const cible = p.plateau[x.cible];
     switch (id) {
-      case "sapeurs": if (x.cible !== undefined) infliger(s, [[e, x.cible, subis(s, e, x.cible, 1)]]); break;
+      case "sapeurs": voisins(s.n, x.pos).forEach(i => { if (p.plateau[i]) reparer(s, k, i, 1); }); break;
       case "dragon": case "barrage": tous(2); break;
       case "ligne": p.ligne = 1; break;
-      case "reparations": soigner(s, k, x.cible, typeDe(cible) === "veh" ? 99 : 4); break;
+      case "reparations": reparer(s, k, x.cible, typeDe(cible) === "veh" ? 99 : 4); break;
       case "convoi": case "butin": piocher(s, k); piocher(s, k); break;
-      case "cri": p.plateau.forEach(u => { if (u) { u.tmp++; effet(u, { de: "cri", a: 1, t: 1 }); } }); break;
+      case "cri": p.plateau.forEach(u => { if (u) { const a = sang ? 2 : 1; u.tmp += a; effet(u, { de: "cri", a, t: 1 }); } }); break;
       case "embuscade": infliger(s, [[e, x.cible, subis(s, e, x.cible, 4)]]); break;
       case "assaut": cible.att = 0; break;
       case "offrande": blesserChef(s, k, 2); p.rav += 2; break;
@@ -311,7 +332,7 @@ function jouer(s, x) {
 
 // --- Adversaire : essaie chaque action, imagine les attaques qui suivent, garde la meilleure ---
 const POIDS = [0.2, 0.4, 0.4], MENACE = 0.5, COUVERT = 5; // valeur d'une ligne de défense complète devant le chef
-const LARGEUR = 4, COMBINE = ["brumes", "orage"]; // débuts de tour prolongés ; armées qui ont leurs combos, pour lesquelles l'ordinateur prépare son tour
+const LARGEUR = 4, ASSAUTS = 2; // débuts de tour prolongés : ceux qui jouent une carte ou le pouvoir, et ceux qui attaquent d'abord
 const copie = s => ({ ...s, ev: [], j: s.j.map(p => ({ ...p, deck: p.deck.slice(), main: p.main.slice(), tombes: (p.tombes || []).slice(), plateau: p.plateau.map(u => u && { ...u }) })) });
 function note(s, k) {
   if (s.gagnant !== null) return s.gagnant === k ? 1e4 : -1e4;
@@ -373,14 +394,17 @@ function choisirAction(vrai) {
   }
   // Enchaînement : prolonge les débuts de tour les plus prometteurs de deux actions, et joue la première du meilleur.
   // Une carte piochée en route arrive en fin de main, au-delà de « sues » : l'ordinateur ne la regarde pas.
-  for (let l = COMBINE.includes(s.j[s.cur].f) ? pistes : [], n = 0; n < 2; n++) {
+  // Attaquer d'abord compte aussi : le Carnage, une Révélation ou un Rouage se préparent par une attaque.
+  const trie = l => l.sort((a, b) => b.v - a.v), frappes = [];
+  for (const x of actions(s)) if (x.t === "att") { const t = jouer(copie(s), x); if (t.gagnant === null) frappes.push({ x, t, v: note(t, s.cur), sues: s.j[s.cur].main.length }); }
+  for (let l = [...trie(pistes).slice(0, LARGEUR), ...trie(frappes).slice(0, ASSAUTS)], n = 0; n < 2; n++) {
     const suite = [];
-    for (const d of l.sort((a, b) => b.v - a.v).slice(0, LARGEUR)) for (const y of actions(d.t)) {
+    for (const d of l) for (const y of actions(d.t)) {
       if (y.t === "att" || y.t === "man" || (y.t === "carte" && y.i >= d.sues)) continue;
       const t = jouer(copie(d.t), y), v = apresCombat(t); if (v > base + 0.3) { base = v; m = d.x; }
       if (t.gagnant === null) suite.push({ x: d.x, t, v, sues: d.sues - (y.t === "carte") });
     }
-    l = suite;
+    l = trie(suite).slice(0, LARGEUR);
   }
   return m || meilleureAttaque(s) || { t: "fin" };
 }
@@ -401,4 +425,4 @@ function prevoir(s, x) {
   }
   return r;
 }
-if (typeof module !== "undefined") module.exports = { prevoir, nouvellePartie, jouer, actions, choisirAction, CARTES, attaque, reduction, devant, cout };
+if (typeof module !== "undefined") module.exports = { prevoir, nouvellePartie, jouer, actions, choisirAction, CARTES, attaque, reduction, devant, cout, carnage };

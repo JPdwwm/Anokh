@@ -174,6 +174,7 @@ const Sons = (() => {
     "tir.ame": [["souffle1", 0, .9, .9, .6], ["magie", 0, .5, 1.3, .5]], "choc.ame": [["magie", 0, .7, .7, 1.1], ["sourd0", 0, .9], ["souffle1", .05, .6, .7, .7]],
     "pas-brumes.inf": pasDe(4, .19, 1, .75), "pas-brumes.cav": [...sabots(2, .9), ["souffle1", 0, .4, .7, .8]], "pas-brumes.art": [["grince2", 0, 1, .7], ["chaine2", .3, .4, .8]], "pas-brumes.veh": [["craque", 0, 1, 1.1, 1]],
     "divers.rire": [["rire", 0, 1]], "divers.orage": [["bourrasque", 0, .6, .7], ["claque", .12, 1, .95]], // l'accueil : rire de Lysandre ; vent puis vrai coup de tonnerre pour Ylva
+    "divers.rouage": [["chaine1", 0, .7, 1.2], ["lame2", .12, .5, 1.5], ["vapeur1", .18, .5, 1.3]], "divers.carnage": [["tranche1", 0, .9, .85], ["hurle", .05, .6, 1], ["choc2", .05, .6, .8]], "divers.revelation": [["voile", 0, .8, 1.3], ["boite4", .08, 1.4, 1.35, .6]],
     "divers.glas": [["glas", 0, .8, 1.05]], // Glas : une unité de la Légion tombe et en réveille une autre
     "divers.legion": [["os", 0, .7, .85], ["murmure", .05, 1, .84, 1.3], ["glas", .12, .75, .72, 1.5]], // l'accueil : murmures des morts et glas, sans bruit de magie
     "divers.deroute": [["tambour5", 0, 1, .7], ["choc1", 0, .7, .55], ["loup1", .2, .8, .7, 2.2], ["tambour5", .45, .9, .6]], // chute de Sarka : tambours lourds et loup, sans magie ni feu

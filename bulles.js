@@ -9,15 +9,18 @@ const MOTS = {
   Arc: "quand elle attaque une unité, l'éclair fait aussi 1 dégât à une voisine de la cible, celle qui a le moins de PV",
   Glas: "chaque fois qu'une autre de vos unités tombe, même sacrifiée",
   Tempête: "chaque fois que vous jouez un ordre, une magie ou votre pouvoir",
+  Rouage: "quand elle est réparée, même intacte, une fois par tour",
+  Carnage: "si une unité ennemie a déjà été détruite ce tour-ci",
+  Révélation: "quand elle attaque en étant masquée",
   Masque: "l'adversaire ne voit ni son nom ni ses chiffres, et elle attaque sans subir de riposte. Le masque tombe quand elle attaque ou subit des dégâts",
   Reflet: "copie d'une unité, avec la même attaque et 1 PV. Détruit ou remplacé, il disparaît",
   Ricochet: "si son attaque détruit une unité, les dégâts en trop touchent le chef adverse",
 };
-const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.glas && "Glas", c.tempete && "Tempête", c.type === "veh" && "Ricochet"].filter(Boolean);
+const motsDe = c => [c.charge && "Charge", c.blindage && "Blindage", c.releve && "Relève", c.vol && "Vol de vie", c.elan && "Élan", c.arc && "Arc", c.masque && "Masque", c.glas && "Glas", c.tempete && "Tempête", c.rouage && "Rouage", c.carnage && "Carnage", c.revelation && "Révélation", c.type === "veh" && "Ricochet"].filter(Boolean);
 // L'effet de combo écrit sur la carte : « Glas : +1 attaque pour de bon »
 const comboDe = c => blocsDe(c).filter(x => x.quand).map(x => `${x.mot} : ${x.quand}, ${x.effet}`)[0];
 // Un texte de carte découpé en morceaux : { mot, cl, quand, effet }. « cl » donne la couleur du mot.
-const COULEUR = { Glas: "glas", Tempête: "tempete", Arrivée: "moment", Détruite: "moment", Détruit: "moment", Masque: "masque", Reflet: "masque" };
+const COULEUR = { Glas: "glas", Tempête: "tempete", Rouage: "rouage", Carnage: "carnage", Révélation: "revelation", Arrivée: "moment", Détruite: "moment", Détruit: "moment", Masque: "masque", Reflet: "masque" };
 const QUAND = { Arrivée: "quand elle arrive sur le terrain", Détruite: "quand elle est détruite", Détruit: "quand il est détruit" };
 const morceaux = t => (t || "").split(". ").filter(Boolean).map(x => { const m = /^([^ ]+(?: de vie)?)(?: : (.*))?$/.exec(x); return m && (MOTS[m[1]] || QUAND[m[1]]) ? { mot: m[1], cl: COULEUR[m[1]] || "regle", effet: m[2] } : { effet: x }; });
 function blocsDe(c) {
@@ -27,7 +30,7 @@ function blocsDe(c) {
 const grand1 = t => t.replace(/^./, l => l.toUpperCase()), etiquette = x => `<b class="mot ${x.cl}">${x.mot}</b>`;
 // Texte complet, un bloc par effet ; résumé en couleurs pour la main
 const blocs = c => blocsDe(c).map(x => `<span class="bloc">${x.mot ? etiquette(x) : ""}<span>${x.quand ? `${grand1(x.quand)} : <b>${x.effet}</b>` : x.mot ? grand1(x.effet) : `<b>${x.effet}</b>`}.</span></span>`).join("");
-const resume = c => morceaux(c.court || c.txt).map(x => x.mot ? `<em class="${x.cl}">${x.mot}</em>${x.effet ? " " + x.effet : ""}` : x.effet).join(" · ").replace(/ · (?=<em class="(glas|tempete|moment)")/g, "<br>");
+const resume = c => morceaux(c.court || c.txt).map(x => x.mot ? `<em class="${x.cl}">${x.mot}</em>${x.effet ? " " + x.effet : ""}` : x.effet).join(" · ").replace(/ · (?=<em class="(glas|tempete|moment|rouage|carnage|revelation)")/g, "<br>");
 const Bulles = (() => {
   const LES = { inf: "l'infanterie", cav: "la cavalerie", art: "l'artillerie", veh: "les véhicules" };
   const DE = { inf: "le front", veh: "le front", cav: "le front ou le soutien", art: "le soutien ou les lignes arrières" };
@@ -35,7 +38,7 @@ const Bulles = (() => {
   const signe = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "";
   const L = (n, t) => ({ n, v: signe(n), t }), T = t => ({ n: 0, v: "", t });
   const noms = (s, k, pos, type) => [...new Set(voisins(s.n, pos).map(v => s.j[k].plateau[v]).filter(u => u && CARTES[u.id].type === type).map(u => CARTES[u.id].nom))].join(" et ");
-  const origine = (s, k, de) => de === "pouvoir" ? `pouvoir de ${CHEFS[s.j[k].f].nom}` : { glas: "Glas", tempete: "Tempête" }[de] || CARTES[de].nom;
+  const origine = (s, k, de) => de === "pouvoir" ? `pouvoir de ${CHEFS[s.j[k].f].nom}` : { glas: "Glas", tempete: "Tempête", rouage: "Rouage" }[de] || CARTES[de].nom;
   const visees = n => n === 1 ? "Vise la première unité ennemie de son couloir, en partant du front." : `Vise l'une des ${n} premières unités ennemies de son couloir, en partant du front.`;
 
   function att(s, k, pos) {
