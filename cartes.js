@@ -6,6 +6,7 @@
 // arme : dessin utilisé pour viser et attaquer (symboles arme-* dans index.html)
 // releve : Relève, l'unité revient une fois avec 1 PV ; vol : Vol de vie ; jeton : unité invoquée, absente des decks
 // elan : Élan, peut se déplacer et attaquer au même tour ; arc : Arc, son attaque touche aussi une voisine de la cible
+// glas : Glas, son effet part quand une autre unité de son camp tombe ; tempete : Tempête, son effet compte les ordres, magies et pouvoirs du tour
 // masque : Masque, l'unité arrive cachée ; l'adversaire ne voit que sa case, et sa première attaque ne subit pas de riposte
 // legende : la créature traverse l'écran quand la carte est jouée (legende.js)
 // cible : "ennemi", "allie" ou "case" (une de vos cases vides)
@@ -58,14 +59,14 @@ const CARTES = {
   pluie: { f: "clans", nom: "Pluie de cendres", type: "mag", c: 3, txt: "1 dégât à chaque unité ennemie, et l'adversaire a 1 ravitaillement de moins à son prochain tour", img: 1 },
 
   squelettes: { f: "brumes", nom: "Squelettes", type: "inf", c: 1, a: 1, pv: 1, po: 1, arme: "epee", releve: 1, txt: "Relève", img: 1 },
-  goules: { f: "brumes", nom: "Goules affamées", type: "inf", c: 2, a: 2, pv: 3, po: 1, arme: "griffe", vol: 1, txt: "Vol de vie", img: 1 },
-  archers: { f: "brumes", nom: "Archers d'outre-tombe", type: "inf", c: 2, a: 2, pv: 3, po: 2, arme: "fleche", img: 1 },
+  goules: { f: "brumes", nom: "Goules affamées", type: "inf", c: 2, a: 2, pv: 3, po: 1, arme: "griffe", vol: 1, glas: 1, txt: "Vol de vie. Glas : +1 attaque pour de bon", img: 1 },
+  archers: { f: "brumes", nom: "Archers d'outre-tombe", type: "inf", c: 2, a: 2, pv: 3, po: 2, arme: "fleche", glas: 1, txt: "Glas : peuvent attaquer encore, une fois par tour", img: 1 },
   gardiens: { f: "brumes", nom: "Gardiens du tombeau", type: "inf", c: 3, a: 2, pv: 4, po: 1, arme: "lance", releve: 1, txt: "Relève", img: 1 },
   necromants: { f: "brumes", nom: "Nécromants", type: "inf", c: 4, a: 3, pv: 3, po: 2, arme: "ame", txt: "Arrivée : reprenez votre dernière unité détruite en main", img: 1 },
   spectres: { f: "brumes", nom: "Cavaliers spectraux", type: "cav", c: 3, a: 3, pv: 3, po: 2, arme: "lance", vol: 1, txt: "Vol de vie", img: 1 },
   sanstete: { f: "brumes", nom: "Chevaliers sans tête", type: "cav", c: 5, a: 4, pv: 4, po: 2, arme: "hache", releve: 1, txt: "Relève", img: 1 },
-  lanterne: { f: "brumes", nom: "Lanterne des naufrageurs", type: "art", c: 3, a: 3, pv: 4, po: 3, arme: "ame", img: 1 },
-  epaves: { f: "brumes", nom: "Canons engloutis", type: "art", c: 5, a: 5, pv: 5, po: 3, arme: "obus", img: 1 },
+  lanterne: { f: "brumes", nom: "Lanterne des naufrageurs", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "ame", glas: 1, txt: "Glas : 1 dégât à l'unité ennemie la plus avancée", img: 1 },
+  epaves: { f: "brumes", nom: "Canons engloutis", type: "art", c: 5, a: 4, pv: 5, po: 3, arme: "obus", txt: "Arrivée : vos Revenants sont engloutis, 2 dégâts chacun à l'unité ennemie la plus avancée", img: 1 },
   charrette: { f: "brumes", nom: "Charrette des morts", type: "veh", c: 4, a: 3, pv: 6, po: 1, arme: "griffe", txt: "+1 attaque pour 2 unités dans votre cimetière", img: 1 },
   vaisseau: { f: "brumes", nom: "Vaisseau fantôme", type: "veh", c: 8, a: 6, pv: 8, po: 2, arme: "obus", txt: "Arrivée : vos 2 dernières unités détruites reviennent avec 1 PV", legende: 1, img: 1 },
   moisson: { f: "brumes", nom: "Moisson", type: "ord", c: 1, cible: "allie", txt: "Détruisez une de vos unités, puis piochez 2 cartes", img: 1 },
@@ -77,23 +78,23 @@ const CARTES = {
   serment: { f: "brumes", nom: "Serment d'outre-tombe", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Relève", img: 1 },
   revenant: { f: "brumes", nom: "Revenant", type: "inf", c: 0, a: 1, pv: 1, po: 1, arme: "griffe", jeton: 1, img: "maree" },
 
-  novices: { f: "orage", nom: "Novices de l'averse", type: "inf", c: 1, a: 1, pv: 2, po: 2, arme: "eclair", img: 1 },
+  novices: { f: "orage", nom: "Novices de l'averse", type: "inf", c: 1, a: 1, pv: 2, po: 2, arme: "eclair", tempete: 1, txt: "Tempête : +1 attaque pour ce tour", img: 1 },
   foudriers: { f: "orage", nom: "Lanceuses d'éclairs", type: "inf", c: 2, a: 2, pv: 2, po: 2, arme: "eclair", arc: 1, txt: "Arc", img: 1 },
   paratonnerres: { f: "orage", nom: "Garde-tonnerre", type: "inf", c: 3, a: 2, pv: 5, po: 1, arme: "lance", img: 1 },
   lames: { f: "orage", nom: "Lames du vent", type: "inf", c: 3, a: 3, pv: 3, po: 1, arme: "epee", elan: 1, txt: "Élan", img: 1 },
   faucons: { f: "orage", nom: "Éclaireuses ailées", type: "cav", c: 2, a: 2, pv: 2, po: 1, arme: "fleche", elan: 1, txt: "Élan", img: 1 },
   nuees: { f: "orage", nom: "Cavalières des nuées", type: "cav", c: 4, a: 3, pv: 3, po: 2, arme: "lance", elan: 1, txt: "Élan", img: 1 },
-  griffons: { f: "orage", nom: "Griffons d'orage", type: "cav", c: 6, a: 4, pv: 3, po: 2, arme: "eclair", arc: 1, charge: 1, txt: "Charge. Arc", img: 1 },
+  griffons: { f: "orage", nom: "Griffons d'orage", type: "cav", c: 6, a: 4, pv: 3, po: 2, arme: "eclair", arc: 1, charge: 1, tempete: 1, txt: "Charge. Arc. Tempête : coûtent 1 de moins ce tour-ci", img: 1 },
   baliste: { f: "orage", nom: "Baliste à foudre", type: "art", c: 3, a: 3, pv: 3, po: 3, arme: "eclair", img: 1 },
-  carillon: { f: "orage", nom: "Carillon des tempêtes", type: "art", c: 5, a: 4, pv: 3, po: 3, arme: "eclair", arc: 1, txt: "Arc", img: 1 },
+  carillon: { f: "orage", nom: "Carillon des tempêtes", type: "art", c: 5, a: 4, pv: 3, po: 3, arme: "eclair", arc: 1, tempete: 1, txt: "Arc. Tempête : 1 dégât à l'unité ennemie qui a le moins de PV", img: 1 },
   nef: { f: "orage", nom: "Nef des vents", type: "veh", c: 5, a: 4, pv: 5, po: 2, arme: "obus", elan: 1, txt: "Élan", img: 1 },
   leviathan: { f: "orage", nom: "Léviathan des cieux", type: "veh", c: 8, a: 5, pv: 7, po: 3, arme: "eclair", cible: "ennemi", txt: "Arrivée : 3 dégâts à une unité, puis 2 et 1 en chaîne", legende: 1, img: 1 },
   bourrasque: { f: "orage", nom: "Bourrasque", type: "ord", c: 1, cible: "ennemi", txt: "Une unité ennemie recule d'une ligne, ou échange sa place avec celle de derrière", img: 1 },
   vent: { f: "orage", nom: "Vent porteur", type: "ord", c: 1, txt: "Vos unités gagnent Élan pour ce tour, et vous piochez 1 carte", img: 1 },
   nuages: { f: "orage", nom: "Lire les nuages", type: "ord", c: 3, txt: "Piochez 2 cartes ; le pouvoir de votre chef redevient disponible", img: 1 },
   cyclone: { f: "orage", nom: "Œil du cyclone", type: "log", c: 2, txt: "Au début de votre tour, 1 dégât à l'unité ennemie qui a le moins de PV", img: 1 },
-  eclair: { f: "orage", nom: "Éclair", type: "mag", c: 2, cible: "ennemi", txt: "2 dégâts à une unité ennemie", img: 1 },
-  chaine: { f: "orage", nom: "Foudre en chaîne", type: "mag", c: 4, cible: "ennemi", txt: "3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante", img: 1 },
+  eclair: { f: "orage", nom: "Éclair", type: "mag", c: 2, cible: "ennemi", tempete: 1, txt: "2 dégâts à une unité ennemie. Tempête : 1 dégât de plus", img: 1 },
+  chaine: { f: "orage", nom: "Foudre en chaîne", type: "mag", c: 4, cible: "ennemi", tempete: 1, txt: "3 dégâts à une unité ennemie, puis 2 à une voisine et 1 à la suivante. Tempête : 1 dégât à une voisine de plus", img: 1 },
   surcharge: { f: "orage", nom: "Surcharge", type: "mag", c: 2, cible: "allie", txt: "Une unité alliée gagne +1 attaque et Arc", img: 1 },
 
   mimes: { f: "masques", nom: "Mimes du parvis", type: "inf", c: 1, a: 1, pv: 2, po: 1, arme: "epee", masque: 1, txt: "Masque", img: 1 },

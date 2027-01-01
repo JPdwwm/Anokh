@@ -132,6 +132,7 @@ function bonus(k, pos) {
   if (CARTES[u.id].elan || u.vent) b.push(["Élan", "att"]);
   if (aArc(u)) b.push(["Arc", "att"]);
   if (t === "veh") b.push(["Ricochet", "att"]);
+  if (CARTES[u.id].glas) b.push(["Glas", "att"]); if (CARTES[u.id].tempete) b.push(["Tempête", "att"]);
   if (u.reflet) b.push(["Reflet", "pv"]);
   if (u.masque) b.push(["Masque", "att"]);
   if (u.trompe || u.egare) b.push(["Trompée", "att"]);
@@ -169,10 +170,13 @@ function dessiner() {
   const reste = p.deck.length + aPiocher; $("deck").className = `dos ${p.f} ${reste ? "" : "vide"}`;
   $("deck").innerHTML = `${dessinDos(p.f)}<b>${reste}</b>`; $("deck").setAttribute("aria-label", `Deck : ${reste} cartes`); $("deck").title = `${reste} carte${reste > 1 ? "s" : ""} dans votre deck`;
   $("tour").textContent = s.gagnant !== null ? "Partie terminée" : s.cur === MOI ? `Votre tour ${p.tours}` : "Tour adverse";
+  // Combos du tour en cours : effets joués pour la Tempête, puis déclenchements à la suite
+  const q = s.j[s.cur], orage = [...q.main, ...q.plateau.map(u => u?.id)].some(id => CARTES[id]?.tempete) && (s.cur === MOI || q.f === "orage"), mots = s.gagnant !== null ? [] : [orage && q.sorts && ["tempete", "Tempête", q.sorts], s.chaine > 1 && ["suite", "Enchaînement", s.chaine]].filter(Boolean);
+  const vu = mots.join(); if ($("combos").dataset.vu !== vu) { $("combos").dataset.vu = vu; $("combos").innerHTML = mots.map(([cl, t, n]) => `<span class="${cl}">${t} <b>×${n}</b></span>`).join(""); }
   const gauche = $("main").scrollLeft;
   $("main").innerHTML = p.main.slice(0, p.main.length - aPiocher).map((id, i) => {
-    const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i);
-    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${c.c > p.rav ? "cher" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout">${c.c}</span>${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
+    const c = CARTES[id], ok = libres.some(x => x.t === "carte" && x.i === i), prix = cout(s, MOI, id), souffle = c.tempete && !["novices", "carillon"].includes(id) && s.cur === MOI ? p.sorts || 0 : 0; // Tempête : cette carte est déjà plus forte
+    return `<button type="button" class="carte ${c.f} illustree ${c.img ? "" : "sans"} ${ok ? "jouable" : "non"} ${prix > p.rav ? "cher" : ""} ${souffle ? "souffle" : ""} ${sel?.t === "carte" && sel.i === i ? "choisi" : ""}" data-i="${i}" ${c.img ? `data-r="${fichier(id)}"` : ""}><span class="art">${dessin(id)}</span><span class="cout ${prix < c.c ? "reduit" : ""}">${prix}</span>${souffle ? `<span class="gain">${id === "griffons" ? `coût −${c.c - prix}` : id === "chaine" ? `+${souffle} cible${souffle > 1 ? "s" : ""}` : `+${souffle} dégât${souffle > 1 ? "s" : ""}`}</span>` : ""}${estUnite(id) ? depuis(c.type) : ""}<span class="t"><b>${c.nom}</b>${[c.txt, c.type === "veh" && "Ricochet"].filter(Boolean).join(". ") || NOMS[c.type]}</span>${estUnite(id) ? `<span class="st">${insigne("att", c.a)}${portee(c.po)}${insigne("pv", c.pv)}</span>` : `<span class="st"><i>${NOMS[c.type]}</i></span>`}</button>`;
   }).join("");
   $("main").scrollLeft = gauche;
   informer(opts, libres);
@@ -252,7 +256,7 @@ function informer(opts, libres) {
   } else {
     const id = s.j[MOI].main[sel.i], c = CARTES[id];
     const suite = opts.length ? (sel.pos !== undefined || !estUnite(id) ? (c.cible === "case" ? "Choisissez une case vide." : c.cible ? "Choisissez la cible." : "Touchez-la encore une fois ou glissez-la sur le terrain.") : "Choisissez une case jaune, ou glissez la carte dessus.")
-      : c.c > s.j[MOI].rav ? `Il faut ${c.c} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
+      : cout(s, MOI, id) > s.j[MOI].rav ? `Il faut ${cout(s, MOI, id)} ravitaillements.` : Guide.actif && actions(s).some(x => x.t === "carte" && x.i === sel.i) ? HORS_ETAPE : "Pas jouable pour le moment.";
     t = `<b>${c.nom}</b> (${NOMS[c.type]}${c.po ? ", portée " + c.po : ""}). ${c.po ? `Attaque depuis ${DEPUIS[c.type][1]}. ` : ""}${detail(c)}${["necromants", "levee", "vaisseau", "charrette"].includes(id) ? cimetiere(MOI) : ""}${suite}`;
   }
   const id = sel?.t === "voir" && cache(sel.k, sel.pos) ? null : sel?.t === "carte" ? s.j[MOI].main[sel.i] : sel?.pos !== undefined ? s.j[sel.t === "voir" ? sel.k : MOI].plateau[sel.pos]?.id : null;
@@ -296,6 +300,8 @@ function faire(x) {
     if (ev.masque && quiEst[ev.k + "|" + ev.pos]) noter(`${majuscule(quiEst[ev.k + "|" + ev.pos])} met un masque`, 2); if (ev.visage && ev.k === LUI) { noter(`Sous le masque : [[${ev.visage}]]`, 2); quiEst[ev.k + "|" + ev.pos] &&= `[[${ev.visage}]]`; }
     if (ev.reflet) noter(ev.k === LUI ? "Une autre unité masquée apparaît" : `Un Reflet de [[${ev.reflet}]] apparaît`, 2); if (ev.trompe) noter("Elle ne fera rien à son prochain tour", 2);
     if (ev.vole) noter(`Carte volée : [[${ev.vole}]]`, 2); if (ev.copie) noter(ev.k === LUI ? "Il copie une carte de votre main" : `Carte copiée : [[${ev.copie}]]`, 2); }
+  const combos = {}; for (const ev of s.ev) if (ev.combo) { const id = ev.pos === "main" ? idJoue : s.j[ev.k].plateau[ev.pos]?.id; if (id && !cache(ev.k, ev.pos)) { const c = `${{ glas: "Glas", tempete: "Tempête", epaves: "Revenant englouti" }[ev.combo]} : [[${id}]]`; combos[c] = (combos[c] || 0) + 1; } }
+  for (const c in combos) noter(c + (combos[c] > 1 ? ` ×${combos[c]}` : ""), 2);
   if (fin && s.ev.length && s.gagnant !== null) noter("Fin du tour", 0, k);
   for (const c in bilan) { const { d, mort, releve, plus, ricochet } = bilan[c]; if (!d && !plus && !mort && !releve) continue; const nom = quiEst[c] || (mort ? `[[${mort}]]` : ""); if (nom) noter(`${majuscule(nom)} : ${[d - (plus || 0) ? `−${(plus || 0) - d} PV` : "", plus ? `+${plus} PV` : "", ricochet ? "dégâts en trop par Ricochet" : mort ? "unité détruite" : releve ? "se relève avec 1 PV" : ""].filter(Boolean).join(", ")}`, 2); }
   if (s.gagnant !== null) noter(s.gagnant === MOI ? "Victoire !" : "Défaite", 1);
@@ -332,6 +338,14 @@ function consequences(evs) {
   // Les éclairs qui sautent d'une unité à sa voisine
   const sauts = evs.filter(ev => ev.arc); sauts.forEach((ev, i) => { const [a, b] = ev.arc.map(p => document.querySelector(`#table [data-k="${ev.k}"][data-pos="${p}"]`)); if (a && b) Effets.arc(a, b, i * .1); });
   for (const ev of evs) if (ev.foudre !== undefined) { const el = document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.foudre}"]`); if (el) Effets.foudre(el); sauts.push(ev); }
+  // Combos : ce qui part de l'unité déclenchée, puis un mot par unité
+  const declics = {}; for (const ev of evs) if (ev.combo && ev.pos !== "main" && !cache(ev.k, ev.pos)) {
+    const q = (k, pos) => document.querySelector(`#table [data-k="${k}"][data-pos="${pos}"]`), a = q(ev.k, ev.pos); if (!a) continue;
+    const d = declics[ev.k + "|" + ev.pos] ||= { a, mot: ev.combo, n: 0 }; d.n++; if (ev.vers === undefined || d.n > 3) continue; // au-delà, les traits se confondent
+    const b = q(1 - ev.k, ev.vers); if (b) if (ev.combo === "tempete") { Effets.arc(a, b, d.n * .1); sauts.push(ev); } else Effets.ames(a, b);
+  }
+  Object.values(declics).forEach((d, i) => setTimeout(() => { if (d.a.isConnected) annoncer(d.a, { glas: "Glas", tempete: "Tempête", epaves: "Engloutis" }[d.mot] + (d.n > 1 ? ` ×${d.n}` : ""), "combo " + d.mot); }, 120 + i * 140));
+  if (Object.values(declics).some(d => d.mot !== "tempete")) Sons.jouer("divers.glas", .05);
   if (sauts.length) Sons.jouer("divers.eclair", .05);
   if (evs.some(ev => ev.mort)) Sons.jouer("divers.ruine", .08);
   for (const ev of evs) if (ev.mort) Effets.detruite(document.querySelector(`#table [data-k="${ev.k}"][data-pos="${ev.pos}"]`), CARTES[ev.mort].f);
